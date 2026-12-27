@@ -6,7 +6,7 @@
 			"name": "BetterNether: RotN Edition",
 			"description": "Mod that improves Nether",
 			"mcversion": "1.12.2",
-			"version": "${version}",
+			"version": "${mod_version}",
 			"authorList": ["paulevs", "TwilightForest", "democat3457"],
 			"credits": "\n -> §bpaulevs§r (programming, art, ideas, ru/en translations),\n -> §3edos_§r (builder, design help),\n -> §9yorusora_nk§r (chinese translation),\n -> §9kralrindo1§r (turkish translation)",
 			"dependants": [],
