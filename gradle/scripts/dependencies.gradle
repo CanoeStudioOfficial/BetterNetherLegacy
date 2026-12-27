@@ -42,6 +42,15 @@ dependencies {
     // Albedo 1.12.2-1.1.0 (required by EntityFirefly)
     implementation rfg.deobf('curse.maven:albedo-275300:2714505')
 
+    // RetroFuture 2.0.0 (local prerequisite mod)
+    implementation rfg.deobf(files('libs/retrofuture-2.0.0.jar'))
+
+
+    // JEI 1.12.2 (4.16.1.1013) - optional recipe/info integration
+    implementation rfg.deobf('curse.maven:jei-238222:5846804')
+    // Nether API (prerequisite mod)
+    implementation rfg.deobf("curse.maven:nether-api-1306115:9271331")
+
     // Example - Dependency descriptor:
     // 'com.google.code.gson:gson:2.8.6' << group: com.google.code.gson, name:gson, version:2.8.6
     // 'group:name:version:classifier' where classifier is optional
