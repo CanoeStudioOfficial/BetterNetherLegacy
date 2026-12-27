@@ -1,0 +1,7 @@
+{
+    "variants": {
+		"axis=y": { "model": "betternether:mushroom_fir_trunk_middle" },
+        "axis=z": { "model": "betternether:mushroom_fir_trunk_middle", "x": 90 },
+        "axis=x": { "model": "betternether:mushroom_fir_trunk_middle", "x": 90, "y": 90 }
+	}
+}

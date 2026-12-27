@@ -1,0 +1,20 @@
+{
+	"variants": {
+		"shape=top": { "model": "betternether:stalagnate_top", "uvlock": true },
+		"shape=middle": [
+			{ "model": "betternether:stalagnate_middle_1" },
+			{ "model": "betternether:stalagnate_middle_2" },
+			{ "model": "betternether:stalagnate_middle_3" },
+			{ "model": "betternether:stalagnate_middle_4" },
+			{ "model": "betternether:stalagnate_middle_5" },
+			{ "model": "betternether:stalagnate_middle_6" },
+			{ "model": "betternether:stalagnate_middle_7" },
+			{ "model": "betternether:stalagnate_middle_8" },
+			{ "model": "betternether:stalagnate_middle_9" },
+			{ "model": "betternether:stalagnate_middle_10" },
+			{ "model": "betternether:stalagnate_middle_11" },
+			{ "model": "betternether:stalagnate_middle_12" }
+		],
+		"shape=bottom": { "model": "betternether:stalagnate_bottom" }
+    }
+}

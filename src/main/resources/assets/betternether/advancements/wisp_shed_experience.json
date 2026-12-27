@@ -1,0 +1,20 @@
+{
+  "display": {
+    "description": "Shake experience out of a Gloomwisp by walking through it",
+    "icon": {
+      "item": "minecraft:experience_bottle"
+    },
+    "title": "Worth the Detour"
+  },
+  "parent": "betternether:disturbed_wisp",
+  "criteria": {
+    "wisp_shed_experience": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "wisp_shed_experience"
+    ]
+  ]
+}

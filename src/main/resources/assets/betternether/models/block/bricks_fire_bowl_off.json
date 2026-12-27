@@ -1,0 +1,9 @@
+{
+    "parent":  "betternether:block/cincinnasite_fire_bowl_off",
+    "textures":  {
+                     "particle":  "betternether:blocks/nether_brick_tile_large",
+                     "top":  "betternether:blocks/bricks_fire_bowl_top",
+                     "side":  "betternether:blocks/bricks_fire_bowl_side",
+                     "bottom":  "betternether:blocks/nether_brick_tile_large"
+                 }
+}

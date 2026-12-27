@@ -1,0 +1,10 @@
+{
+    "variants":  {
+                     "powered=true":  {
+                                          "model":  "betternether:nether_mushroom_plate_down"
+                                      },
+                     "powered=false":  {
+                                           "model":  "betternether:nether_mushroom_plate"
+                                       }
+                 }
+}

@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "bottom":  "betternether:blocks/nether_reed_roof",
+                     "top":  "betternether:blocks/nether_reed_roof",
+                     "side":  "betternether:blocks/nether_reed_roof"
+                 },
+    "parent":  "block/half_slab"
+}

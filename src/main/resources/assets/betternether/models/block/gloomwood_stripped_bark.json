@@ -1,0 +1,7 @@
+{
+    "parent":  "block/cube_column",
+    "textures":  {
+                     "end":  "betternether:blocks/gloomwood_stripped_log_side",
+                     "side":  "betternether:blocks/gloomwood_stripped_log_side"
+                 }
+}

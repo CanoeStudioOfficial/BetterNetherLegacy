@@ -1,0 +1,8 @@
+{
+    "parent":  "block/cube_bottom_top",
+    "textures":  {
+                     "bottom":  "blocks/basalt_top",
+                     "top":  "blocks/basalt_top",
+                     "side":  "blocks/basalt_side"
+                 }
+}

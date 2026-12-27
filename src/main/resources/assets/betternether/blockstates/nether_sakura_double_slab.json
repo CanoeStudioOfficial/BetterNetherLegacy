@@ -1,0 +1,7 @@
+{
+    "variants":  {
+                     "variant=default":  {
+                                             "model":  "betternether:nether_sakura_planks"
+                                         }
+                 }
+}

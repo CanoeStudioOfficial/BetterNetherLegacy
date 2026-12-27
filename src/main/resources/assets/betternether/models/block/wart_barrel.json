@@ -1,0 +1,8 @@
+{
+    "parent":  "block/cube_bottom_top",
+    "textures":  {
+                     "bottom":  "betternether:blocks/wart_barrel_bottom",
+                     "side":  "betternether:blocks/wart_barrel_side",
+                     "top":  "betternether:blocks/wart_barrel_top"
+                 }
+}

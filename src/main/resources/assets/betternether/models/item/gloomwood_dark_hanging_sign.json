@@ -1,0 +1,6 @@
+{
+    "parent":  "item/generated",
+    "textures":  {
+                     "layer0":  "betternether:items/gloomwood_dark_hanging_sign"
+                 }
+}

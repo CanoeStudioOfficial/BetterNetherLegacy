@@ -1,0 +1,8 @@
+{
+    "parent":  "block/cube_bottom_top",
+    "textures":  {
+                     "bottom":  "betternether:blocks/rubeus_barrel_bottom",
+                     "side":  "betternether:blocks/rubeus_barrel_side",
+                     "top":  "betternether:blocks/rubeus_barrel_top"
+                 }
+}

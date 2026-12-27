@@ -1,0 +1,52 @@
+{
+    "variants":  {
+                     "rotation=0":  {
+                                        "model":  "betternether:nether_reed_sign"
+                                    },
+                     "rotation=1":  {
+                                        "model":  "betternether:nether_reed_sign"
+                                    },
+                     "rotation=2":  {
+                                        "model":  "betternether:nether_reed_sign"
+                                    },
+                     "rotation=3":  {
+                                        "model":  "betternether:nether_reed_sign"
+                                    },
+                     "rotation=4":  {
+                                        "model":  "betternether:nether_reed_sign"
+                                    },
+                     "rotation=5":  {
+                                        "model":  "betternether:nether_reed_sign"
+                                    },
+                     "rotation=6":  {
+                                        "model":  "betternether:nether_reed_sign"
+                                    },
+                     "rotation=7":  {
+                                        "model":  "betternether:nether_reed_sign"
+                                    },
+                     "rotation=8":  {
+                                        "model":  "betternether:nether_reed_sign"
+                                    },
+                     "rotation=9":  {
+                                        "model":  "betternether:nether_reed_sign"
+                                    },
+                     "rotation=10":  {
+                                         "model":  "betternether:nether_reed_sign"
+                                     },
+                     "rotation=11":  {
+                                         "model":  "betternether:nether_reed_sign"
+                                     },
+                     "rotation=12":  {
+                                         "model":  "betternether:nether_reed_sign"
+                                     },
+                     "rotation=13":  {
+                                         "model":  "betternether:nether_reed_sign"
+                                     },
+                     "rotation=14":  {
+                                         "model":  "betternether:nether_reed_sign"
+                                     },
+                     "rotation=15":  {
+                                         "model":  "betternether:nether_reed_sign"
+                                     }
+                 }
+}

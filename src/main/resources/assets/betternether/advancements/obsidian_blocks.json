@@ -1,0 +1,29 @@
+{
+    "criteria":  {
+                     "completed":  {
+                                       "trigger":  "minecraft:inventory_changed",
+                                       "conditions":  {
+                                                          "items":  [
+                                                                        {
+                                                                            "item":  "betternether:obsidian_bricks"
+                                                                        }
+                                                                    ]
+                                                      }
+                                   }
+                 },
+    "parent":  "betternether:root",
+    "display":  {
+                    "description":  {
+                                        "translate":  "advancements.betternether.obsidian_blocks.description"
+                                    },
+                    "show_toast":  true,
+                    "icon":  {
+                                 "item":  "betternether:obsidian_bricks"
+                             },
+                    "announce_to_chat":  false,
+                    "title":  {
+                                  "translate":  "advancements.betternether.obsidian_blocks.title"
+                              },
+                    "frame":  "goal"
+                }
+}

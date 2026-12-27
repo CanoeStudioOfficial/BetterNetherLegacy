@@ -1,0 +1,7 @@
+{
+    "parent":  "block/cube_column",
+    "textures":  {
+                     "end":  "betternether:blocks/warped_planks",
+                     "side":  "betternether:blocks/warped_bookshelf"
+                 }
+}

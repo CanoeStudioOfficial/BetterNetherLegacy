@@ -1,0 +1,8 @@
+{
+    "parent":  "block/stairs",
+    "textures":  {
+                     "bottom":  "betternether:blocks/anchor_tree_planks",
+                     "side":  "betternether:blocks/anchor_tree_planks",
+                     "top":  "betternether:blocks/anchor_tree_planks"
+                 }
+}

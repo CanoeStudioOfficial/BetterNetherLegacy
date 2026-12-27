@@ -1,0 +1,7 @@
+{
+    "parent":  "block/door_bottom_left",
+    "textures":  {
+                     "bottom":  "betternether:blocks/stalagnate_door_bottom",
+                     "top":  "betternether:blocks/stalagnate_door_top"
+                 }
+}

@@ -1,0 +1,9 @@
+{
+    "parent":  "betternether:block/cincinnasite_pot",
+    "textures":  {
+                     "particle":  "betternether:blocks/brick_pot_side",
+                     "side":  "betternether:blocks/brick_pot_side",
+                     "top":  "betternether:blocks/brick_pot_top",
+                     "bottom":  "betternether:blocks/nether_brick_tile_large"
+                 }
+}

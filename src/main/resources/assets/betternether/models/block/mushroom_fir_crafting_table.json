@@ -1,0 +1,12 @@
+{
+    "parent":  "block/cube",
+    "textures":  {
+                     "north":  "betternether:blocks/mushroom_fir_crafting_table_front",
+                     "south":  "betternether:blocks/mushroom_fir_crafting_table_side",
+                     "up":  "betternether:blocks/mushroom_fir_crafting_table_top",
+                     "west":  "betternether:blocks/mushroom_fir_crafting_table_side",
+                     "particle":  "betternether:blocks/mushroom_fir_crafting_table_front",
+                     "east":  "betternether:blocks/mushroom_fir_crafting_table_side",
+                     "down":  "betternether:blocks/mushroom_fir_crafting_table_bottom"
+                 }
+}

@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/stalactite_4",
+    "textures":  {
+                     "particle":  "betternether:blocks/basalt_side",
+                     "texture":  "betternether:blocks/basalt_side"
+                 }
+}

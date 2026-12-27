@@ -1,0 +1,18 @@
+{
+    "variants":  {
+                     "normal":  [
+                                    {
+                                        "model":  "betternether:soul_grass_1"
+                                    },
+                                    {
+                                        "model":  "betternether:soul_grass_3"
+                                    },
+                                    {
+                                        "model":  "betternether:soul_grass_2"
+                                    },
+                                    {
+                                        "model":  "betternether:soul_grass_4"
+                                    }
+                                ]
+                 }
+}

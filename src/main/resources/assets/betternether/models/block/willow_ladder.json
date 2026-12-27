@@ -1,0 +1,7 @@
+{
+    "parent":  "block/ladder",
+    "textures":  {
+                     "particle":  "betternether:blocks/willow_ladder",
+                     "texture":  "betternether:blocks/willow_ladder"
+                 }
+}

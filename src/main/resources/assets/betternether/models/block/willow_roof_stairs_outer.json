@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "bottom":  "betternether:blocks/willow_roof",
+                     "top":  "betternether:blocks/willow_roof",
+                     "side":  "betternether:blocks/willow_roof"
+                 },
+    "parent":  "block/outer_stairs"
+}

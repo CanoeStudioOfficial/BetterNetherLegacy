@@ -1,0 +1,7 @@
+{
+    "parent":  "block/ladder",
+    "textures":  {
+                     "particle":  "betternether:blocks/anchor_tree_ladder",
+                     "texture":  "betternether:blocks/anchor_tree_ladder"
+                 }
+}

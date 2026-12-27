@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "betternether:blocks/wart_roof"
+                 },
+    "parent":  "block/cube_all"
+}

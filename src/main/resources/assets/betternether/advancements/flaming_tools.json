@@ -1,0 +1,29 @@
+{
+    "criteria":  {
+                     "completed":  {
+                                       "trigger":  "minecraft:inventory_changed",
+                                       "conditions":  {
+                                                          "items":  [
+                                                                        {
+                                                                            "item":  "betternether:flaming_ruby_pickaxe"
+                                                                        }
+                                                                    ]
+                                                      }
+                                   }
+                 },
+    "parent":  "betternether:ruby_tools",
+    "display":  {
+                    "description":  {
+                                        "translate":  "advancements.betternether.flaming_tools.description"
+                                    },
+                    "show_toast":  true,
+                    "icon":  {
+                                 "item":  "betternether:flaming_ruby_pickaxe"
+                             },
+                    "announce_to_chat":  false,
+                    "title":  {
+                                  "translate":  "advancements.betternether.flaming_tools.title"
+                              },
+                    "frame":  "goal"
+                }
+}

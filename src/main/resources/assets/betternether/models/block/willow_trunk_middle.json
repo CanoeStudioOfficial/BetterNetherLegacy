@@ -1,0 +1,80 @@
+{
+    "textures":  {
+                     "particle":  "betternether:blocks/willow_bark",
+                     "texture":  "betternether:blocks/willow_bark",
+                     "log":  "betternether:blocks/willow_log_top_2"
+                 },
+    "elements":  [
+                     {
+                         "__comment":  "Box1",
+                         "from":  [
+                                      4,
+                                      0,
+                                      4
+                                  ],
+                         "to":  [
+                                    12,
+                                    16,
+                                    12
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "uv":  [
+                                                               4,
+                                                               4,
+                                                               12,
+                                                               12
+                                                           ],
+                                                    "texture":  "#log",
+                                                    "cullface":  "down"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             4,
+                                                             4,
+                                                             12,
+                                                             12
+                                                         ],
+                                                  "texture":  "#log",
+                                                  "cullface":  "up"
+                                              },
+                                       "north":  {
+                                                     "uv":  [
+                                                                4,
+                                                                0,
+                                                                12,
+                                                                16
+                                                            ],
+                                                     "texture":  "#texture"
+                                                 },
+                                       "south":  {
+                                                     "uv":  [
+                                                                4,
+                                                                0,
+                                                                12,
+                                                                16
+                                                            ],
+                                                     "texture":  "#texture"
+                                                 },
+                                       "west":  {
+                                                    "uv":  [
+                                                               4,
+                                                               0,
+                                                               12,
+                                                               16
+                                                           ],
+                                                    "texture":  "#texture"
+                                                },
+                                       "east":  {
+                                                    "uv":  [
+                                                               4,
+                                                               0,
+                                                               12,
+                                                               16
+                                                           ],
+                                                    "texture":  "#texture"
+                                                }
+                                   }
+                     }
+                 ]
+}

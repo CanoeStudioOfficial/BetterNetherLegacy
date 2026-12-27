@@ -1,0 +1,29 @@
+{
+    "criteria":  {
+                     "completed":  {
+                                       "trigger":  "minecraft:inventory_changed",
+                                       "conditions":  {
+                                                          "items":  [
+                                                                        {
+                                                                            "item":  "betternether:blue_crying_obsidian"
+                                                                        }
+                                                                    ]
+                                                      }
+                                   }
+                 },
+    "parent":  "betternether:blue_obsidian",
+    "display":  {
+                    "description":  {
+                                        "translate":  "advancements.betternether.make_crying.description"
+                                    },
+                    "show_toast":  true,
+                    "icon":  {
+                                 "item":  "betternether:blue_crying_obsidian"
+                             },
+                    "announce_to_chat":  false,
+                    "title":  {
+                                  "translate":  "advancements.betternether.make_crying.title"
+                              },
+                    "frame":  "goal"
+                }
+}

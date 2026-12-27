@@ -1,0 +1,7 @@
+{
+    "parent":  "block/ladder",
+    "textures":  {
+                     "particle":  "betternether:blocks/nether_mushroom_ladder",
+                     "texture":  "betternether:blocks/nether_mushroom_ladder"
+                 }
+}

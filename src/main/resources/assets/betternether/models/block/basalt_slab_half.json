@@ -1,0 +1,8 @@
+{
+    "parent":  "block/half_slab",
+    "textures":  {
+                     "bottom":  "blocks/basalt_top",
+                     "side":  "blocks/basalt_side",
+                     "top":  "blocks/basalt_top"
+                 }
+}

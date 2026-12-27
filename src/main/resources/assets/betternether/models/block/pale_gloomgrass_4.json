@@ -1,0 +1,6 @@
+{
+    "parent":  "betternether:block/crop_block",
+    "textures":  {
+                     "texture":  "betternether:blocks/pale_gloomgrass_1"
+                 }
+}

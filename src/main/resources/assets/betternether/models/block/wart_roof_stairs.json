@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "bottom":  "betternether:blocks/wart_roof",
+                     "top":  "betternether:blocks/wart_roof",
+                     "side":  "betternether:blocks/wart_roof"
+                 },
+    "parent":  "block/stairs"
+}

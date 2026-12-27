@@ -1,0 +1,7 @@
+{
+    "variants":  {
+                     "variant=default":  {
+                                             "model":  "betternether:rubeus_planks"
+                                         }
+                 }
+}

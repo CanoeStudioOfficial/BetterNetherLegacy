@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "bottom":  "betternether:blocks/roof_tile_nether_bricks",
+                     "top":  "betternether:blocks/roof_tile_nether_bricks",
+                     "side":  "betternether:blocks/roof_tile_nether_bricks"
+                 },
+    "parent":  "block/inner_stairs"
+}

@@ -26,6 +26,7 @@ public class ItemsRegister
     public static Item STALAGNATE_BOWL_APPLE;
     public static Item CINCINNASITE_AXE;
     public static Item CINCINNASITE_AXE_DIAMOND;
+    public static Item NETHER_RUBY;
     
     private static List<Item> render = new ArrayList<Item>();
 
@@ -41,6 +42,7 @@ public class ItemsRegister
 		STALAGNATE_BOWL_APPLE = registerItem(new ItemBowlFood("stalagnate_bowl_apple", 8, EnumFood.APPLE));
 		CINCINNASITE_AXE = registerItem(new BNItemAxe("cincinnasite_axe", ToolMaterial.IRON, 512, 4F));
 		CINCINNASITE_AXE_DIAMOND = registerItem(new BNItemAxe("cincinnasite_axe_diamond", ToolMaterial.DIAMOND, 2048, 1.5F));
+		NETHER_RUBY = registerItem(new ItemStandart("nether_ruby"));
     }
 
     @SideOnly(Side.CLIENT)

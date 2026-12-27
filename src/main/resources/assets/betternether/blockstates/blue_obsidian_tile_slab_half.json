@@ -1,0 +1,12 @@
+{
+    "variants":  {
+                     "half=top":  {
+                                      "uvlock":  true,
+                                      "model":  "betternether:blue_obsidian_tile_slab_half",
+                                      "x":  180
+                                  },
+                     "half=bottom":  {
+                                         "model":  "betternether:blue_obsidian_tile_slab_half"
+                                     }
+                 }
+}

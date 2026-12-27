@@ -1,0 +1,16 @@
+{
+    "variants":  {
+                     "facing=north":  {
+                                          "model":  "betternether:willow_sign"
+                                      },
+                     "facing=south":  {
+                                          "model":  "betternether:willow_sign"
+                                      },
+                     "facing=west":  {
+                                         "model":  "betternether:willow_sign"
+                                     },
+                     "facing=east":  {
+                                         "model":  "betternether:willow_sign"
+                                     }
+                 }
+}

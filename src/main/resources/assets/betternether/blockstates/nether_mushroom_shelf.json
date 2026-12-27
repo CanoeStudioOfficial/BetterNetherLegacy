@@ -1,0 +1,19 @@
+{
+    "variants":  {
+                     "facing=north":  {
+                                          "model":  "betternether:nether_mushroom_shelf"
+                                      },
+                     "facing=east":  {
+                                         "model":  "betternether:nether_mushroom_shelf",
+                                         "y":  90
+                                     },
+                     "facing=south":  {
+                                          "model":  "betternether:nether_mushroom_shelf",
+                                          "y":  180
+                                      },
+                     "facing=west":  {
+                                         "model":  "betternether:nether_mushroom_shelf",
+                                         "y":  270
+                                     }
+                 }
+}

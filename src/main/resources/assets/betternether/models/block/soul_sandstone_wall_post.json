@@ -1,0 +1,6 @@
+{
+    "parent":  "block/wall_post",
+    "textures":  {
+                     "wall":  "betternether:blocks/soul_sandstone_wall"
+                 }
+}

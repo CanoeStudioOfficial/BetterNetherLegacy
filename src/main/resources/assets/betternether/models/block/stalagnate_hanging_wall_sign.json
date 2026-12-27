@@ -1,0 +1,7 @@
+{
+    "parent":  "block/template_wall_hanging_sign",
+    "textures":  {
+                     "all":  "betternether:blocks/stalagnate_hanging_sign",
+                     "particle":  "betternether:blocks/stalagnate_stripped_log_side"
+                 }
+}

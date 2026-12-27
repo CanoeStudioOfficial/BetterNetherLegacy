@@ -1,0 +1,19 @@
+{
+    "variants":  {
+                     "facing=north":  {
+                                          "model":  "betternether:cherry_chair"
+                                      },
+                     "facing=east":  {
+                                         "model":  "betternether:cherry_chair",
+                                         "y":  90
+                                     },
+                     "facing=south":  {
+                                          "model":  "betternether:cherry_chair",
+                                          "y":  180
+                                      },
+                     "facing=west":  {
+                                         "model":  "betternether:cherry_chair",
+                                         "y":  270
+                                     }
+                 }
+}

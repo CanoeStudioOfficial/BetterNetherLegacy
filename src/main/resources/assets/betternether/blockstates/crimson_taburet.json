@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "betternether:crimson_taburet"
+    },
+    "facing=north": {
+      "model": "betternether:crimson_taburet",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "betternether:crimson_taburet",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "betternether:crimson_taburet",
+      "y": 180
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/wall_moss_2",
+    "textures":  {
+                     "particle":  "betternether:blocks/jungle_moss",
+                     "texture":  "betternether:blocks/jungle_moss"
+                 }
+}

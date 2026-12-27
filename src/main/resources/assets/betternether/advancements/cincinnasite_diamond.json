@@ -1,0 +1,29 @@
+{
+    "criteria":  {
+                     "completed":  {
+                                       "trigger":  "minecraft:inventory_changed",
+                                       "conditions":  {
+                                                          "items":  [
+                                                                        {
+                                                                            "item":  "betternether:cincinnasite_diamond_upgrade_smithing_template"
+                                                                        }
+                                                                    ]
+                                                      }
+                                   }
+                 },
+    "parent":  "betternether:cincinnasite_ore",
+    "display":  {
+                    "description":  {
+                                        "translate":  "advancements.betternether.cincinnasite_diamond.description"
+                                    },
+                    "show_toast":  true,
+                    "icon":  {
+                                 "item":  "betternether:cincinnasite_diamond_upgrade_smithing_template"
+                             },
+                    "announce_to_chat":  false,
+                    "title":  {
+                                  "translate":  "advancements.betternether.cincinnasite_diamond.title"
+                              },
+                    "frame":  "task"
+                }
+}

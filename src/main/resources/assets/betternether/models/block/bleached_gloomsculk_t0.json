@@ -1,0 +1,8 @@
+{
+    "parent":  "block/cube_bottom_top",
+    "textures":  {
+                     "bottom":  "blocks/sculk",
+                     "side":  "betternether:blocks/bleached_gloomsculk_side",
+                     "top":  "betternether:blocks/bleached_gloomsculk_top"
+                 }
+}

@@ -1,0 +1,12 @@
+{
+    "parent":  "block/cube",
+    "textures":  {
+                     "down":  "betternether:blocks/crimson_crafting_table_bottom",
+                     "east":  "betternether:blocks/crimson_crafting_table_side",
+                     "north":  "betternether:blocks/crimson_crafting_table_front",
+                     "particle":  "betternether:blocks/crimson_crafting_table_front",
+                     "south":  "betternether:blocks/crimson_crafting_table_side",
+                     "up":  "betternether:blocks/crimson_crafting_table_top",
+                     "west":  "betternether:blocks/crimson_crafting_table_front"
+                 }
+}

@@ -1,0 +1,7 @@
+{
+    "textures":  {
+                     "particle":  "betternether:blocks/rubeus_planks",
+                     "texture":  "betternether:blocks/rubeus_planks"
+                 },
+    "parent":  "betternether:block/template_chest_block"
+}

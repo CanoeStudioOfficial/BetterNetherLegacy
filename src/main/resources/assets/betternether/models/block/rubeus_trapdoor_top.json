@@ -1,0 +1,6 @@
+{
+    "parent":  "betternether:block/template_orientable_trapdoor_top",
+    "textures":  {
+                     "texture":  "betternether:blocks/rubeus_trapdoor"
+                 }
+}

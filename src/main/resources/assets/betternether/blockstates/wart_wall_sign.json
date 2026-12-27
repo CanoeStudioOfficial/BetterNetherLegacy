@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "betternether:wart_wall_sign",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "betternether:wart_wall_sign",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "betternether:wart_wall_sign"
+    },
+    "facing=west": {
+      "model": "betternether:wart_wall_sign",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/lumabus_vine",
+    "textures":  {
+                     "particle":  "betternether:blocks/golden_lumabus_sapling",
+                     "texture":  "betternether:blocks/golden_lumabus_sapling"
+                 }
+}

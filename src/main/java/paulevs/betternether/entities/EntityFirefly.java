@@ -17,7 +17,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.passive.EntityAmbientCreature;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumHand;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
@@ -50,6 +55,8 @@ public class EntityFirefly extends EntityAmbientCreature implements ILightProvid
 	private boolean sitting;
 	private boolean wantToSit;
 	private float sitY;
+	private BlockPos flowerTarget;
+	private int breedCooldown;
 
 	public EntityFirefly(World worldIn)
 	{
@@ -135,12 +142,111 @@ public class EntityFirefly extends EntityAmbientCreature implements ILightProvid
     	{
     		this.posY = sitY;
     	}
+    	if (this.breedCooldown > 0)
+    	{
+    		this.breedCooldown--;
+    	}
     }
+
+	@Override
+	public boolean processInteract(EntityPlayer player, EnumHand hand)
+	{
+		ItemStack stack = player.getHeldItem(hand);
+		if (stack.getItem() == Items.GLOWSTONE_DUST && this.breedCooldown <= 0)
+		{
+			if (!player.capabilities.isCreativeMode)
+			{
+				stack.shrink(1);
+			}
+			if (!this.world.isRemote)
+			{
+				EntityFirefly child = new EntityFirefly(this.world);
+				child.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rand.nextFloat() * 360.0F, 0.0F);
+				this.world.spawnEntity(child);
+				this.breedCooldown = 6000;
+			}
+			this.playSound(SoundEvents.ENTITY_GENERIC_EAT, 0.5F, 1.0F);
+			return true;
+		}
+		return super.processInteract(player, hand);
+	}
+
+	private boolean isFireflyFlower(IBlockState state)
+	{
+		if (state == null)
+		{
+			return false;
+		}
+		net.minecraft.block.Block block = state.getBlock();
+		return block == Blocks.NETHER_WART
+				|| block == paulevs.betternether.blocks.BlocksRegister.BLOCK_NETHER_GRASS
+				|| block == paulevs.betternether.blocks.PlantsBlocksRegister.SOUL_GRASS
+				|| block == paulevs.betternether.blocks.PlantsBlocksRegister.SWAMP_GRASS
+				|| block == paulevs.betternether.blocks.BlocksRegister.BLOCK_BLACK_APPLE
+				|| block == paulevs.betternether.blocks.BlocksRegister.BLOCK_MAGMA_FLOWER
+				|| block == paulevs.betternether.blocks.VinesPlantsBlocksRegister.SOUL_VEIN
+				|| block == paulevs.betternether.blocks.BlocksRegister.BLOCK_INK_BUSH
+				|| block == paulevs.betternether.blocks.BlocksRegister.BLOCK_INK_BUSH_SEED
+				|| block == paulevs.betternether.blocks.BlocksRegister.BLOCK_POTTED_PLANT;
+	}
+
+	private BlockPos findNearbyFlower()
+	{
+		BlockPos origin = new BlockPos(this.posX, this.posY, this.posZ);
+		for (int y = -4; y <= 4; y++)
+		{
+			for (int x = -8; x <= 8; x++)
+			{
+				for (int z = -8; z <= 8; z++)
+				{
+					BlockPos pos = origin.add(x, y, z);
+					if (this.isFireflyFlower(this.world.getBlockState(pos)))
+					{
+						return pos;
+					}
+				}
+			}
+		}
+		return null;
+	}
 
 	@Override
 	protected void updateAITasks()
 	{
 		super.updateAITasks();
+		if (this.flowerTarget != null && !this.sitting && !this.wantToSit)
+		{
+			if (!this.isFireflyFlower(this.world.getBlockState(this.flowerTarget)))
+			{
+				this.flowerTarget = null;
+			}
+			else
+			{
+				double dx = this.flowerTarget.getX() + 0.5D - this.posX;
+				double dy = this.flowerTarget.getY() + 0.5D - this.posY;
+				double dz = this.flowerTarget.getZ() + 0.5D - this.posZ;
+				double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+				if (dist < 1.0D)
+				{
+					this.wantToSit = true;
+					this.flowerTarget = null;
+				}
+				else
+				{
+					this.motionX = dx / dist * 0.05D;
+					this.motionY = dy / dist * 0.03D;
+					this.motionZ = dz / dist * 0.05D;
+					float yaw = (float) (Math.atan2(this.motionZ, this.motionX) * (180D / Math.PI)) - 90.0F;
+					this.rotationYaw += MathHelper.wrapDegrees(yaw - this.rotationYaw);
+					this.moveForward = 0.5F;
+					return;
+				}
+			}
+		}
+		if (this.flowerTarget == null && !this.sitting && !this.wantToSit && this.random.nextInt(30) == 0)
+		{
+			this.flowerTarget = this.findNearbyFlower();
+		}
 		//offset = 1.3F - (Float) this.dataManager.get(SIZE) * 1.06F;
 		//System.out.println(offset);
 		if (wantToSit)
@@ -333,7 +439,10 @@ public class EntityFirefly extends EntityAmbientCreature implements ILightProvid
 	@Override
 	protected void applyEntityAttributes() {
 		super.applyEntityAttributes();
-		this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(4.0D);
+		this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(1.0D);
+		this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.25D);
+		this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(48.0D);
+		this.experienceValue = 1;
 	}
 
     @Override
@@ -359,31 +468,25 @@ public class EntityFirefly extends EntityAmbientCreature implements ILightProvid
     @Override
     public SoundEvent getAmbientSound()
     {
-        return random.nextInt(4) != 0 ? null : (this.sitting ? SoundRegister.FLY_SIT_AMBIENT : SoundRegister.FLY_SOUND);
+        return SoundRegister.MOB_FIREFLY_FLY;
     }
 
     @Override
     protected SoundEvent getDeathSound()
     {
-    	return SoundRegister.FLY_DEATH;
+    	return net.minecraft.init.SoundEvents.ENTITY_BAT_DEATH;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource d)
     {
-    	return random.nextInt(2) == 0 ? SoundRegister.FLY_HURT1 : SoundRegister.FLY_HURT2;
+    	return net.minecraft.init.SoundEvents.ENTITY_BAT_HURT;
     }
 
     @Override
     public float getSoundVolume()
     {
-        return this.sitting ? 0.1F + random.nextFloat() * 0.15F : 0.2F + random.nextFloat() * 0.2F;
-    }
-
-    @Override
-    public float getSoundPitch()
-    {
-        return random.nextFloat() * 0.4F + 0.8F;
+        return 0.1F + random.nextFloat() * 0.2F;
     }
 
     private void updateOffset()
@@ -391,4 +494,13 @@ public class EntityFirefly extends EntityAmbientCreature implements ILightProvid
     	//offset = 1.3F - (Float) this.dataManager.get(SIZE) * 1.06F;
     	this.dataManager.set(OFFSET, 1.3F - (Float) this.dataManager.get(SIZE) * 1.06F);
     }
-}
+
+	@Override
+	protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier)
+	{
+		int count = this.rand.nextInt(3) + this.rand.nextInt(1 + lootingModifier);
+		for (int i = 0; i < count; i++)
+		{
+			this.entityDropItem(new net.minecraft.item.ItemStack(net.minecraft.init.Items.GLOWSTONE_DUST), 0.0F);
+		}
+	}}

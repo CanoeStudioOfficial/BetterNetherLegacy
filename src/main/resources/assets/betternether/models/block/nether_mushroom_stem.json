@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/stalagnate_trunk",
+    "textures":  {
+                     "side":  "betternether:blocks/nether_mushroom_stem",
+                     "top":  "betternether:blocks/nether_mushroom_stem_top"
+                 }
+}

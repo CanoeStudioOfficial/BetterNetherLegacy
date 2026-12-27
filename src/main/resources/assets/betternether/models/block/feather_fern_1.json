@@ -1,0 +1,10 @@
+{
+	"parent": "betternether:feather_fern",
+	"textures": {
+		"base": "betternether:blocks/feather_fern_base_1",
+		"leaf": "betternether:blocks/feather_fern_leaf_1",
+		"center": "betternether:blocks/feather_fern_center_1",
+		"particle": "betternether:blocks/feather_fern_leaf_1"
+	}
+}
+

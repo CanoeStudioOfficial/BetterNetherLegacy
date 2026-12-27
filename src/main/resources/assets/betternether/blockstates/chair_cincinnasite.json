@@ -1,0 +1,19 @@
+{
+    "variants":  {
+                     "facing=north":  {
+                                          "model":  "betternether:chair_cincinnasite"
+                                      },
+                     "facing=east":  {
+                                         "model":  "betternether:chair_cincinnasite",
+                                         "y":  90
+                                     },
+                     "facing=south":  {
+                                          "model":  "betternether:chair_cincinnasite",
+                                          "y":  180
+                                      },
+                     "facing=west":  {
+                                         "model":  "betternether:chair_cincinnasite",
+                                         "y":  270
+                                     }
+                 }
+}

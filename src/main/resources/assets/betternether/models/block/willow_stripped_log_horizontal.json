@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/cube_column_horizontal",
+    "textures":  {
+                     "end":  "betternether:blocks/willow_stripped_log_top",
+                     "side":  "betternether:blocks/willow_stripped_log_side"
+                 }
+}

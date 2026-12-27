@@ -1,0 +1,10 @@
+{
+    "variants":  {
+                     "half=top":  {
+                                      "model":  "betternether:basalt_bricks_slab_double"
+                                  },
+                     "half=bottom":  {
+                                         "model":  "betternether:basalt_bricks_slab_double"
+                                     }
+                 }
+}

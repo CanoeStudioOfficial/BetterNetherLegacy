@@ -1,0 +1,8 @@
+{
+    "parent":  "block/half_slab",
+    "textures":  {
+                     "bottom":  "betternether:blocks/nether_ruby_block",
+                     "side":  "betternether:blocks/nether_ruby_slab_side",
+                     "top":  "betternether:blocks/nether_ruby_block"
+                 }
+}

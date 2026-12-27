@@ -1,0 +1,6 @@
+{
+    "parent":  "betternether:block/template_fence_gate",
+    "textures":  {
+                     "texture":  "betternether:blocks/rubeus_planks"
+                 }
+}

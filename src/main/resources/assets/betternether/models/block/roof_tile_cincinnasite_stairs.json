@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "bottom":  "betternether:blocks/roof_tile_cincinnasite",
+                     "top":  "betternether:blocks/roof_tile_cincinnasite",
+                     "side":  "betternether:blocks/roof_tile_cincinnasite"
+                 },
+    "parent":  "block/stairs"
+}

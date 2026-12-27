@@ -1,0 +1,24 @@
+{
+    "variants":  {
+                     "normal":  [
+                                    {
+                                        "model":  "betternether:pale_gloomgrass_1"
+                                    },
+                                    {
+                                        "model":  "betternether:pale_gloomgrass_4"
+                                    },
+                                    {
+                                        "model":  "betternether:pale_gloomgrass_2"
+                                    },
+                                    {
+                                        "model":  "betternether:pale_gloomgrass_5"
+                                    },
+                                    {
+                                        "model":  "betternether:pale_gloomgrass_3"
+                                    },
+                                    {
+                                        "model":  "betternether:pale_gloomgrass_6"
+                                    }
+                                ]
+                 }
+}

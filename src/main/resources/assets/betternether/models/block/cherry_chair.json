@@ -1,0 +1,6 @@
+{
+    "parent":  "betternether:block/template_chair",
+    "textures":  {
+                     "texture":  "betternether:blocks/cherry_planks"
+                 }
+}

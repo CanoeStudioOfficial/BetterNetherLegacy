@@ -1,0 +1,9 @@
+{
+    "parent":  "betternether:block/jellyfish_mushroom_small",
+    "textures":  {
+                     "particle":  "betternether:blocks/jellyfish_mushroom_top_poor",
+                     "texture":  "betternether:blocks/jellyfish_mushroom_top_poor",
+                     "side":  "betternether:blocks/jellyfish_mushroom_side_poor",
+                     "bottom":  "betternether:blocks/jellyfish_mushroom_bottom_poor"
+                 }
+}

@@ -1,0 +1,7 @@
+{
+    "parent":  "block/template_sign_rot_2",
+    "textures":  {
+                     "all":  "betternether:blocks/stalagnate_sign",
+                     "particle":  "betternether:blocks/stalagnate_planks"
+                 }
+}

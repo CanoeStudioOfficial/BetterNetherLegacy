@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/door_top_left_open",
+    "textures":  {
+                     "bottom":  "betternether:blocks/willow_door_bottom",
+                     "top":  "betternether:blocks/willow_door_top"
+                 }
+}

@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "betternether:blocks/nether_reed_roof"
+                 },
+    "parent":  "block/cube_all"
+}

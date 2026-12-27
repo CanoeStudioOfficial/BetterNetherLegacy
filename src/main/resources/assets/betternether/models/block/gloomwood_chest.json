@@ -1,0 +1,7 @@
+{
+    "textures":  {
+                     "particle":  "betternether:blocks/gloomwood_planks",
+                     "texture":  "betternether:blocks/gloomwood_planks"
+                 },
+    "parent":  "betternether:block/template_chest_block"
+}

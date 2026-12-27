@@ -1,0 +1,13 @@
+{
+    "variants":  {
+                     "normal":  [
+                                    {
+                                        "model":  "betternether:wart_roots"
+                                    },
+                                    {
+                                        "model":  "betternether:wart_roots",
+                                        "y":  180
+                                    }
+                                ]
+                 }
+}

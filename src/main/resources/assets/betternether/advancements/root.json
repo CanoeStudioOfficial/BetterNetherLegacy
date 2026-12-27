@@ -1,0 +1,22 @@
+{
+    "criteria":  {
+                     "tick":  {
+                                  "trigger":  "minecraft:tick"
+                              }
+                 },
+    "display":  {
+                    "description":  {
+                                        "translate":  "advancements.betternether.root.description"
+                                    },
+                    "background":  "betternether:textures/blocks/netherrack.png",
+                    "show_toast":  true,
+                    "icon":  {
+                                 "item":  "betternether:nether_ruby"
+                             },
+                    "announce_to_chat":  true,
+                    "title":  {
+                                  "translate":  "advancements.betternether.root.title"
+                              },
+                    "frame":  "task"
+                }
+}

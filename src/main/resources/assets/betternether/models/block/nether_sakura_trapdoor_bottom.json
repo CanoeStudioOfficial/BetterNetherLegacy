@@ -1,0 +1,6 @@
+{
+    "parent":  "betternether:block/template_orientable_trapdoor_bottom",
+    "textures":  {
+                     "texture":  "betternether:blocks/nether_sakura_trapdoor"
+                 }
+}

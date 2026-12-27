@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "betternether:items/spawn_egg_hydrogen_jellyfish"
+                 },
+    "parent":  "item/generated"
+}

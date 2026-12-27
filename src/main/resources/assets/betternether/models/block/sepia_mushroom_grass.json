@@ -1,0 +1,12 @@
+{
+    "parent":  "block/cube",
+    "textures":  {
+                     "particle":  "betternether:blocks/sepia_mushroom_grass_side",
+                     "down":  "blocks/netherrack",
+                     "up":  "betternether:blocks/sepia_mushroom_grass_top",
+                     "north":  "betternether:blocks/sepia_mushroom_grass_side",
+                     "east":  "betternether:blocks/sepia_mushroom_grass_side",
+                     "south":  "betternether:blocks/sepia_mushroom_grass_side",
+                     "west":  "betternether:blocks/sepia_mushroom_grass_side"
+                 }
+}

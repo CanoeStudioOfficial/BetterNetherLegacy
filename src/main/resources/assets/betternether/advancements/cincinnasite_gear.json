@@ -1,0 +1,29 @@
+{
+    "criteria":  {
+                     "completed":  {
+                                       "trigger":  "minecraft:inventory_changed",
+                                       "conditions":  {
+                                                          "items":  [
+                                                                        {
+                                                                            "item":  "betternether:cincinnasite_helmet"
+                                                                        }
+                                                                    ]
+                                                      }
+                                   }
+                 },
+    "parent":  "betternether:cincinnasite_ore",
+    "display":  {
+                    "description":  {
+                                        "translate":  "advancements.betternether.cincinnasite_gear.description"
+                                    },
+                    "show_toast":  true,
+                    "icon":  {
+                                 "item":  "betternether:cincinnasite_helmet"
+                             },
+                    "announce_to_chat":  false,
+                    "title":  {
+                                  "translate":  "advancements.betternether.cincinnasite_gear.title"
+                              },
+                    "frame":  "goal"
+                }
+}

@@ -1,0 +1,12 @@
+{
+    "parent":  "block/cube",
+    "textures":  {
+                     "north":  "betternether:blocks/nether_reed_crafting_table_front",
+                     "south":  "betternether:blocks/nether_reed_crafting_table_side",
+                     "up":  "betternether:blocks/nether_reed_crafting_table_top",
+                     "west":  "betternether:blocks/nether_reed_crafting_table_side",
+                     "particle":  "betternether:blocks/nether_reed_crafting_table_front",
+                     "east":  "betternether:blocks/nether_reed_crafting_table_side",
+                     "down":  "betternether:blocks/nether_reed_crafting_table_bottom"
+                 }
+}

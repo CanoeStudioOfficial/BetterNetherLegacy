@@ -1,0 +1,86 @@
+package paulevs.betternether.blocks;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+import paulevs.betternether.BetterNether;
+
+/**
+ * Functional decor blocks from BetterNether 26.3 (batch 7):
+ * pots, farmland, veined sand, gloomsculk blocks, anvil, lantern and fire bowls.
+ */
+public class FunctionalBlocksRegister
+{
+	public static Block BRICK_POT;
+	public static Block VEINED_SAND;
+	public static Block FARMLAND;
+	public static Block MOLTEN_GLOOMSCULK;
+	public static Block VEINED_GLOOMSCULK;
+	public static Block BLEACHED_GLOOMSCULK;
+	public static Block GLOOMSCULK_GEODE;
+	public static Block GLOOMSCULK_LAMP;
+	public static Block CINCINNASITE_ANVIL;
+	public static Block CINCINNASITE_LANTERN_SMALL;
+	public static Block BRICKS_FIRE_BOWL;
+	public static Block BRICKS_FIRE_BOWL_SOUL;
+	public static Block CINCINNASITE_FIRE_BOWL_SOUL;
+	public static Block NETHERITE_FIRE_BOWL;
+	public static Block NETHERITE_FIRE_BOWL_SOUL;
+
+	private static final List<Block> RENDERS = new ArrayList<Block>();
+
+	public static void register()
+	{
+		BRICK_POT = registerBlock(new BlockSimple("brick_pot", Material.ROCK, MapColor.RED, SoundType.STONE, 2.0F, 2.0F));
+		VEINED_SAND = registerBlock(new BlockSimple("veined_sand", Material.SAND, MapColor.BROWN, SoundType.SAND, 0.5F, 0.5F));
+		FARMLAND = registerBlock(new BlockSimple("farmland", Material.GROUND, MapColor.BROWN, SoundType.GROUND, 0.6F, 0.6F));
+		MOLTEN_GLOOMSCULK = registerBlock(new BlockSimple("molten_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 8));
+		VEINED_GLOOMSCULK = registerBlock(new BlockSimple("veined_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 3));
+		BLEACHED_GLOOMSCULK = registerBlock(new BlockSimple("bleached_gloomsculk", Material.ROCK, MapColor.QUARTZ, SoundType.STONE, 0.4F, 0.4F));
+		GLOOMSCULK_GEODE = registerBlock(new BlockSimple("gloomsculk_geode", Material.GLASS, MapColor.CYAN, SoundType.GLASS, 0.5F, 0.5F, 7));
+		GLOOMSCULK_LAMP = registerBlock(new BlockSimple("gloomsculk_lamp", Material.GLASS, MapColor.CYAN, SoundType.GLASS, 0.5F, 0.5F, 15));
+		CINCINNASITE_ANVIL = registerBlock(new BlockCincinnasiteAnvil());
+		CINCINNASITE_LANTERN_SMALL = registerBlock(new BlockSmallLantern("cincinnasite_lantern_small"));
+
+		BRICKS_FIRE_BOWL = registerBlock(new BlockBHFireBowl("bricks_fire_bowl", MapColor.RED, SoundType.STONE, 2.0F, 3.0F, false));
+		BRICKS_FIRE_BOWL_SOUL = registerBlock(new BlockBHFireBowl("bricks_fire_bowl_soul", MapColor.BROWN, SoundType.STONE, 2.0F, 3.0F, true));
+		CINCINNASITE_FIRE_BOWL_SOUL = registerBlock(new BlockBHFireBowl("cincinnasite_fire_bowl_soul", MapColor.BROWN, SoundType.METAL, 2.0F, 3.0F, true));
+		NETHERITE_FIRE_BOWL = registerBlock(new BlockBHFireBowl("netherite_fire_bowl", MapColor.BLACK, SoundType.METAL, 3.0F, 6.0F, false));
+		NETHERITE_FIRE_BOWL_SOUL = registerBlock(new BlockBHFireBowl("netherite_fire_bowl_soul", MapColor.BROWN, SoundType.METAL, 3.0F, 6.0F, true));
+	}
+
+	@SideOnly(Side.CLIENT)
+	public static void registerRender()
+	{
+		for (Block block : RENDERS)
+		{
+			Item item = Item.getItemFromBlock(block);
+			if (item != null && item != Items.AIR)
+			{
+				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0, new ModelResourceLocation(block.getRegistryName(), "inventory"));
+			}
+		}
+	}
+
+	private static Block registerBlock(Block block)
+	{
+		ForgeRegistries.BLOCKS.register(block);
+		ForgeRegistries.ITEMS.register(new ItemBlock(block)
+				.setRegistryName(block.getRegistryName())
+				.setCreativeTab(BetterNether.BN_TAB));
+		RENDERS.add(block);
+		return block;
+	}
+}

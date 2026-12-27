@@ -1,0 +1,8 @@
+{
+    "parent":  "block/inner_stairs",
+    "textures":  {
+                     "bottom":  "betternether:blocks/nether_ruby_block",
+                     "side":  "betternether:blocks/nether_ruby_block",
+                     "top":  "betternether:blocks/nether_ruby_block"
+                 }
+}

@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/cube_column_horizontal",
+    "textures":  {
+                     "end":  "betternether:blocks/rubeus_log_top",
+                     "side":  "betternether:blocks/rubeus_log_side"
+                 }
+}

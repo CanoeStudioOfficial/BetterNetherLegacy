@@ -1,0 +1,7 @@
+{
+    "parent":  "block/cube_column",
+    "textures":  {
+                     "end":  "betternether:blocks/nether_reed_planks",
+                     "side":  "betternether:blocks/nether_reed_bookshelf"
+                 }
+}

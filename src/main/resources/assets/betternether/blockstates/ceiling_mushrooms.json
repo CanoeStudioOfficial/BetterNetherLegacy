@@ -1,0 +1,21 @@
+{
+    "variants":  {
+                     "normal":  [
+                                    {
+                                        "model":  "betternether:ceiling_mushrooms"
+                                    },
+                                    {
+                                        "model":  "betternether:ceiling_mushrooms",
+                                        "y":  90
+                                    },
+                                    {
+                                        "model":  "betternether:ceiling_mushrooms",
+                                        "y":  180
+                                    },
+                                    {
+                                        "model":  "betternether:ceiling_mushrooms",
+                                        "y":  270
+                                    }
+                                ]
+                 }
+}

@@ -44,7 +44,17 @@ public class BlockPottedPlant extends Block
 		RED_MOLD(BlocksRegister.BLOCK_RED_MOLD),
 		GRAY_MOLD(BlocksRegister.BLOCK_GRAY_MOLD),
 		MAGMA_FLOWER(BlocksRegister.BLOCK_MAGMA_FLOWER),
-		NETHER_WART(BlocksRegister.BLOCK_WART_SEED);
+		NETHER_WART(BlocksRegister.BLOCK_WART_SEED),
+		BONE_GRASS(PlantsBlocksRegister.BONE_GRASS),
+		BONE_MUSHROOM(BlocksRegister.BLOCK_BONE_MUSHROOM),
+		GLOOMWOOD(PlantsBlocksRegister.GLOOMWOOD_SAPLING),
+		JELLYFISH_MUSHROOM(PlantsBlocksRegister.JELLYFISH_MUSHROOM_SAPLING),
+		JUNGLE_PLANT(VinesPlantsBlocksRegister.JUNGLE_PLANT),
+		MC_WART(Blocks.NETHER_WART),
+		SMOKER(BlocksRegister.BLOCK_SMOKER),
+		SOUL_GRASS(PlantsBlocksRegister.SOUL_GRASS),
+		SWAMP_GRASS(PlantsBlocksRegister.SWAMP_GRASS),
+		WILLOW(PlantsBlocksRegister.WILLOW_SAPLING);
 
 		private final String name;
 		private final int index;

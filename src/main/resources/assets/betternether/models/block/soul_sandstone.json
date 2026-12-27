@@ -1,0 +1,12 @@
+{
+    "parent":  "block/cube",
+    "textures":  {
+                     "particle":  "betternether:blocks/soul_sandstone",
+                     "down":  "betternether:blocks/soul_sandstone_bottom",
+                     "up":  "betternether:blocks/soul_sandstone_top",
+                     "north":  "betternether:blocks/soul_sandstone",
+                     "east":  "betternether:blocks/soul_sandstone",
+                     "south":  "betternether:blocks/soul_sandstone",
+                     "west":  "betternether:blocks/soul_sandstone"
+                 }
+}

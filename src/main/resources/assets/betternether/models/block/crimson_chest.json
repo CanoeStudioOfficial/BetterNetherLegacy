@@ -1,0 +1,7 @@
+{
+    "textures":  {
+                     "particle":  "betternether:blocks/crimson_planks",
+                     "texture":  "betternether:blocks/crimson_planks"
+                 },
+    "parent":  "betternether:block/template_chest_block"
+}

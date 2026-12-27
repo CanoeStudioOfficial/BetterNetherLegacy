@@ -1,0 +1,7 @@
+{
+    "parent":  "block/cube_column",
+    "textures":  {
+                     "end":  "betternether:blocks/nether_sakura_log_top",
+                     "side":  "betternether:blocks/nether_sakura_log_side"
+                 }
+}

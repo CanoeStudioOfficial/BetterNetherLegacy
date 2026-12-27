@@ -1,0 +1,7 @@
+{
+    "parent":  "block/pane_noside_alt",
+    "textures":  {
+                     "edge":  "betternether:blocks/obsidian_glass",
+                     "pane":  "betternether:blocks/obsidian_glass"
+                 }
+}

@@ -1,0 +1,6 @@
+{
+    "parent":  "block/template_wall_side",
+    "textures":  {
+                     "wall":  "betternether:blocks/mushroom_fir_planks"
+                 }
+}

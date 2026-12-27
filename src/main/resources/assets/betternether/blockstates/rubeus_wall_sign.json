@@ -1,0 +1,16 @@
+{
+    "variants":  {
+                     "facing=north":  {
+                                          "model":  "betternether:rubeus_sign"
+                                      },
+                     "facing=south":  {
+                                          "model":  "betternether:rubeus_sign"
+                                      },
+                     "facing=west":  {
+                                         "model":  "betternether:rubeus_sign"
+                                     },
+                     "facing=east":  {
+                                         "model":  "betternether:rubeus_sign"
+                                     }
+                 }
+}

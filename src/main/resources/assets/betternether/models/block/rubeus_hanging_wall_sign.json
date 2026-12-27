@@ -1,0 +1,7 @@
+{
+    "parent":  "block/template_wall_hanging_sign",
+    "textures":  {
+                     "all":  "betternether:blocks/rubeus_hanging_sign",
+                     "particle":  "betternether:blocks/rubeus_stripped_log_side"
+                 }
+}

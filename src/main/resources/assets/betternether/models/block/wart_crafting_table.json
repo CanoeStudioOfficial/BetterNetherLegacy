@@ -1,0 +1,12 @@
+{
+    "parent":  "block/cube",
+    "textures":  {
+                     "down":  "betternether:blocks/wart_crafting_table_bottom",
+                     "east":  "betternether:blocks/wart_crafting_table_side",
+                     "north":  "betternether:blocks/wart_crafting_table_front",
+                     "particle":  "betternether:blocks/wart_crafting_table_front",
+                     "south":  "betternether:blocks/wart_crafting_table_side",
+                     "up":  "betternether:blocks/wart_crafting_table_top",
+                     "west":  "betternether:blocks/wart_crafting_table_front"
+                 }
+}

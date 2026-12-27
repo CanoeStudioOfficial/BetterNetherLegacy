@@ -1,0 +1,10 @@
+{
+    "variants":  {
+                     "seamless=true":  {
+                                           "model":  "betternether:wart_slab_double"
+                                       },
+                     "seamless=false":  {
+                                            "model":  "betternether:wart_slab_double"
+                                        }
+                 }
+}

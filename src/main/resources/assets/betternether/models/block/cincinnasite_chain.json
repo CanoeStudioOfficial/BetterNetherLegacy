@@ -1,0 +1,6 @@
+{
+    "parent":  "betternether:block/template_chain",
+    "textures":  {
+                     "texture":  "betternether:blocks/cincinnasite_chain"
+                 }
+}

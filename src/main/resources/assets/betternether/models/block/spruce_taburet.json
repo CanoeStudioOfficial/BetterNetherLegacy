@@ -1,0 +1,6 @@
+{
+    "parent":  "betternether:block/template_taburet",
+    "textures":  {
+                     "texture":  "blocks/spruce_planks"
+                 }
+}

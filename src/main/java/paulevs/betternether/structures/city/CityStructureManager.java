@@ -3,7 +3,9 @@ package paulevs.betternether.structures.city;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -12,10 +14,13 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import paulevs.betternether.biomes.NetherBiome;
 import paulevs.betternether.noise.OpenSimplexNoise;
 import paulevs.betternether.noise.PregennedOpenSimplexNoise;
 import paulevs.betternether.structures.big.BigStructure;
 import paulevs.betternether.structures.big.StructureManager;
+import paulevs.betternether.world.BNWorldGenerator;
+import paulevs.betternether.world.CityAvoids;
 
 public class CityStructureManager extends StructureManager
 {
@@ -24,12 +29,84 @@ public class CityStructureManager extends StructureManager
 
 	protected CityGenerator generator = new CityGenerator();
 	private PregennedOpenSimplexNoise noise;
+	private final Set<Long> skippedCities = new HashSet<Long>();
 
 	public CityStructureManager(long seed)
 	{
-		super("city", 80, seed);
+		super("city", 64, seed);
 		random.setSeed(seed);
 		//noise = new PregennedOpenSimplexNoise(xSize, ySize, noiseGen) OpenSimplexNoise(random.nextLong());
+	}
+
+	@Override
+	public void setDistance(int distance)
+	{
+		// BetterNether 26.3: spacing 64, separation 32
+		this.distance = distance;
+		this.variance = Math.max(1, distance / 2);
+	}
+
+	@Override
+	protected void makeStructure(World world, int cx, int cz)
+	{
+		BlockPos nearest = getNearestStructure(world, cx, cz);
+		if (hasStructure(world, nearest.getX(), nearest.getZ(), cx, cz))
+		{
+			return;
+		}
+		long key = ((long) nearest.getX() << 32) ^ (nearest.getZ() & 0xFFFFFFFFL);
+		if (skippedCities.contains(key))
+		{
+			return;
+		}
+		int blockX = nearest.getX() << 4;
+		int blockZ = nearest.getZ() << 4;
+		NetherBiome biome = BNWorldGenerator.getBiome(world, new BlockPos(blockX, 48, blockZ));
+		if (!biome.hasNetherCity() || biome.getCityWeight() <= 0F)
+		{
+			skippedCities.add(key);
+			return;
+		}
+		if (CityAvoids.avoids(world, blockX + 8, blockZ + 8))
+		{
+			skippedCities.add(key);
+			return;
+		}
+		setSeed(nearest.getX(), nearest.getZ(), world.getSeed());
+		if (biome.getCityWeight() < 1F && random.nextFloat() > biome.getCityWeight())
+		{
+			skippedCities.add(key);
+			return;
+		}
+		structures.add(makeStructure(nearest.getX(), nearest.getZ()));
+	}
+
+	public boolean isInsideCity(World world, BlockPos pos)
+	{
+		int cx = pos.getX() >> 4;
+		int cz = pos.getZ() >> 4;
+		BlockPos nearest = getNearestStructure(world, cx, cz);
+		long key = ((long) nearest.getX() << 32) ^ (nearest.getZ() & 0xFFFFFFFFL);
+		if (skippedCities.contains(key))
+		{
+			return false;
+		}
+		for (BigStructure s : structures)
+		{
+			if (s instanceof BigStructureCity && ((BigStructureCity) s).getChunkX() == nearest.getX() && ((BigStructureCity) s).getChunkZ() == nearest.getZ())
+			{
+				return ((BigStructureCity) s).isInside(pos);
+			}
+		}
+		if (!world.isChunkGeneratedAt(nearest.getX(), nearest.getZ()))
+		{
+			return false;
+		}
+		int centerX = (nearest.getX() << 4) + 8;
+		int centerZ = (nearest.getZ() << 4) + 8;
+		int dx = pos.getX() - centerX;
+		int dz = pos.getZ() - centerZ;
+		return dx * dx + dz * dz < 64 * 64;
 	}
 
 	protected BigStructureCity makeStructure(int cx, int cz) {

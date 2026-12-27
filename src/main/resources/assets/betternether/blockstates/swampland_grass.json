@@ -1,0 +1,21 @@
+{
+    "variants":  {
+                     "normal":  [
+                                    {
+                                        "model":  "betternether:swampland_grass"
+                                    },
+                                    {
+                                        "model":  "betternether:swampland_grass",
+                                        "y":  90
+                                    },
+                                    {
+                                        "model":  "betternether:swampland_grass",
+                                        "y":  180
+                                    },
+                                    {
+                                        "model":  "betternether:swampland_grass",
+                                        "y":  270
+                                    }
+                                ]
+                 }
+}

@@ -1,0 +1,25 @@
+package paulevs.betternether.entities.render;
+
+import net.minecraft.client.renderer.entity.Render;
+import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.util.ResourceLocation;
+import paulevs.betternether.entities.EntitySeat;
+
+public class RenderSeat extends Render<EntitySeat>
+{
+	public RenderSeat(RenderManager renderManager)
+	{
+		super(renderManager);
+	}
+
+	@Override
+	public void doRender(EntitySeat entity, double x, double y, double z, float entityYaw, float partialTicks)
+	{
+	}
+
+	@Override
+	protected ResourceLocation getEntityTexture(EntitySeat entity)
+	{
+		return null;
+	}
+}

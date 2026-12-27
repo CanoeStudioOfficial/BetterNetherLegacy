@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/template_bar_stool",
+    "textures":  {
+                     "cloth":  "betternether:blocks/nether_brick_tile_large",
+                     "texture":  "betternether:blocks/cincinnasite_forged"
+                 }
+}

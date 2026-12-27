@@ -1,0 +1,7 @@
+{
+    "parent":  "block/ladder",
+    "textures":  {
+                     "particle":  "betternether:blocks/gloomwood_ladder",
+                     "texture":  "betternether:blocks/gloomwood_ladder"
+                 }
+}

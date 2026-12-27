@@ -1,0 +1,20 @@
+{
+  "display": {
+    "description": "Walk through a Gloomwisp and set it chiming",
+    "icon": {
+      "item": "betternether:gloomwisp_vine"
+    },
+    "title": "Who Goes There"
+  },
+  "parent": "betternether:enter_nether",
+  "criteria": {
+    "disturbed_wisp": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "disturbed_wisp"
+    ]
+  ]
+}

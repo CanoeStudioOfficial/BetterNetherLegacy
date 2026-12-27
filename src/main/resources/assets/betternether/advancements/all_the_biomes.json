@@ -1,0 +1,225 @@
+{
+  "display": {
+    "description": "Visit all BetterNether Biomes",
+    "frame": "challenge",
+    "icon": {
+      "item": "betternether:nether_ruby_boots"
+    },
+    "title": "All The Best"
+  },
+  "parent": "betternether:city",
+  "criteria": {
+    "biome_bone_reef": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:bone_reef"
+      }
+    },
+    "biome_crimson_glowing_woods": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:crimson_glowing_woods"
+      }
+    },
+    "biome_crimson_pinewood": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:crimson_pinewood"
+      }
+    },
+    "biome_flooded_deltas": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:flooded_deltas"
+      }
+    },
+    "biome_gloomwood": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:gloomwood"
+      }
+    },
+    "biome_gravel_desert": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:gravel_desert"
+      }
+    },
+    "biome_magma_land": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:magma_land"
+      }
+    },
+    "biome_nether_grasslands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:nether_grasslands"
+      }
+    },
+    "biome_nether_jungle": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:nether_jungle"
+      }
+    },
+    "biome_nether_mushroom_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:nether_mushroom_forest"
+      }
+    },
+    "biome_nether_mushroom_forest_edge": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:nether_mushroom_forest_edge"
+      }
+    },
+    "biome_nether_swampland": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:nether_swampland"
+      }
+    },
+    "biome_nether_swampland_terraces": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:nether_swampland_terraces"
+      }
+    },
+    "biome_old_fungiwoods": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:old_fungiwoods"
+      }
+    },
+    "biome_old_swampland": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:old_swampland"
+      }
+    },
+    "biome_old_warped_woods": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:old_warped_woods"
+      }
+    },
+    "biome_poor_nether_grasslands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:poor_nether_grasslands"
+      }
+    },
+    "biome_soul_plain": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:soul_plain"
+      }
+    },
+    "biome_sulfuric_bone_reef": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:sulfuric_bone_reef"
+      }
+    },
+    "biome_upside_down_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:upside_down_forest"
+      }
+    },
+    "biome_upside_down_forest_cleared": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:upside_down_forest_cleared"
+      }
+    },
+    "biome_wart_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:wart_forest"
+      }
+    },
+    "biome_wart_forest_edge": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "betternether:wart_forest_edge"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "biome_bone_reef"
+    ],
+    [
+      "biome_crimson_glowing_woods"
+    ],
+    [
+      "biome_crimson_pinewood"
+    ],
+    [
+      "biome_flooded_deltas"
+    ],
+    [
+      "biome_gloomwood"
+    ],
+    [
+      "biome_gravel_desert"
+    ],
+    [
+      "biome_magma_land"
+    ],
+    [
+      "biome_nether_grasslands"
+    ],
+    [
+      "biome_nether_jungle"
+    ],
+    [
+      "biome_nether_mushroom_forest"
+    ],
+    [
+      "biome_nether_mushroom_forest_edge"
+    ],
+    [
+      "biome_nether_swampland"
+    ],
+    [
+      "biome_nether_swampland_terraces"
+    ],
+    [
+      "biome_old_fungiwoods"
+    ],
+    [
+      "biome_old_swampland"
+    ],
+    [
+      "biome_old_warped_woods"
+    ],
+    [
+      "biome_poor_nether_grasslands"
+    ],
+    [
+      "biome_soul_plain"
+    ],
+    [
+      "biome_sulfuric_bone_reef"
+    ],
+    [
+      "biome_upside_down_forest"
+    ],
+    [
+      "biome_upside_down_forest_cleared"
+    ],
+    [
+      "biome_wart_forest"
+    ],
+    [
+      "biome_wart_forest_edge"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  }
+}

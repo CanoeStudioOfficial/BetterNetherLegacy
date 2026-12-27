@@ -1,0 +1,10 @@
+{
+    "variants":  {
+                     "half=top":  {
+                                      "model":  "betternether:obsidian_tile_slab_double"
+                                  },
+                     "half=bottom":  {
+                                         "model":  "betternether:obsidian_tile_slab_double"
+                                     }
+                 }
+}

@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/door_bottom_right_open",
+    "textures":  {
+                     "bottom":  "betternether:blocks/nether_reed_door_bottom",
+                     "top":  "betternether:blocks/nether_reed_door_top"
+                 }
+}

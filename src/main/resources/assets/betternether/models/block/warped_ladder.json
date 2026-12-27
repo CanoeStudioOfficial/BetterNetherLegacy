@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/nether_reed_ladder",
+    "textures":  {
+                     "particle":  "betternether:blocks/warped_ladder",
+                     "texture":  "betternether:blocks/warped_ladder"
+                 }
+}

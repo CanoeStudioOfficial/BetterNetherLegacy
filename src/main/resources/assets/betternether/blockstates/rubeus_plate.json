@@ -1,0 +1,10 @@
+{
+    "variants":  {
+                     "powered=true":  {
+                                          "model":  "betternether:rubeus_plate_down"
+                                      },
+                     "powered=false":  {
+                                           "model":  "betternether:rubeus_plate"
+                                       }
+                 }
+}

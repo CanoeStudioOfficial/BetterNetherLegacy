@@ -1,0 +1,20 @@
+{
+  "display": {
+    "description": "Find a long abandoned Nether City",
+    "icon": {
+      "item": "betternether:cincinnasite_carved"
+    },
+    "title": "A glorious Past"
+  },
+  "parent": "betternether:enter_nether",
+  "criteria": {
+    "ncity": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "ncity"
+    ]
+  ]
+}

@@ -1,0 +1,10 @@
+{
+    "variants":  {
+                     "powered=true":  {
+                                          "model":  "betternether:willow_plate_down"
+                                      },
+                     "powered=false":  {
+                                           "model":  "betternether:willow_plate"
+                                       }
+                 }
+}

@@ -1,11 +1,28 @@
 package paulevs.betternether.proxy;
 
+import com.canoestudio.retrofuturecore.wood.client.WoodSignRenderer;
+
+import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import paulevs.betternether.blocks.BlocksRegister;
+import paulevs.betternether.blocks.BuildingBlocksRegister;
+import paulevs.betternether.blocks.DecorBlocksRegister;
+import paulevs.betternether.blocks.FunctionalBlocksRegister;
+import paulevs.betternether.blocks.FurnitureBlocksRegister;
+import paulevs.betternether.blocks.PlantsBlocksRegister;
+import paulevs.betternether.blocks.QuartzGlassBlocksRegister;
+import paulevs.betternether.blocks.RoofsBlocksRegister;
+import paulevs.betternether.blocks.StructuresBlocksRegister;
+import paulevs.betternether.blocks.StalagnateWartBlocksRegister;
+import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
+import paulevs.betternether.blocks.WoodsBlocksRegister;
 import paulevs.betternether.entities.render.EntityRenderRegister;
 import paulevs.betternether.items.ItemsRegister;
+import paulevs.betternether.items.BoatsRegister;
+import paulevs.betternether.items.EquipmentRegister;
+import paulevs.betternether.tileentities.TileEntityBHSign;
 
 public class ClientProxy extends CommonProxy
 {
@@ -14,6 +31,7 @@ public class ClientProxy extends CommonProxy
 	{
 		super.preInit(event);
 		EntityRenderRegister.register();
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHSign.class, new WoodSignRenderer());
 	}
 
 	@Override
@@ -21,6 +39,19 @@ public class ClientProxy extends CommonProxy
 	{
 		super.init(event);
 		BlocksRegister.registerRender();
+		BuildingBlocksRegister.registerRender();
+		WoodsBlocksRegister.registerRender();
+		DecorBlocksRegister.registerRender();
+		PlantsBlocksRegister.registerRender();
+		QuartzGlassBlocksRegister.registerRender();
+		RoofsBlocksRegister.registerRender();
+		FunctionalBlocksRegister.registerRender();
+		FurnitureBlocksRegister.registerRender();
+		VinesPlantsBlocksRegister.registerRender();
+		StructuresBlocksRegister.registerRender();
+		StalagnateWartBlocksRegister.registerRender();
+		EquipmentRegister.registerRender();
+		BoatsRegister.registerRender();
 		ItemsRegister.registerRender();
 		//EntityRenderRegister.register();
 	}

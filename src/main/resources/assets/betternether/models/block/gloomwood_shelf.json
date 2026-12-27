@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/template_shelf_body",
+    "textures":  {
+                     "all":  "betternether:blocks/gloomwood_shelf",
+                     "particle":  "betternether:blocks/gloomwood_planks"
+                 }
+}

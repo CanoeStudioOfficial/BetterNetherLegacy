@@ -1,0 +1,10 @@
+{
+    "variants":  {
+                     "half=top":  {
+                                      "model":  "betternether:wart_slab_top"
+                                  },
+                     "half=bottom":  {
+                                         "model":  "betternether:wart_slab"
+                                     }
+                 }
+}

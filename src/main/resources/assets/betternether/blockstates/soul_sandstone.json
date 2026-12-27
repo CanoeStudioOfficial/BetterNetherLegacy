@@ -1,0 +1,10 @@
+{
+    "variants":  {
+                     "up=false":  {
+                                      "model":  "betternether:soul_sandstone_bottom"
+                                  },
+                     "up=true":  {
+                                     "model":  "betternether:soul_sandstone"
+                                 }
+                 }
+}

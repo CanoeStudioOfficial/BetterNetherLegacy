@@ -87,7 +87,7 @@ public abstract class StructureManager
 		toRemove.clear();
 	}
 	
-	private void setSeed(int cx, int cz, long worldSeed)
+	protected void setSeed(int cx, int cz, long worldSeed)
 	{
 		long rseed = (long) cx * RANDOM_A + (long) cz * RANDOM_B + worldSeed + seed;
 		random.setSeed(rseed);

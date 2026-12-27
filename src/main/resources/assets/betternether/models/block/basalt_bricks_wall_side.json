@@ -1,0 +1,6 @@
+{
+    "parent":  "block/wall_side",
+    "textures":  {
+                     "wall":  "betternether:blocks/basalt_bricks_wall_side"
+                 }
+}

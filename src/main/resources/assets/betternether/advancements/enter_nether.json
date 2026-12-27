@@ -1,0 +1,26 @@
+{
+    "criteria":  {
+                     "completed":  {
+                                       "trigger":  "minecraft:changed_dimension",
+                                       "conditions":  {
+                                                          "to":  "minecraft:the_nether",
+                                                          "from":  "minecraft:overworld"
+                                                      }
+                                   }
+                 },
+    "parent":  "betternether:root",
+    "display":  {
+                    "description":  {
+                                        "translate":  "advancements.betternether.enter_nether.description"
+                                    },
+                    "show_toast":  true,
+                    "icon":  {
+                                 "item":  "betternether:nether_ruby"
+                             },
+                    "announce_to_chat":  false,
+                    "title":  {
+                                  "translate":  "advancements.betternether.enter_nether.title"
+                              },
+                    "frame":  "goal"
+                }
+}

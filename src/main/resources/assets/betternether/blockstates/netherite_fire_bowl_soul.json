@@ -1,0 +1,10 @@
+{
+    "variants":  {
+                     "fire=false":  {
+                                        "model":  "betternether:netherite_fire_bowl_soul_off"
+                                    },
+                     "fire=true":  {
+                                       "model":  "betternether:netherite_fire_bowl_soul_on"
+                                   }
+                 }
+}

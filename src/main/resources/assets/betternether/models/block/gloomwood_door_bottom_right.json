@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/door_bottom_right",
+    "textures":  {
+                     "bottom":  "betternether:blocks/gloomwood_door_bottom",
+                     "top":  "betternether:blocks/gloomwood_door_top"
+                 }
+}

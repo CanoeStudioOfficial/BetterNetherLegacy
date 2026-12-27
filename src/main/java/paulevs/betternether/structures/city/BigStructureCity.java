@@ -148,6 +148,27 @@ public class BigStructureCity extends BigStructure
 		return rad;
 	}
 	
+	public boolean isInside(BlockPos pos)
+	{
+		for (BuildingInfo bi : buildings)
+		{
+			if (bi.building == null || bi.building.getBoundingBox() == null)
+			{
+				continue;
+			}
+			BoundingBox bb = bi.building.getBoundingBox();
+			int minX = bi.pos.getX() + bb.getMinX();
+			int maxX = bi.pos.getX() + bb.getMaxX();
+			int minZ = bi.pos.getZ() + bb.getMinZ();
+			int maxZ = bi.pos.getZ() + bb.getMaxZ();
+			if (pos.getX() >= minX && pos.getX() <= maxX && pos.getZ() >= minZ && pos.getZ() <= maxZ)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public int getCitySide()
 	{
 		BuildingInfo info = buildings.get(0);

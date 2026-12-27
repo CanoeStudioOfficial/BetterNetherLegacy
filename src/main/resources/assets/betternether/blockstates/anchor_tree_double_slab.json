@@ -1,0 +1,7 @@
+{
+    "variants":  {
+                     "variant=default":  {
+                                             "model":  "betternether:anchor_tree_planks"
+                                         }
+                 }
+}

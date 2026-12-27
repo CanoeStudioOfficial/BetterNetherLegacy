@@ -1,0 +1,10 @@
+{
+    "variants":  {
+                     "powered=true":  {
+                                          "model":  "betternether:anchor_tree_plate_down"
+                                      },
+                     "powered=false":  {
+                                           "model":  "betternether:anchor_tree_plate"
+                                       }
+                 }
+}

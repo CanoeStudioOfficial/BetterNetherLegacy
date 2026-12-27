@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "betternether:blocks/wart_planks"
+                 },
+    "parent":  "block/cube_all"
+}

@@ -15,6 +15,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import paulevs.betternether.biomes.BiomeRegister;
 import paulevs.betternether.biomes.NetherBiome;
+import paulevs.betternether.biomes.NetherAPIBiomes;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.config.ConfigLoader;
 import paulevs.betternether.noise.Dither;
@@ -166,6 +167,10 @@ public class BNWorldGenerator
 			int sx = (cx << 4) | 8;
 			int sz = (cz << 4) | 8;
 
+			// High-version terrain height + lava sea and SDF caves
+			TerrainShaper.shapeChunk(world, cx, cz);
+			CaveGenerator.carveChunk(world, cx, cz);
+
 			// Structure Generator
 			if (random.nextFloat() < structureDensity)
 			{
@@ -229,6 +234,7 @@ public class BNWorldGenerator
 							// Ceiling Generation
 							else if (world.getBlockState(popPos.down()).getBlock() == Blocks.AIR)
 							{
+								biome.genCeilColumn(world, popPos, random);
 								if (random.nextFloat() <= plantDensity)
 									biome.genCeilObjects(world, popPos, random);
 							}
@@ -268,6 +274,9 @@ public class BNWorldGenerator
 					}
 				}
 			}
+
+			// High-version per-biome feature distribution (trees, patches, vegetation, lava lakes)
+			FeatureGenerator.decorateChunk(world, cx, cz, random);
 		}
 	}
 
@@ -354,20 +363,9 @@ public class BNWorldGenerator
 				}
 			}
 
-			// Process 16 blocks per tick
-			int blocksPerTick = 16;
-			int processedBlocks = 0;
-
 			for (BlockPos p : posToReplace)
 			{
 				world.setBlockState(p, state_air);
-
-				processedBlocks++;
-				if (processedBlocks >= blocksPerTick)
-				{
-					// Save the progress and return for the next tick
-					return;
-				}
 			}
 		}
 
@@ -500,6 +498,14 @@ public class BNWorldGenerator
 
 	public static NetherBiome getBiome(World world, BlockPos pos)
 	{
+		// With Nether API installed the registered MC biome already contains the
+		// exact BetterNether biome (including sub-biomes and edge biomes).
+		Biome mcBiome = world.getBiome(pos);
+		NetherBiome direct = NetherAPIBiomes.getNetherBiome(mcBiome);
+		if (direct != null)
+		{
+			return direct;
+		}
 		NetherBiome biome = getBiome(world, pos.getX(), pos.getY(), pos.getZ());
 		if (isEdge(world, biome, pos.getX(), pos.getY(), pos.getZ(), biome.getEdgeSize()))
 			biome = biome.getEdge();
@@ -511,6 +517,11 @@ public class BNWorldGenerator
 	public static BlockPos getNearestCity(World world, int cx, int cz)
 	{
 		return cityManager.getNearestStructure(world, cx, cz);
+	}
+
+	public static boolean isInsideCity(World world, BlockPos pos)
+	{
+		return cityManager != null && cityManager.isInsideCity(world, pos);
 	}
 
 	public static void setOreDensity(float density)

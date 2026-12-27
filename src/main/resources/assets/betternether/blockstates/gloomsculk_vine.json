@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "bottom=false": [
+      {
+        "model": "betternether:gloomsculk_vine_false_0"
+      },
+      {
+        "model": "betternether:gloomsculk_vine_false_1"
+      }
+    ],
+    "bottom=true": [
+      {
+        "model": "betternether:gloomsculk_vine_true_0"
+      },
+      {
+        "model": "betternether:gloomsculk_vine_true_1"
+      }
+    ]
+  }
+}

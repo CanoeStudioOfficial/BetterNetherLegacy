@@ -1,0 +1,21 @@
+{
+    "variants":  {
+                     "normal":  [
+                                    {
+                                        "model":  "betternether:mushroom_grass"
+                                    },
+                                    {
+                                        "model":  "betternether:mushroom_grass",
+                                        "y":  90
+                                    },
+                                    {
+                                        "model":  "betternether:mushroom_grass",
+                                        "y":  180
+                                    },
+                                    {
+                                        "model":  "betternether:mushroom_grass",
+                                        "y":  270
+                                    }
+                                ]
+                 }
+}

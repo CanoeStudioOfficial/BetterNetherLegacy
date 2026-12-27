@@ -1,0 +1,8 @@
+{
+    "textures":  {
+                     "bottom":  "betternether:blocks/stalagnate_roof",
+                     "top":  "betternether:blocks/stalagnate_roof",
+                     "side":  "betternether:blocks/stalagnate_roof"
+                 },
+    "parent":  "block/outer_stairs"
+}

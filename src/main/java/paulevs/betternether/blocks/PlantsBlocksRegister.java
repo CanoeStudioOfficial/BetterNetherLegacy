@@ -1,0 +1,174 @@
+package paulevs.betternether.blocks;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+import paulevs.betternether.BetterNether;
+
+/**
+ * Plants, leaves and saplings ported from BetterNether 26.3 (batch 4).
+ */
+public class PlantsBlocksRegister
+{
+	public static Block ANCHOR_TREE_LEAVES;
+	public static Block GLOOMWOOD_LEAVES;
+	public static Block GLOOMWOOD_BLEACHED_LEAVES;
+	public static Block NETHER_SAKURA_LEAVES;
+	public static Block RUBEUS_LEAVES;
+	public static Block WILLOW_LEAVES;
+
+	public static Block ANCHOR_TREE_SAPLING;
+	public static Block GLOOMWOOD_SAPLING;
+	public static Block MUSHROOM_FIR_SAPLING;
+	public static Block NETHER_SAKURA_SAPLING;
+	public static Block RUBEUS_SAPLING;
+	public static Block WILLOW_SAPLING;
+	public static Block GIANT_MOLD_SAPLING;
+	public static Block JELLYFISH_MUSHROOM_SAPLING;
+	public static Block SOUL_LILY_SAPLING;
+
+	public static Block BONE_GRASS;
+	public static Block GLOOMGRASS;
+	public static Block PALE_GLOOMGRASS;
+	public static Block JUNGLE_GRASS;
+	public static Block JUNGLE_MOSS;
+	public static Block MOSS_COVER;
+	public static Block MUSHROOM_GRASS;
+	public static Block SEPIA_BONE_GRASS;
+	public static Block SEPIA_MUSHROOM_GRASS;
+	public static Block SOUL_GRASS;
+	public static Block SWAMP_GRASS;
+	public static Block SWAMPLAND_GRASS;
+	public static Block FEATHER_FERN;
+	public static Block NEON_EQUISETUM;
+	public static Block WART_ROOTS;
+	public static Block HOOK_MUSHROOM;
+	public static Block LUMABUS_SEED;
+	public static Block GOLDEN_LUMABUS_SEED;
+
+	public static Block CEILING_MUSHROOMS;
+	public static Block RUBEUS_CONE;
+
+	private static final List<Block> RENDERS = new ArrayList<Block>();
+
+	public static void register()
+	{
+		registerLeavesAndSaplings();
+		registerGrasses();
+		registerCubes();
+	}
+
+	private static void registerLeavesAndSaplings()
+	{
+		ANCHOR_TREE_LEAVES = registerLeaves("anchor_tree_leaves", MapColor.ADOBE);
+		GLOOMWOOD_LEAVES = registerLeaves("gloomwood_leaves", MapColor.PURPLE);
+		GLOOMWOOD_BLEACHED_LEAVES = registerLeaves("gloomwood_bleached_leaves", MapColor.QUARTZ);
+		NETHER_SAKURA_LEAVES = registerLeaves("nether_sakura_leaves", MapColor.PINK);
+		RUBEUS_LEAVES = registerLeaves("rubeus_leaves", MapColor.RED);
+		WILLOW_LEAVES = registerLeaves("willow_leaves", MapColor.GREEN);
+
+		ANCHOR_TREE_SAPLING = registerSapling("anchor_tree_sapling", MapColor.ADOBE, "anchor_tree", ANCHOR_TREE_LEAVES, 6, 9, ANCHOR_TREE_LEAVES);
+		GLOOMWOOD_SAPLING = registerSapling("gloomwood_sapling", MapColor.PURPLE, "gloomwood", GLOOMWOOD_LEAVES, 6, 9, GLOOMWOOD_LEAVES);
+		MUSHROOM_FIR_SAPLING = registerSapling("mushroom_fir_sapling", MapColor.BROWN, "mushroom_fir", null, 6, 10, null);
+		NETHER_SAKURA_SAPLING = registerSapling("nether_sakura_sapling", MapColor.PINK, "nether_sakura", NETHER_SAKURA_LEAVES, 5, 8, NETHER_SAKURA_LEAVES);
+		RUBEUS_SAPLING = registerSapling("rubeus_sapling", MapColor.RED, "rubeus", RUBEUS_LEAVES, 5, 8, RUBEUS_LEAVES);
+		WILLOW_SAPLING = registerSapling("willow_sapling", MapColor.GREEN, "willow", WILLOW_LEAVES, 6, 10, WILLOW_LEAVES);
+
+		GIANT_MOLD_SAPLING = registerBlock(new BlockBHSapling("giant_mold_sapling", MapColor.RED, null, null, 0, 0));
+		JELLYFISH_MUSHROOM_SAPLING = registerBlock(new BlockBHSapling("jellyfish_mushroom_sapling", MapColor.CYAN, null, null, 0, 0));
+		SOUL_LILY_SAPLING = registerBlock(new BlockBHSapling("soul_lily_sapling", MapColor.CYAN, null, null, 0, 0));
+	}
+
+	private static Block registerLeaves(String name, MapColor color)
+	{
+		return registerBlock(new BlockBHLeaves(name, color, SoundType.PLANT, 0.2F, 0.2F));
+	}
+
+	private static Block registerSapling(String name, MapColor color, String wood, Block leavesBlock, int minHeight, int maxHeight, Block leavesForDrop)
+	{
+		WoodsBlocksRegister.WoodBundle woodBundle = WoodsBlocksRegister.WOODS.get(wood);
+		Block log = woodBundle != null ? woodBundle.log : null;
+		Block sapling;
+		if (name.equals("anchor_tree_sapling"))
+		{
+			sapling = registerBlock(new BlockAnchorTreeSapling(name, log, leavesBlock));
+		}
+		else
+		{
+			sapling = registerBlock(new BlockBHSapling(name, color, log, leavesBlock, minHeight, maxHeight));
+		}
+		if (leavesForDrop instanceof BlockBHLeaves)
+		{
+			((BlockBHLeaves) leavesForDrop).setSapling(Item.getItemFromBlock(sapling));
+		}
+		return sapling;
+	}
+
+	private static void registerGrasses()
+	{
+		BONE_GRASS = registerGrass("bone_grass", MapColor.QUARTZ);
+		GLOOMGRASS = registerGrass("gloomgrass", MapColor.PURPLE);
+		PALE_GLOOMGRASS = registerGrass("pale_gloomgrass", MapColor.QUARTZ);
+		JUNGLE_GRASS = registerGrass("jungle_grass", MapColor.GREEN);
+		JUNGLE_MOSS = registerGrass("jungle_moss", MapColor.GREEN);
+		MOSS_COVER = registerGrass("moss_cover", MapColor.GREEN);
+		MUSHROOM_GRASS = registerGrass("mushroom_grass", MapColor.BROWN);
+		SEPIA_BONE_GRASS = registerGrass("sepia_bone_grass", MapColor.BROWN);
+		SEPIA_MUSHROOM_GRASS = registerGrass("sepia_mushroom_grass", MapColor.BROWN);
+		SOUL_GRASS = registerGrass("soul_grass", MapColor.BROWN);
+		SWAMP_GRASS = registerGrass("swamp_grass", MapColor.GREEN);
+		SWAMPLAND_GRASS = registerGrass("swampland_grass", MapColor.GREEN);
+		FEATHER_FERN = registerBlock(new BlockFeatherFern());
+		NEON_EQUISETUM = registerGrass("neon_equisetum", MapColor.CYAN);
+		WART_ROOTS = registerGrass("wart_roots", MapColor.RED);
+		HOOK_MUSHROOM = registerBlock(new BlockHookMushroom());
+		LUMABUS_SEED = registerBlock(new BlockLumabusSeed("lumabus_seed", VinesPlantsBlocksRegister.LUMABUS_VINE));
+		GOLDEN_LUMABUS_SEED = registerBlock(new BlockLumabusSeed("golden_lumabus_seed", VinesPlantsBlocksRegister.GOLDEN_LUMABUS_VINE));
+	}
+
+	private static Block registerGrass(String name, MapColor color)
+	{
+		return registerBlock(new BlockBHGrass(name, color));
+	}
+
+	private static void registerCubes()
+	{
+		CEILING_MUSHROOMS = registerBlock(new BlockSimple("ceiling_mushrooms", Material.ROCK, MapColor.NETHERRACK, SoundType.STONE, 0.4F, 0.4F));
+		RUBEUS_CONE = registerBlock(new BlockSimple("rubeus_cone", Material.WOOD, MapColor.RED, SoundType.WOOD, 2.0F, 2.0F));
+	}
+
+	@SideOnly(Side.CLIENT)
+	public static void registerRender()
+	{
+		for (Block block : RENDERS)
+		{
+			Item item = Item.getItemFromBlock(block);
+			if (item != null && item != Items.AIR)
+			{
+				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0, new ModelResourceLocation(block.getRegistryName(), "inventory"));
+			}
+		}
+	}
+
+	private static Block registerBlock(Block block)
+	{
+		ForgeRegistries.BLOCKS.register(block);
+		ForgeRegistries.ITEMS.register(new ItemBlock(block)
+				.setRegistryName(block.getRegistryName())
+				.setCreativeTab(BetterNether.BN_TAB));
+		RENDERS.add(block);
+		return block;
+	}
+}

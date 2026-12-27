@@ -1,0 +1,6 @@
+{
+    "parent":  "betternether:block/template_chair",
+    "textures":  {
+                     "texture":  "blocks/dark_oak_planks"
+                 }
+}

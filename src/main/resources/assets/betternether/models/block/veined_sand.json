@@ -1,0 +1,12 @@
+{
+    "parent":  "block/cube",
+    "textures":  {
+                     "particle":  "betternether:blocks/veined_sand_side",
+                     "down":  "blocks/soul_sand",
+                     "up":  "betternether:blocks/veined_sand_top",
+                     "north":  "betternether:blocks/veined_sand_side",
+                     "east":  "betternether:blocks/veined_sand_side",
+                     "south":  "betternether:blocks/veined_sand_side",
+                     "west":  "betternether:blocks/veined_sand_side"
+                 }
+}

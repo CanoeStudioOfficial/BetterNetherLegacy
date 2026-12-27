@@ -1,0 +1,7 @@
+{
+    "parent":  "betternether:block/stalactite_4",
+    "textures":  {
+                     "particle":  "blocks/netherrack",
+                     "texture":  "blocks/netherrack"
+                 }
+}

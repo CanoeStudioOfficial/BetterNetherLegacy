@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "layer0":  "betternether:items/spawn_egg_flying_pig"
+                 },
+    "parent":  "item/generated"
+}

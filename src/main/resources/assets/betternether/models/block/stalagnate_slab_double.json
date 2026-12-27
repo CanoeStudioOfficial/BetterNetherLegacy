@@ -1,0 +1,6 @@
+{
+    "textures":  {
+                     "all":  "betternether:blocks/stalagnate_planks"
+                 },
+    "parent":  "block/cube_all"
+}

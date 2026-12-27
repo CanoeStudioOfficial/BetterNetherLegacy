@@ -1,0 +1,6 @@
+{
+    "parent":  "block/wall_inventory",
+    "textures":  {
+                     "wall":  "betternether:blocks/mushroom_fir_planks"
+                 }
+}

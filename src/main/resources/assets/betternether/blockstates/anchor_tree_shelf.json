@@ -1,0 +1,19 @@
+{
+    "variants":  {
+                     "facing=north":  {
+                                          "model":  "betternether:anchor_tree_shelf"
+                                      },
+                     "facing=east":  {
+                                         "model":  "betternether:anchor_tree_shelf",
+                                         "y":  90
+                                     },
+                     "facing=south":  {
+                                          "model":  "betternether:anchor_tree_shelf",
+                                          "y":  180
+                                      },
+                     "facing=west":  {
+                                         "model":  "betternether:anchor_tree_shelf",
+                                         "y":  270
+                                     }
+                 }
+}

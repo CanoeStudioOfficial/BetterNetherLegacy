@@ -1,0 +1,12 @@
+{
+    "parent":  "block/cube",
+    "textures":  {
+                     "particle":  "betternether:blocks/wart_stripped_log_side",
+                     "down":  "betternether:blocks/wart_stripped_log_top",
+                     "up":  "betternether:blocks/wart_stripped_log_top",
+                     "north":  "betternether:blocks/wart_stripped_log_side",
+                     "east":  "betternether:blocks/wart_stripped_log_side",
+                     "south":  "betternether:blocks/wart_stripped_log_side",
+                     "west":  "betternether:blocks/wart_stripped_log_side"
+                 }
+}

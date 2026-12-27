@@ -1,0 +1,7 @@
+{
+    "parent":  "block/template_hanging_sign_rot_2",
+    "textures":  {
+                     "all":  "betternether:blocks/wart_hanging_sign",
+                     "particle":  "betternether:blocks/wart_stripped_log_side"
+                 }
+}

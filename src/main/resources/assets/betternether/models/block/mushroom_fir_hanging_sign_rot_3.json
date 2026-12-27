@@ -1,0 +1,7 @@
+{
+    "parent":  "block/template_hanging_sign_rot_3",
+    "textures":  {
+                     "all":  "betternether:blocks/mushroom_fir_hanging_sign",
+                     "particle":  "betternether:blocks/mushroom_fir_stripped_log_side"
+                 }
+}

@@ -1,0 +1,7 @@
+{
+    "parent":  "block/pane_post",
+    "textures":  {
+                     "edge":  "betternether:blocks/blue_obsidian_glass",
+                     "pane":  "betternether:blocks/blue_obsidian_glass"
+                 }
+}

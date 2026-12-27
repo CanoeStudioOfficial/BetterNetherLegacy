@@ -1,0 +1,7 @@
+{
+    "parent":  "block/cube_column",
+    "textures":  {
+                     "end":  "betternether:blocks/wart_planks",
+                     "side":  "betternether:blocks/wart_bookshelf"
+                 }
+}

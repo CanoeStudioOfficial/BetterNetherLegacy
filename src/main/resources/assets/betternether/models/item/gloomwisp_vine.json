@@ -1,0 +1,10 @@
+{
+    "parent":  "block/block",
+    "textures":  {
+                     "particle":  "betternether:blocks/gloomwisp_vine_head_still",
+                     "face":  "betternether:blocks/gloomwisp_vine_head_still",
+                     "side":  "betternether:blocks/gloomwisp_vine_head_side",
+                     "glow":  "betternether:blocks/gloomwisp_vine_glow",
+                     "fire":  "betternether:blocks/gloomwisp_vine_fire_still"
+                 }
+}

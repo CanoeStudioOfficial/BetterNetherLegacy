@@ -1,0 +1,12 @@
+{
+    "variants":  {
+                     "half=top":  {
+                                      "uvlock":  true,
+                                      "model":  "betternether:roof_tile_nether_bricks_slab_half",
+                                      "x":  180
+                                  },
+                     "half=bottom":  {
+                                         "model":  "betternether:roof_tile_nether_bricks_slab_half"
+                                     }
+                 }
+}

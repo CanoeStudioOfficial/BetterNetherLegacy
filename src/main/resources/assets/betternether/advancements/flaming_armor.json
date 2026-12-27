@@ -1,0 +1,29 @@
+{
+    "criteria":  {
+                     "completed":  {
+                                       "trigger":  "minecraft:inventory_changed",
+                                       "conditions":  {
+                                                          "items":  [
+                                                                        {
+                                                                            "item":  "betternether:flaming_ruby_chestplate"
+                                                                        }
+                                                                    ]
+                                                      }
+                                   }
+                 },
+    "parent":  "betternether:ruby_gear",
+    "display":  {
+                    "description":  {
+                                        "translate":  "advancements.betternether.flaming_armor.description"
+                                    },
+                    "show_toast":  true,
+                    "icon":  {
+                                 "item":  "betternether:flaming_ruby_chestplate"
+                             },
+                    "announce_to_chat":  true,
+                    "title":  {
+                                  "translate":  "advancements.betternether.flaming_armor.title"
+                              },
+                    "frame":  "challenge"
+                }
+}

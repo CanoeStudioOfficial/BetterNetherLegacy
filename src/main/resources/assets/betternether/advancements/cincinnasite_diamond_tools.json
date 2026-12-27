@@ -1,0 +1,29 @@
+{
+    "criteria":  {
+                     "completed":  {
+                                       "trigger":  "minecraft:inventory_changed",
+                                       "conditions":  {
+                                                          "items":  [
+                                                                        {
+                                                                            "item":  "betternether:cincinnasite_pickaxe_diamond"
+                                                                        }
+                                                                    ]
+                                                      }
+                                   }
+                 },
+    "parent":  "betternether:cincinnasite_diamond",
+    "display":  {
+                    "description":  {
+                                        "translate":  "advancements.betternether.cincinnasite_diamond_tools.description"
+                                    },
+                    "show_toast":  true,
+                    "icon":  {
+                                 "item":  "betternether:cincinnasite_pickaxe_diamond"
+                             },
+                    "announce_to_chat":  false,
+                    "title":  {
+                                  "translate":  "advancements.betternether.cincinnasite_diamond_tools.title"
+                              },
+                    "frame":  "goal"
+                }
+}

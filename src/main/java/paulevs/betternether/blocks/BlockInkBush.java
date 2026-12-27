@@ -2,80 +2,36 @@ package paulevs.betternether.blocks;
 
 import java.util.Random;
 
-import javax.annotation.Nullable;
-
-import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
-import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-import paulevs.betternether.BetterNether;
 import paulevs.betternether.config.ConfigLoader;
 
-public class BlockInkBush extends Block
+public class BlockInkBush extends BlockCommonPlant
 {
 	public BlockInkBush()
 	{
-		super(Material.PLANTS, MapColor.BLACK);
-		this.setCreativeTab(BetterNether.BN_TAB);
-		this.setHardness(1.0F);
-		this.setSoundType(SoundType.WOOD);
-		this.setRegistryName("ink_bush");
-		this.setTranslationKey("ink_bush");
-	}
-	
-	@Override
-	public boolean isOpaqueCube(IBlockState state)
-	{
-		return false;
+		super("ink_bush", Material.PLANTS, MapColor.BLACK, SoundType.WOOD, 1.0F);
 	}
 
 	@Override
-	public boolean isFullCube(IBlockState state)
+	public boolean canSurvive(World world, BlockPos pos)
 	{
-		return false;
-	}
-	
-	private boolean canStay(World world, BlockPos pos)
-	{
-		Block under = world.getBlockState(pos.down()).getBlock();
+		net.minecraft.block.Block under = world.getBlockState(pos.down()).getBlock();
 		return ConfigLoader.isTerrain(under) || under == Blocks.SOUL_SAND;
 	}
-	
+
 	@Override
-	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
-    {
-        if (!this.canStay(worldIn, pos))
-        {
-            this.dropBlockAsItem(worldIn, pos, state, 0);
-            worldIn.setBlockToAir(pos);
-        }
-    }
-	
-	@Override
-	public Block.EnumOffsetType getOffsetType()
-    {
-		return Block.EnumOffsetType.XYZ;
-    }
-	
-	@Override
-	@SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer()
-    {
-        return BlockRenderLayer.CUTOUT;
-    }
-	
+	public EnumOffsetType getOffsetType()
+	{
+		return EnumOffsetType.XYZ;
+	}
+
 	@Override
 	public Item getItemDropped(IBlockState state, Random rand, int fortune)
 	{
@@ -86,18 +42,5 @@ public class BlockInkBush extends Block
 	public int quantityDropped(Random random)
 	{
 		return 1 + random.nextInt(5);
-	}
-	
-	@Override
-	public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        return BlockFaceShape.UNDEFINED;
-    }
-	
-	@Override
-	@Nullable
-	public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos)
-	{
-		return NULL_AABB;
 	}
 }
