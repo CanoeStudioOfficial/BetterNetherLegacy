@@ -3,6 +3,7 @@ package paulevs.betternether.blocks;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.IGrowable;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
@@ -10,6 +11,7 @@ import net.minecraft.block.properties.PropertyInteger;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -21,7 +23,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
 import paulevs.betternether.config.ConfigLoader;
 
-public class BlockBlackBush extends Block
+public class BlockBlackBush extends Block implements IGrowable
 {
 	public static final PropertyInteger SIZE = PropertyInteger.create("size", 0, 3);
 	private static final AxisAlignedBB COLLIDE_AABB = new AxisAlignedBB(0.1875, 0.0, 0.1875, 0.8125, 0.625, 0.8125);
@@ -102,4 +104,22 @@ public class BlockBlackBush extends Block
 		Block under = worldIn.getBlockState(pos.down()).getBlock();
 		return ConfigLoader.isTerrain(under) || under == Blocks.SOUL_SAND;
     }
+
+	@Override
+	public boolean canGrow(World worldIn, BlockPos pos, IBlockState state, boolean isClient)
+	{
+		return true;
+	}
+
+	@Override
+	public boolean canUseBonemeal(World worldIn, java.util.Random rand, BlockPos pos, IBlockState state)
+	{
+		return true;
+	}
+
+	@Override
+	public void grow(World worldIn, java.util.Random rand, BlockPos pos, IBlockState state)
+	{
+		spawnAsEntity(worldIn, pos, new ItemStack(this));
+	}
 }

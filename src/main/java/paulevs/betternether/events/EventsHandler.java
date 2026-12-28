@@ -12,7 +12,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.NoiseGeneratorOctaves;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.entity.player.BonemealEvent;
+import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.Event.Result;
@@ -24,6 +27,7 @@ import paulevs.betternether.blocks.BlockRedLargeMushroom;
 import paulevs.betternether.blocks.BlockTerrain;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.blocks.TerrainBonemeal;
+import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.commands.CommandsRegister;
 import paulevs.betternether.world.BNWorldGenerator;
 
@@ -35,6 +39,25 @@ public class EventsHandler
 	public static void init()
 	{
 		featureScatter = new NoiseGeneratorOctaves(new Random(1337), 3);
+	}
+
+	@SubscribeEvent
+	public void onFurnaceFuel(FurnaceFuelBurnTimeEvent event)
+	{
+		ItemStack stack = event.getItemStack();
+		if (stack.isEmpty())
+		{
+			return;
+		}
+		Item item = stack.getItem();
+		if (item == Item.getItemFromBlock(VinesPlantsBlocksRegister.GLOOMSCULK_GEODE_CRYSTAL))
+		{
+			event.setBurnTime(16000);
+		}
+		else if (item == Item.getItemFromBlock(VinesPlantsBlocksRegister.GLOOMSCULK_CRYSTAL))
+		{
+			event.setBurnTime(1600);
+		}
 	}
 
 	@SubscribeEvent
@@ -114,115 +137,27 @@ public class EventsHandler
 				event.setResult(Result.ALLOW);
 			}
 		}
-		else if (!world.isRemote && block == Blocks.RED_MUSHROOM)
+		else if (!world.isRemote && (block == Blocks.RED_MUSHROOM || block == Blocks.BROWN_MUSHROOM))
 		{
 			BlockPos pos = event.getPos();
 			if (world.getBlockState(pos.down()).getBlock() == BlocksRegister.BLOCK_NETHER_MYCELIUM)
 			{
-				int size = 1 + random.nextInt(3);
-				for (int y = 1; y <= size; y++)
-					if (!world.isAirBlock(pos.up(y)))
-					{
-						size = y - 1;
-						break;
-					}
-				if (size > 1)
+				IBlockState old = event.getBlock();
+				world.setBlockToAir(pos);
+				boolean placed;
+				if (block == Blocks.RED_MUSHROOM)
 				{
-					event.setResult(Result.ALLOW);
-					if (random.nextInt(4) == 0)
-					{
-						world.setBlockToAir(pos);
-						IBlockState middle = BlocksRegister
-								.BLOCK_RED_LARGE_MUSHROOM
-								.getDefaultState()
-								.withProperty(BlockRedLargeMushroom.SHAPE, BlockRedLargeMushroom.EnumShape.MIDDLE);
-						for (int y = 1; y < size; y++)
-							world.setBlockState(pos.up(y), middle, 2);
-						world.setBlockState(pos.up(size), BlocksRegister
-								.BLOCK_RED_LARGE_MUSHROOM
-								.getDefaultState()
-								.withProperty(BlockRedLargeMushroom.SHAPE, BlockRedLargeMushroom.EnumShape.TOP), 2);
-						world.setBlockState(pos, BlocksRegister
-								.BLOCK_RED_LARGE_MUSHROOM
-								.getDefaultState(), 2);
-					}
+					placed = paulevs.betternether.world.FeatureGenerator.placeRedLargeMushroom(world, pos, random);
 				}
-			}
-		}
-		else if (!world.isRemote && block == Blocks.BROWN_MUSHROOM)
-		{
-			BlockPos pos = event.getPos();
-			if (world.getBlockState(pos.down()).getBlock() == BlocksRegister.BLOCK_NETHER_MYCELIUM)
-			{
-				int size = 1 + random.nextInt(3);
-				for (int y = 1; y <= size; y++)
-					if (!world.isAirBlock(pos.up(y)))
-					{
-						size = y - 1;
-						break;
-					}
-				if (size > 1)
+				else
 				{
-					event.setResult(Result.ALLOW);
-					if (random.nextInt(4) == 0)
-					{
-						world.setBlockToAir(pos);
-						IBlockState middle = BlocksRegister
-								.BLOCK_BROWN_LARGE_MUSHROOM
-								.getDefaultState()
-								.withProperty(BlockBrownLargeMushroom.SHAPE, BlockBrownLargeMushroom.EnumShape.MIDDLE);
-						world.setBlockState(pos, BlocksRegister
-								.BLOCK_BROWN_LARGE_MUSHROOM
-								.getDefaultState(), 2);
-						for (int y = 1; y < size; y++)
-							world.setBlockState(pos.up(y), middle, 2);
-						pos = pos.up(size);
-						world.setBlockState(pos, BlocksRegister
-								.BLOCK_BROWN_LARGE_MUSHROOM
-								.getDefaultState()
-								.withProperty(BlockBrownLargeMushroom.SHAPE, BlockBrownLargeMushroom.EnumShape.TOP), 2);
-						if (world.isAirBlock(pos.north()))
-							world.setBlockState(pos.north(), BlocksRegister
-									.BLOCK_BROWN_LARGE_MUSHROOM
-									.getDefaultState()
-									.withProperty(BlockBrownLargeMushroom.SHAPE, BlockBrownLargeMushroom.EnumShape.SIDE_N), 2);
-						if (world.isAirBlock(pos.south()))
-							world.setBlockState(pos.south(), BlocksRegister
-									.BLOCK_BROWN_LARGE_MUSHROOM
-									.getDefaultState()
-									.withProperty(BlockBrownLargeMushroom.SHAPE, BlockBrownLargeMushroom.EnumShape.SIDE_S), 2);
-						if (world.isAirBlock(pos.east()))
-							world.setBlockState(pos.east(), BlocksRegister
-									.BLOCK_BROWN_LARGE_MUSHROOM
-									.getDefaultState()
-									.withProperty(BlockBrownLargeMushroom.SHAPE, BlockBrownLargeMushroom.EnumShape.SIDE_E), 2);
-						if (world.isAirBlock(pos.west()))
-							world.setBlockState(pos.west(), BlocksRegister
-									.BLOCK_BROWN_LARGE_MUSHROOM
-									.getDefaultState()
-									.withProperty(BlockBrownLargeMushroom.SHAPE, BlockBrownLargeMushroom.EnumShape.SIDE_W), 2);
-						if (world.isAirBlock(pos.north().east()))
-							world.setBlockState(pos.north().east(), BlocksRegister
-									.BLOCK_BROWN_LARGE_MUSHROOM
-									.getDefaultState()
-									.withProperty(BlockBrownLargeMushroom.SHAPE, BlockBrownLargeMushroom.EnumShape.CORNER_N), 2);
-						if (world.isAirBlock(pos.north().west()))
-							world.setBlockState(pos.north().west(), BlocksRegister
-									.BLOCK_BROWN_LARGE_MUSHROOM
-									.getDefaultState()
-									.withProperty(BlockBrownLargeMushroom.SHAPE, BlockBrownLargeMushroom.EnumShape.CORNER_W), 2);
-						if (world.isAirBlock(pos.south().east()))
-							world.setBlockState(pos.south().east(), BlocksRegister
-									.BLOCK_BROWN_LARGE_MUSHROOM
-									.getDefaultState()
-									.withProperty(BlockBrownLargeMushroom.SHAPE, BlockBrownLargeMushroom.EnumShape.CORNER_E), 2);
-						if (world.isAirBlock(pos.south().west()))
-							world.setBlockState(pos.south().west(), BlocksRegister
-									.BLOCK_BROWN_LARGE_MUSHROOM
-									.getDefaultState()
-									.withProperty(BlockBrownLargeMushroom.SHAPE, BlockBrownLargeMushroom.EnumShape.CORNER_S), 2);
-					}
+					placed = paulevs.betternether.world.FeatureGenerator.placeBigBrownMushroom(world, pos, random);
 				}
+				if (!placed)
+				{
+					world.setBlockState(pos, old, 2);
+				}
+				event.setResult(Result.ALLOW);
 			}
 		}
 	}

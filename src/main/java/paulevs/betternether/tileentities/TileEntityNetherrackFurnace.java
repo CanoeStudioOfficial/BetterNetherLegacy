@@ -9,6 +9,12 @@ public class TileEntityNetherrackFurnace extends TileEntityForge
 		return this.hasCustomName() ? this.furnaceCustomName : "container.furnace";
 	}
 	
+	@Override
+	protected int getBurnTimeDivisor()
+	{
+		return 1;
+	}
+
 	public int getCookTime(ItemStack stack)
 	{
 		return 200;

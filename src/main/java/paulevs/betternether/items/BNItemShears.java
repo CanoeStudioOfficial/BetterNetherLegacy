@@ -10,6 +10,6 @@ public class BNItemShears extends ItemShears
 		this.setRegistryName(name);
 		this.setTranslationKey(name);
 		this.setCreativeTab(BetterNether.BN_TAB);
-		this.setMaxDamage(512);
+		this.setMaxDamage(384);
 	}
 }

@@ -18,7 +18,7 @@ public class BlockMoltenGloomsculk extends BlockSimple
 
 	public BlockMoltenGloomsculk()
 	{
-		super("molten_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 8, net.minecraft.init.Blocks.NETHERRACK, "retrofuturethewildupdate:sculk");
+		super("molten_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 2, net.minecraft.init.Blocks.NETHERRACK, "retrofuturethewildupdate:sculk");
 	}
 
 	@Override

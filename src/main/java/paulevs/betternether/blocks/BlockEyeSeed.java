@@ -45,55 +45,56 @@ public class BlockEyeSeed extends Block implements IGrowable
 	@Override
 	public boolean canGrow(World worldIn, BlockPos pos, IBlockState state, boolean isClient)
 	{
-		for (int y = 1; y < 5; y++)
-		{
-			if (worldIn.getBlockState(pos.down(y)).getBlock() != Blocks.AIR)
-			{
-				return false;
-			}
-		}
-		return true;
+		return worldIn.getBlockState(pos.down()).getBlock() == Blocks.AIR;
 	}
 
 	@Override
 	public boolean canUseBonemeal(World worldIn, Random rand, BlockPos pos, IBlockState state)
 	{
-		return (double)worldIn.rand.nextFloat() < 0.45D;
+		return rand.nextInt(4) == 0 && worldIn.getBlockState(pos.down()).getBlock() == Blocks.AIR;
 	}
 
 	@Override
 	public void grow(World worldIn, Random rand, BlockPos pos, IBlockState state)
 	{
-		int h = rand.nextInt(19) + 5;
-		int h2 = h;
-		boolean interrupted = false;
+		int h = (int) Math.round(6.0D + rand.nextGaussian() * 3.0D);
+		if (h < 3)
+			h = 3;
+		if (h > 16)
+			h = 16;
+		int available = 1;
 		for (int y = 1; y < h; y++)
 		{
 			if (worldIn.getBlockState(pos.down(y)).getBlock() != Blocks.AIR)
 			{
-				h2 = y;
-				interrupted = true;
 				break;
 			}
+			available++;
 		}
-		if (interrupted)
+		if (h > available)
 		{
-			if (h2 < 5)
-				return;
-			h = (h2 >> 2) + rand.nextInt(h2 >> 2);
-			if (h < 5)
-				h = 5;
-			h -= 1;
+			h = available;
+		}
+		if (h < 1)
+		{
+			return;
 		}
 		IBlockState vineState = BlocksRegister.BLOCK_EYE_VINE.getDefaultState();
-		IBlockState eyeState = null;
-		if (rand.nextInt(2) == 0)
-			eyeState = BlocksRegister.BLOCK_EYEBALL.getDefaultState();
-		else
-			eyeState = BlocksRegister.BLOCK_EYEBALL_SMALL.getDefaultState();
+		IBlockState eyeState = rand.nextInt(2) == 0
+				? BlocksRegister.BLOCK_EYEBALL.getDefaultState()
+				: BlocksRegister.BLOCK_EYEBALL_SMALL.getDefaultState();
 		for (int y = 0; y < h; y++)
+		{
 			worldIn.setBlockState(pos.down(y), vineState, 2);
-		worldIn.setBlockState(pos.down(h), eyeState);
+		}
+		if (worldIn.getBlockState(pos.down(h)).getBlock() == Blocks.AIR)
+		{
+			worldIn.setBlockState(pos.down(h), eyeState);
+		}
+		else if (h > 0)
+		{
+			worldIn.setBlockState(pos.down(h - 1), eyeState);
+		}
 	}
 	
 	@Override
@@ -104,7 +105,7 @@ public class BlockEyeSeed extends Block implements IGrowable
 		super.updateTick(worldIn, pos, state, random);
 		if (!ConfigLoader.isTerrain(worldIn.getBlockState(pos.up()).getBlock()))
 			worldIn.setBlockToAir(pos);
-		else if (canGrow(worldIn, pos, state, false) && ForgeHooks.onCropsGrowPre(worldIn, pos, state, random.nextInt(16) == 0))
+		else if (canGrow(worldIn, pos, state, false) && ForgeHooks.onCropsGrowPre(worldIn, pos, state, random.nextInt(4) == 0))
 		{
 			grow(worldIn, random, pos, state);
 			ForgeHooks.onCropsGrowPost(worldIn, pos, state, worldIn.getBlockState(pos));

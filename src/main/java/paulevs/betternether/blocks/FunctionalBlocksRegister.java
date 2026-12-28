@@ -45,9 +45,9 @@ public class FunctionalBlocksRegister
 	{
 		BRICK_POT = registerBlock(new BlockBNPot("brick_pot", Material.ROCK, MapColor.RED, SoundType.STONE, 2.0F, 6.0F));
 		VEINED_SAND = registerBlock(new BlockVeinedSand("veined_sand"));
-		FARMLAND = registerBlock(new BlockSimple("farmland", Material.GROUND, MapColor.BROWN, SoundType.GROUND, 0.6F, 0.6F));
+		FARMLAND = registerBlock(new BlockFarmland());
 		MOLTEN_GLOOMSCULK = registerBlock(new BlockMoltenGloomsculk());
-		VEINED_GLOOMSCULK = registerBlock(new BlockSimple("veined_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 3, net.minecraft.init.Blocks.NETHERRACK, "retrofuturethewildupdate:sculk"));
+		VEINED_GLOOMSCULK = registerBlock(new BlockSimple("veined_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 3, net.minecraft.init.Blocks.NETHERRACK));
 		BLEACHED_GLOOMSCULK = registerBlock(new BlockSimple("bleached_gloomsculk", Material.ROCK, MapColor.QUARTZ, SoundType.STONE, 0.4F, 0.4F, net.minecraft.init.Blocks.NETHERRACK, "retrofuturethewildupdate:sculk"));
 		GLOOMSCULK_GEODE = registerBlock(new BlockGloomsculkGeode());
 		GLOOMSCULK_LAMP = registerBlock(new BlockSimple("gloomsculk_lamp", Material.GLASS, MapColor.CYAN, SoundType.GLASS, 0.5F, 0.5F, 15));

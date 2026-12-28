@@ -9,6 +9,7 @@ import net.minecraft.init.Items;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
@@ -24,55 +25,57 @@ public class EquipmentRegister
 
 	public static void register()
 	{
+		setupRepairMaterials();
+
 		// materials and consumables
 		registerItem(new ItemStandart("agave_leaf"));
 		registerItem(new ItemStandart("cincinnasite_ingot"));
 		registerItem(new ItemStandart("glowstone_pile"));
 		registerItem(new ItemStandart("lapis_pile"));
-		registerItem(new BNItemFood("agave_medicine", 4, 0.6F, false));
-		registerItem(new BNItemFood("herbal_medicine", 6, 0.8F, false));
-		registerItem(new BNItemFood("hook_mushroom_cooked", 5, 0.6F, true));
+		registerItem(new ItemMedicine("agave_medicine", 40, 2));
+		registerItem(new ItemMedicine("herbal_medicine", 10, 5));
+		registerItem(new BNItemFood("hook_mushroom_cooked", 4, 0.4F, true));
 		registerItem(new ItemStandart("bowl_upgrade_smithing_template"));
 		registerItem(new ItemStandart("cincinnasite_diamond_upgrade_smithing_template"));
 		registerItem(new ItemStandart("flaming_ruby_upgrade_smithing_template"));
 
 		// cincinnasite tools
-		registerItem(new BNItemHoe("cincinnasite_hoe", Item.ToolMaterial.IRON));
-		registerItem(new BNItemHoe("cincinnasite_hoe_diamond", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemSpade("cincinnasite_shovel", Item.ToolMaterial.IRON));
-		registerItem(new BNItemSpade("cincinnasite_shovel_diamond", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemSword("cincinnasite_sword", Item.ToolMaterial.IRON));
-		registerItem(new BNItemSword("cincinnasite_sword_diamond", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemSpear("cincinnasite_spear", Item.ToolMaterial.IRON));
-		registerItem(new BNItemSpear("cincinnasite_spear_diamond", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemHammer("cincinnasite_hammer", Item.ToolMaterial.IRON));
-		registerItem(new BNItemHammer("cincinnasite_hammer_diamond", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemExcavator("cincinnasite_excavator", Item.ToolMaterial.IRON));
-		registerItem(new BNItemExcavator("cincinnasite_excavator_diamond", Item.ToolMaterial.DIAMOND));
+		registerItem(new BNItemHoe("cincinnasite_hoe", BNToolMaterials.CINCINNASITE));
+		registerItem(new BNItemHoe("cincinnasite_hoe_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
+		registerItem(new BNItemSpade("cincinnasite_shovel", BNToolMaterials.CINCINNASITE));
+		registerItem(new BNItemSpade("cincinnasite_shovel_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
+		registerItem(new BNItemSword("cincinnasite_sword", BNToolMaterials.CINCINNASITE));
+		registerItem(new BNItemSword("cincinnasite_sword_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
+		registerItem(new BNItemSpear("cincinnasite_spear", BNToolMaterials.CINCINNASITE));
+		registerItem(new BNItemSpear("cincinnasite_spear_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
+		registerItem(new BNItemHammer("cincinnasite_hammer", BNToolMaterials.CINCINNASITE));
+		registerItem(new BNItemHammer("cincinnasite_hammer_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
+		registerItem(new BNItemExcavator("cincinnasite_excavator", BNToolMaterials.CINCINNASITE));
+		registerItem(new BNItemExcavator("cincinnasite_excavator_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
 		registerItem(new BNItemShears("cincinnasite_shears"));
 
 		// nether ruby tools
-		registerItem(new BNItemAxe("nether_ruby_axe", Item.ToolMaterial.DIAMOND, 2048, 1.5F));
-		registerItem(new BNItemPickaxe("nether_ruby_pickaxe", Item.ToolMaterial.DIAMOND, 2048, 1.5F));
-		registerItem(new BNItemHoe("nether_ruby_hoe", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemSpade("nether_ruby_shovel", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemSword("nether_ruby_sword", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemSpear("nether_ruby_spear", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemHammer("nether_ruby_hammer", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemExcavator("nether_ruby_excavator", Item.ToolMaterial.DIAMOND));
+		registerItem(new BNItemAxe("nether_ruby_axe", BNToolMaterials.NETHER_RUBY));
+		registerItem(new BNItemPickaxe("nether_ruby_pickaxe", BNToolMaterials.NETHER_RUBY));
+		registerItem(new BNItemHoe("nether_ruby_hoe", BNToolMaterials.NETHER_RUBY));
+		registerItem(new BNItemSpade("nether_ruby_shovel", BNToolMaterials.NETHER_RUBY));
+		registerItem(new BNItemSword("nether_ruby_sword", BNToolMaterials.NETHER_RUBY));
+		registerItem(new BNItemSpear("nether_ruby_spear", BNToolMaterials.NETHER_RUBY));
+		registerItem(new BNItemHammer("nether_ruby_hammer", BNToolMaterials.NETHER_RUBY));
+		registerItem(new BNItemExcavator("nether_ruby_excavator", BNToolMaterials.NETHER_RUBY));
 
 		// flaming ruby tools
-		registerItem(new BNItemAxe("flaming_ruby_axe", Item.ToolMaterial.DIAMOND, 2048, 1.5F));
-		registerItem(new BNItemPickaxe("flaming_ruby_pickaxe", Item.ToolMaterial.DIAMOND, 2048, 1.5F));
-		registerItem(new BNItemHoe("flaming_ruby_hoe", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemSpade("flaming_ruby_shovel", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemSword("flaming_ruby_sword", Item.ToolMaterial.DIAMOND));
-		registerItem(new BNItemSpear("flaming_ruby_spear", Item.ToolMaterial.DIAMOND));
+		registerItem(new BNItemAxe("flaming_ruby_axe", BNToolMaterials.FLAMING_RUBY));
+		registerItem(new BNItemPickaxe("flaming_ruby_pickaxe", BNToolMaterials.FLAMING_RUBY));
+		registerItem(new BNItemHoe("flaming_ruby_hoe", BNToolMaterials.FLAMING_RUBY));
+		registerItem(new BNItemSpade("flaming_ruby_shovel", BNToolMaterials.FLAMING_RUBY));
+		registerItem(new BNItemSword("flaming_ruby_sword", BNToolMaterials.FLAMING_RUBY));
+		registerItem(new BNItemSpear("flaming_ruby_spear", BNToolMaterials.FLAMING_RUBY));
 
 		// armor
-		registerArmor("cincinnasite", ItemArmor.ArmorMaterial.IRON, 1);
-		registerArmor("nether_ruby", ItemArmor.ArmorMaterial.DIAMOND, 2);
-		registerArmor("flaming_ruby", ItemArmor.ArmorMaterial.DIAMOND, 2);
+		registerArmor("cincinnasite", BNArmorMaterials.CINCINNASITE, 1);
+		registerArmor("nether_ruby", BNArmorMaterials.NETHER_RUBY, 2);
+		registerArmor("flaming_ruby", BNArmorMaterials.FLAMING_RUBY, 2);
 
 		// music discs
 		registerDisc("music_disc_gloom_woods", paulevs.betternether.sounds.SoundRegister.MUSIC_DISC_GLOOM_WOODS);
@@ -86,6 +89,38 @@ public class EquipmentRegister
 		registerItem(new BNItemSpawnEgg("spawn_egg_jungle_skeleton", paulevs.betternether.entities.EntityJungleSkeleton.class));
 		registerItem(new BNItemSpawnEgg("spawn_egg_naga", paulevs.betternether.entities.EntityNaga.class));
 		registerItem(new BNItemSpawnEgg("spawn_egg_skull", paulevs.betternether.entities.EntitySkull.class));
+	}
+
+	private static void setupRepairMaterials()
+	{
+		if (BNToolMaterials.CINCINNASITE != Item.ToolMaterial.IRON && BNToolMaterials.CINCINNASITE != Item.ToolMaterial.DIAMOND)
+		{
+			BNToolMaterials.CINCINNASITE.setRepairItem(new ItemStack(ItemsRegister.CINCINNASITE));
+		}
+		if (BNToolMaterials.CINCINNASITE_DIAMOND != Item.ToolMaterial.IRON && BNToolMaterials.CINCINNASITE_DIAMOND != Item.ToolMaterial.DIAMOND)
+		{
+			BNToolMaterials.CINCINNASITE_DIAMOND.setRepairItem(new ItemStack(Items.DIAMOND));
+		}
+		if (BNToolMaterials.NETHER_RUBY != Item.ToolMaterial.IRON && BNToolMaterials.NETHER_RUBY != Item.ToolMaterial.DIAMOND)
+		{
+			BNToolMaterials.NETHER_RUBY.setRepairItem(new ItemStack(ItemsRegister.NETHER_RUBY));
+		}
+		if (BNToolMaterials.FLAMING_RUBY != Item.ToolMaterial.IRON && BNToolMaterials.FLAMING_RUBY != Item.ToolMaterial.DIAMOND)
+		{
+			BNToolMaterials.FLAMING_RUBY.setRepairItem(new ItemStack(ItemsRegister.NETHER_RUBY));
+		}
+		if (BNArmorMaterials.CINCINNASITE != ItemArmor.ArmorMaterial.IRON && BNArmorMaterials.CINCINNASITE != ItemArmor.ArmorMaterial.DIAMOND)
+		{
+			BNArmorMaterials.CINCINNASITE.setRepairItem(new ItemStack(ItemsRegister.CINCINNASITE));
+		}
+		if (BNArmorMaterials.NETHER_RUBY != ItemArmor.ArmorMaterial.IRON && BNArmorMaterials.NETHER_RUBY != ItemArmor.ArmorMaterial.DIAMOND)
+		{
+			BNArmorMaterials.NETHER_RUBY.setRepairItem(new ItemStack(ItemsRegister.NETHER_RUBY));
+		}
+		if (BNArmorMaterials.FLAMING_RUBY != ItemArmor.ArmorMaterial.IRON && BNArmorMaterials.FLAMING_RUBY != ItemArmor.ArmorMaterial.DIAMOND)
+		{
+			BNArmorMaterials.FLAMING_RUBY.setRepairItem(new ItemStack(ItemsRegister.NETHER_RUBY));
+		}
 	}
 
 	private static void registerArmor(String prefix, ItemArmor.ArmorMaterial material, int renderIndex)

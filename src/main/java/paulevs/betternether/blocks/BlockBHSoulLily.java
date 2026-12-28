@@ -146,9 +146,14 @@ public class BlockBHSoulLily extends Block
 		{
 			return;
 		}
-		if (state.getValue(SHAPE) == SoulLilyShape.SMALL && rand.nextInt(16) == 0)
+		SoulLilyShape shape = state.getValue(SHAPE);
+		if (shape == SoulLilyShape.SMALL || shape == SoulLilyShape.MEDIUM_BOTTOM)
 		{
-			this.grow(worldIn, pos, false);
+			int chance = worldIn.getBlockState(pos.down()).getBlock() instanceof BlockFarmland ? 8 : 16;
+			if (rand.nextInt(chance) == 0)
+			{
+				this.grow(worldIn, shape == SoulLilyShape.SMALL ? pos : pos.up(), false);
+			}
 		}
 	}
 

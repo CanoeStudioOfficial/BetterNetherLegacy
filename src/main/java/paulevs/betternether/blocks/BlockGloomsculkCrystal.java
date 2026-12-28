@@ -32,12 +32,12 @@ public class BlockGloomsculkCrystal extends Block
 {
 	public static final PropertyDirection FACING = PropertyDirection.create("facing");
 
-	private static final AxisAlignedBB UP = new AxisAlignedBB(3.0D / 16.0D, 0.0D, 3.0D / 16.0D, 13.0D / 16.0D, 11.0D / 16.0D, 13.0D / 16.0D);
-	private static final AxisAlignedBB DOWN = new AxisAlignedBB(3.0D / 16.0D, 5.0D / 16.0D, 3.0D / 16.0D, 13.0D / 16.0D, 1.0D, 13.0D / 16.0D);
-	private static final AxisAlignedBB NORTH = new AxisAlignedBB(3.0D / 16.0D, 3.0D / 16.0D, 0.0D, 13.0D / 16.0D, 13.0D / 16.0D, 11.0D / 16.0D);
-	private static final AxisAlignedBB SOUTH = new AxisAlignedBB(3.0D / 16.0D, 3.0D / 16.0D, 5.0D / 16.0D, 13.0D / 16.0D, 13.0D / 16.0D, 1.0D);
-	private static final AxisAlignedBB WEST = new AxisAlignedBB(0.0D, 3.0D / 16.0D, 3.0D / 16.0D, 11.0D / 16.0D, 13.0D / 16.0D, 13.0D / 16.0D);
-	private static final AxisAlignedBB EAST = new AxisAlignedBB(5.0D / 16.0D, 3.0D / 16.0D, 3.0D / 16.0D, 1.0D, 13.0D / 16.0D, 13.0D / 16.0D);
+	private static final AxisAlignedBB UP = new AxisAlignedBB(5.0D / 16.0D, 0.0D, 5.0D / 16.0D, 11.0D / 16.0D, 12.0D / 16.0D, 11.0D / 16.0D);
+	private static final AxisAlignedBB DOWN = new AxisAlignedBB(5.0D / 16.0D, 4.0D / 16.0D, 5.0D / 16.0D, 11.0D / 16.0D, 1.0D, 11.0D / 16.0D);
+	private static final AxisAlignedBB NORTH = new AxisAlignedBB(5.0D / 16.0D, 5.0D / 16.0D, 4.0D / 16.0D, 11.0D / 16.0D, 11.0D / 16.0D, 1.0D);
+	private static final AxisAlignedBB SOUTH = new AxisAlignedBB(5.0D / 16.0D, 5.0D / 16.0D, 0.0D, 11.0D / 16.0D, 11.0D / 16.0D, 12.0D / 16.0D);
+	private static final AxisAlignedBB WEST = new AxisAlignedBB(4.0D / 16.0D, 5.0D / 16.0D, 5.0D / 16.0D, 1.0D, 11.0D / 16.0D, 11.0D / 16.0D);
+	private static final AxisAlignedBB EAST = new AxisAlignedBB(0.0D, 5.0D / 16.0D, 5.0D / 16.0D, 12.0D / 16.0D, 11.0D / 16.0D, 11.0D / 16.0D);
 
 	private final int light;
 	private final boolean silkOnly;
@@ -167,6 +167,12 @@ public class BlockGloomsculkCrystal extends Block
 	protected boolean canSilkHarvest()
 	{
 		return true;
+	}
+
+	@Override
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
+	{
+		return false;
 	}
 
 	@Override

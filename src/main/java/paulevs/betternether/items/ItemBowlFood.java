@@ -18,9 +18,9 @@ public class ItemBowlFood extends ItemSoupStandart
 {
 	private EnumFood food;
 	
-	public ItemBowlFood(String name, int amount, EnumFood food)
+	public ItemBowlFood(String name, int amount, float saturation, EnumFood food)
 	{
-		super(name, amount);
+		super(name, amount, saturation);
 		this.food = food;
 	}
 	

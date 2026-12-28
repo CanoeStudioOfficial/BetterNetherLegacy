@@ -631,7 +631,7 @@ public final class FeatureGenerator
 			{
 				public void place(World w, BlockPos g, BlockPos p, Random r)
 				{
-					BNWorldGenerator.brownMushroomGen.generate(w, p, r);
+					placeBigBrownMushroom(w, p, r);
 				}
 			});
 			return;
@@ -1371,19 +1371,19 @@ public final class FeatureGenerator
 				|| "anchor_tree_sparse".equals(id) || "anchor_tree_branch".equals(id) || "anchor_tree_root".equals(id);
 	}
 
-	private static void placeRedLargeMushroom(World world, BlockPos pos, Random random)
+	public static boolean placeRedLargeMushroom(World world, BlockPos pos, Random random)
 	{
 		Block block = BlocksRegister.BLOCK_RED_LARGE_MUSHROOM;
 		if (block == null || block == Blocks.AIR)
 		{
-			return;
+			return false;
 		}
 		int middle = clampedNormal(random, 6.0F, 2.1F, 3, 9);
 		for (int h = 0; h < middle + 2; h++)
 		{
 			if (!isAir(world, pos.up(h)))
 			{
-				return;
+				return false;
 			}
 		}
 		IBlockState base = block.getDefaultState();
@@ -1393,6 +1393,7 @@ public final class FeatureGenerator
 			world.setBlockState(pos.up(h), withShape(base, "middle"), 2);
 		}
 		world.setBlockState(pos.up(middle + 1), withShape(base, "top"), 2);
+		return true;
 	}
 
 	private static IBlockState withShape(IBlockState state, String name)
@@ -1854,76 +1855,121 @@ public final class FeatureGenerator
 		world.setBlockState(pos, Blocks.NETHER_WART_BLOCK.getDefaultState(), 2);
 	}
 
+	public static boolean placeBigBrownMushroom(World world, BlockPos pos, Random random)
+	{
+		int max = 2 + random.nextInt(3);
+		int size = 0;
+		for (int i = 0; i < max; i++)
+		{
+			if (!isAir(world, pos.up(i)))
+			{
+				break;
+			}
+			size++;
+		}
+		if (size < 3)
+		{
+			return false;
+		}
+		for (int x = -1; x < 2; x++)
+		{
+			for (int z = -1; z < 2; z++)
+			{
+				if (!isAir(world, pos.up(size).add(x, 0, z)))
+				{
+					return false;
+				}
+			}
+		}
+		paulevs.betternether.blocks.BlockBrownLargeMushroom mushroom = (paulevs.betternether.blocks.BlockBrownLargeMushroom) named("brown_large_mushroom");
+		if (mushroom == null || mushroom == Blocks.AIR)
+		{
+			return false;
+		}
+		world.setBlockState(pos, mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.BOTTOM), 2);
+		for (int y = 1; y < size; y++)
+		{
+			world.setBlockState(pos.up(y), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.MIDDLE), 2);
+		}
+		BlockPos top = pos.up(size);
+		world.setBlockState(top, mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.TOP), 3);
+		world.setBlockState(top.north(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_N), 2);
+		world.setBlockState(top.south(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_S), 2);
+		world.setBlockState(top.east(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_E), 2);
+		world.setBlockState(top.west(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_W), 2);
+		world.setBlockState(top.north().east(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_N), 2);
+		world.setBlockState(top.north().west(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_W), 2);
+		world.setBlockState(top.south().east(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_E), 2);
+		world.setBlockState(top.south().west(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_S), 2);
+		return true;
+	}
+
+	private static final double CRYSTAL_SQRT05 = Math.sqrt(0.5D);
+	private static final paulevs.betternether.noise.OpenSimplexNoise CRYSTAL_NOISE = new paulevs.betternether.noise.OpenSimplexNoise(0);
+
 	private static void placeObsidianCrystal(World world, BlockPos pos, Random random)
 	{
-		int radius = 5 + random.nextInt(3);
-		double nx = 0.7D + random.nextDouble() * 0.5D;
-		double ny = 0.8D + random.nextDouble() * 0.5D;
-		double nz = 0.7D + random.nextDouble() * 0.5D;
-		Block[] palette = new Block[] {
+		final int maxHeight = 128;
+		float scaleFactor = ((maxHeight / 128.0F) - 1.0F) * 0.5F + 1.0F;
+		int index = random.nextInt(2);
+		boolean isBlue = index == 1;
+		double a = random.nextDouble();
+		double radius = 2.0D + a * a * 5.0D * scaleFactor;
+		int sideXZ = (int) Math.ceil(radius * 2.0D);
+		int sideY = (int) Math.ceil(radius * 3.0D);
+		float angleX = (float) Math.toRadians(random.nextFloat() * 45.0F);
+		float angleY = (float) (random.nextFloat() * Math.PI * 2.0F);
+		float angleZ = (random.nextFloat() * 2.0F - 1.0F) * (float) Math.toRadians(30.0F);
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		Block[] palettes = new Block[] {
 				BuildingBlocksRegister.OBSIDIAN_GLASS,
 				Blocks.OBSIDIAN,
 				BuildingBlocksRegister.BLUE_OBSIDIAN_GLASS,
-				BuildingBlocksRegister.BLUE_OBSIDIAN,
-				BuildingBlocksRegister.WEEPING_OBSIDIAN,
-				BuildingBlocksRegister.BLUE_WEEPING_OBSIDIAN,
-				BuildingBlocksRegister.BLUE_CRYING_OBSIDIAN,
-				Blocks.GLOWSTONE
+				BuildingBlocksRegister.BLUE_OBSIDIAN
 		};
-		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-		for (int dx = -radius; dx <= radius; dx++)
+		Block weeping = isBlue ? BuildingBlocksRegister.BLUE_WEEPING_OBSIDIAN : BuildingBlocksRegister.WEEPING_OBSIDIAN;
+		Block crying = isBlue ? BuildingBlocksRegister.BLUE_CRYING_OBSIDIAN : cryingObsidian();
+
+		for (int y = -sideY; y <= sideY; y++)
 		{
-			for (int dy = -radius; dy <= radius; dy++)
+			for (int x = -sideXZ; x <= sideXZ; x++)
 			{
-				for (int dz = -radius; dz <= radius; dz++)
+				for (int z = -sideXZ; z <= sideXZ; z++)
 				{
-					double vx = dx * nx;
-					double vy = dy * ny;
-					double vz = dz * nz;
-					double shape = Math.pow(Math.abs(vx), 1.5D) + Math.pow(Math.abs(vy), 1.5D) + Math.pow(Math.abs(vz), 1.5D);
-					double edge = radius * 0.95D;
-					if (shape > edge + 0.6D || shape < edge - 1.6D)
+					double[] v = rotateCrystal(x, y, z, angleX, angleY, angleZ);
+					double d = crystalDepth(v[0], v[1], v[2], radius);
+					if (d > 0.0D)
 					{
 						continue;
 					}
-					cursor.setPos(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
-					if (!world.isAirBlock(cursor))
+					int bx = pos.getX() + x;
+					int by = pos.getY() + y;
+					int bz = pos.getZ() + z;
+					if (by <= 0 || by >= maxHeight - 2)
 					{
 						continue;
 					}
-					int roll = random.nextInt(100);
+					cursor.setPos(bx, by, bz);
 					Block block;
-					if (roll < 55)
+					if (d <= -0.3D)
 					{
-						block = palette[0];
+						block = random.nextInt(12) == 0 ? weeping : crystalState(palettes, index, v[0], v[1], v[2]);
 					}
-					else if (roll < 78)
+					else if (d <= -0.15D)
 					{
-						block = palette[1];
+						block = random.nextInt(9) == 0 ? crying : crystalState(palettes, index, v[0], v[1], v[2]);
 					}
-					else if (roll < 88)
+					else if (crystalNotEdge(v[0], v[1], v[2], radius))
 					{
-						block = palette[2];
+						block = random.nextInt(20) == 0 ? Blocks.GLOWSTONE : crystalState(palettes, index, v[0], v[1], v[2]);
 					}
-					else if (roll < 94)
+					else if (random.nextInt(50) == 0)
 					{
-						block = palette[3];
-					}
-					else if (roll < 97)
-					{
-						block = palette[4];
-					}
-					else if (roll < 99)
-					{
-						block = palette[5];
-					}
-					else if (roll < 100)
-					{
-						block = palette[6];
+						block = random.nextInt(4) == 0 ? weeping : crying;
 					}
 					else
 					{
-						block = palette[7];
+						block = crystalState(palettes, index, v[0], v[1], v[2]);
 					}
 					if (block != null && block != Blocks.AIR)
 					{
@@ -1932,6 +1978,73 @@ public final class FeatureGenerator
 				}
 			}
 		}
+	}
+
+	private static Block cryingObsidian()
+	{
+		Block block = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("minecraft", "crying_obsidian"));
+		if (block == null || block == Blocks.AIR)
+		{
+			block = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("retrofuturethewildupdate", "crying_obsidian"));
+		}
+		return block == null || block == Blocks.AIR ? Blocks.OBSIDIAN : block;
+	}
+
+	private static double[] rotateCrystal(double x, double y, double z, float angleX, float angleY, float angleZ)
+	{
+		double cosZ = Math.cos(angleZ);
+		double sinZ = Math.sin(angleZ);
+		double x1 = x * cosZ - y * sinZ;
+		double y1 = x * sinZ + y * cosZ;
+		double z1 = z;
+
+		double cosX = Math.cos(angleX);
+		double sinX = Math.sin(angleX);
+		double y2 = y1 * cosX - z1 * sinX;
+		double z2 = y1 * sinX + z1 * cosX;
+		double x2 = x1;
+
+		double cosY = Math.cos(angleY);
+		double sinY = Math.sin(angleY);
+		double x3 = x2 * cosY + z2 * sinY;
+		double z3 = z2 * cosY - x2 * sinY;
+		return new double[] { x3, y2, z3 };
+	}
+
+	private static double crystalDepth(double x, double y, double z, double size)
+	{
+		return crystalDodecahedronSDF(x / size, y / size * 0.3D, z / size);
+	}
+
+	private static boolean crystalInside(double x, double y, double z, double size)
+	{
+		return crystalDodecahedronSDF(x / size, y / size * 0.3D, z / size) <= 0.0D;
+	}
+
+	private static boolean crystalNotEdge(double x, double y, double z, double size)
+	{
+		return crystalInside(x + 1.0D, y, z, size)
+				&& crystalInside(x - 1.0D, y, z, size)
+				&& crystalInside(x, y + 1.0D, z, size)
+				&& crystalInside(x, y - 1.0D, z, size)
+				&& crystalInside(x, y, z + 1.0D, size)
+				&& crystalInside(x, y, z - 1.0D, size);
+	}
+
+	private static double crystalDodecahedronSDF(double x, double y, double z)
+	{
+		x = Math.abs(x);
+		y = Math.abs(y);
+		z = Math.abs(z);
+		return (Math.max(Math.max(x + y, y + z), z + x) - 1.0D) * CRYSTAL_SQRT05;
+	}
+
+	private static Block crystalState(Block[] palettes, int index, double x, double y, double z)
+	{
+		double noise = Math.abs(CRYSTAL_NOISE.eval(x * 0.2D, y * 0.2D, z * 0.2D));
+		int subindex = noise > 0.2D ? 0 : 1;
+		Block block = palettes[(index << 1) | subindex];
+		return block == null ? palettes[0] : block;
 	}
 
 	private static boolean canGenerateLucis(World world, BlockPos pos)

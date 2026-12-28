@@ -2,7 +2,9 @@ package paulevs.betternether.blocks;
 
 import java.util.Random;
 
+import net.minecraft.block.BlockCauldron;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -16,6 +18,32 @@ public class BlockEyeball extends BlockEyeBase
 		super();
 		this.setRegistryName("block_eyeball");
         this.setTranslationKey("block_eyeball");
+		this.setTickRandomly(true);
+	}
+
+	@Override
+	public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand)
+	{
+		if (worldIn.isRemote || rand.nextInt(64) != 0)
+		{
+			return;
+		}
+		BlockPos down = pos.down();
+		int distance = 0;
+		while (distance < 64 && worldIn.getBlockState(down).getBlock() == Blocks.AIR)
+		{
+			down = down.down();
+			distance++;
+		}
+		IBlockState below = worldIn.getBlockState(down);
+		if (below.getBlock() == Blocks.CAULDRON)
+		{
+			int level = below.getValue(BlockCauldron.LEVEL);
+			if (level < 3)
+			{
+				worldIn.setBlockState(down, below.withProperty(BlockCauldron.LEVEL, level + 1), 2);
+			}
+		}
 	}
 	
 	@Override

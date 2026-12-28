@@ -156,7 +156,7 @@ public class TileEntityForge extends TileEntityFurnace
 		this.furnaceBurnTime = compound.getInteger("BurnTime");
 		this.cookTime = compound.getInteger("CookTime");
 		this.totalCookTime = compound.getInteger("CookTimeTotal");
-		this.currentItemBurnTime = getItemBurnTime(this.furnaceItemStacks.get(1));
+		this.currentItemBurnTime = getItemBurnTime(this.furnaceItemStacks.get(1)) / this.getBurnTimeDivisor();
 
 		if (compound.hasKey("CustomName", 8))
 		{
@@ -223,7 +223,7 @@ public class TileEntityForge extends TileEntityFurnace
 			{
 				if (!this.isBurning() && this.canSmelt())
 				{
-					this.furnaceBurnTime = getItemBurnTime(itemstack);
+					this.furnaceBurnTime = getItemBurnTime(itemstack) / this.getBurnTimeDivisor();
 					this.currentItemBurnTime = this.furnaceBurnTime;
 
 					if (this.isBurning())
@@ -277,6 +277,11 @@ public class TileEntityForge extends TileEntityFurnace
 		{
 			this.markDirty();
 		}
+	}
+
+	protected int getBurnTimeDivisor()
+	{
+		return 2;
 	}
 
 	public int getCookTime(ItemStack stack)

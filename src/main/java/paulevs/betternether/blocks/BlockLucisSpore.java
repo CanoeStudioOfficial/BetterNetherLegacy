@@ -162,7 +162,7 @@ public class BlockLucisSpore extends Block implements IGrowable
 	@Override
 	public boolean canUseBonemeal(World worldIn, Random rand, BlockPos pos, IBlockState state)
 	{
-		return (double)worldIn.rand.nextFloat() < 0.45D;
+		return rand.nextInt(16) == 0;
 	}
 
 	@Override

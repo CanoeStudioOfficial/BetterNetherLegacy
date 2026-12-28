@@ -3,6 +3,7 @@ package paulevs.betternether.blocks;
 import java.util.Random;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockMushroom;
 import net.minecraft.block.BlockNetherrack;
 import net.minecraft.block.IGrowable;
 import net.minecraft.block.properties.IProperty;
@@ -10,9 +11,12 @@ import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
@@ -58,6 +62,21 @@ public class BlockNetherMycelium extends BlockNetherrack implements IGrowable
 	protected boolean canSilkHarvest()
 	{
 		return true;
+	}
+
+	@Override
+	public boolean canSustainPlant(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing direction, IPlantable plantable)
+	{
+		if (plantable instanceof BlockMushroom)
+		{
+			return true;
+		}
+		IBlockState plant = plantable.getPlant(world, pos);
+		if (plant != null && plant.getBlock() instanceof BlockMushroom)
+		{
+			return true;
+		}
+		return super.canSustainPlant(state, world, pos, direction, plantable);
 	}
 
 	@Override

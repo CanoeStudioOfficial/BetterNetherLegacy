@@ -18,6 +18,8 @@ public final class BNConfig
 	public static boolean cityInOverworld = false;
 	public static boolean eggPlantMobDamage = true;
 	public static boolean eggPlantPlayerDamage = true;
+	public static boolean piglinIgnoreNetherArmor = true;
+	public static boolean piglinWearNetherArmor = true;
 
 	public static void load(File file)
 	{
@@ -26,6 +28,7 @@ public final class BNConfig
 		config.addCustomCategoryComment("client", "Client-side BetterNether settings");
 		config.addCustomCategoryComment("world", "World BetterNether settings");
 		config.addCustomCategoryComment("damage", "Damage settings");
+		config.addCustomCategoryComment("entity", "Entity compatibility settings");
 		weepingParticles = config.getBoolean("weeping_obsidian_particles", "client", true,
 				"Enables custom weeping obsidian drip particles");
 		lavafallParticles = config.getBoolean("lavafall_particles", "client", true,
@@ -40,6 +43,10 @@ public final class BNConfig
 				"Egg plant poisons mobs");
 		eggPlantPlayerDamage = config.getBoolean("egg_plant_player_damage", "damage", true,
 				"Egg plant poisons players");
+		piglinIgnoreNetherArmor = config.getBoolean("ignore_nether_armor", "entity", true,
+				"Piglins ignore entities wearing BetterNether armor");
+		piglinWearNetherArmor = config.getBoolean("wear_nether_armor", "entity", true,
+				"Piglins and Piglin Brutes can spawn wearing BetterNether armor");
 		if (config.hasChanged())
 		{
 			config.save();

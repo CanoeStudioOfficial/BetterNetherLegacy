@@ -34,14 +34,14 @@ public class ItemsRegister
     {
 		BLACK_APPLE = registerItem(new ItemBlackApple());
 		CINCINNASITE = registerItem(new ItemCincinnasite());
-		CINCINNASITE_PICKAXE = registerItem(new BNItemPickaxe("cincinnasite_pickaxe", ToolMaterial.IRON, 512, 4F));
-		CINCINNASITE_PICKAXE_DIAMOND = registerItem(new BNItemPickaxe("cincinnasite_pickaxe_diamond", ToolMaterial.DIAMOND, 2048, 1.5F));
+		CINCINNASITE_PICKAXE = registerItem(new BNItemPickaxe("cincinnasite_pickaxe", BNToolMaterials.CINCINNASITE));
+		CINCINNASITE_PICKAXE_DIAMOND = registerItem(new BNItemPickaxe("cincinnasite_pickaxe_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
 		STALAGNATE_BOWL = registerItem(new ItemBowlEmpty("stalagnate_bowl"));
-		STALAGNATE_BOWL_WART = registerItem(new ItemBowlFood("stalagnate_bowl_wart", 4, EnumFood.WART));
-		STALAGNATE_BOWL_MUSHROOM = registerItem(new ItemBowlFood("stalagnate_bowl_mushroom", 6, EnumFood.MUSHROOM));
-		STALAGNATE_BOWL_APPLE = registerItem(new ItemBowlFood("stalagnate_bowl_apple", 8, EnumFood.APPLE));
-		CINCINNASITE_AXE = registerItem(new BNItemAxe("cincinnasite_axe", ToolMaterial.IRON, 512, 4F));
-		CINCINNASITE_AXE_DIAMOND = registerItem(new BNItemAxe("cincinnasite_axe_diamond", ToolMaterial.DIAMOND, 2048, 1.5F));
+		STALAGNATE_BOWL_WART = registerItem(new ItemBowlFood("stalagnate_bowl_wart", 6, 0.6F, EnumFood.WART));
+		STALAGNATE_BOWL_MUSHROOM = registerItem(new ItemBowlFood("stalagnate_bowl_mushroom", 6, 0.6F, EnumFood.MUSHROOM));
+		STALAGNATE_BOWL_APPLE = registerItem(new ItemBowlFood("stalagnate_bowl_apple", 4, 0.3F, EnumFood.APPLE));
+		CINCINNASITE_AXE = registerItem(new BNItemAxe("cincinnasite_axe", BNToolMaterials.CINCINNASITE));
+		CINCINNASITE_AXE_DIAMOND = registerItem(new BNItemAxe("cincinnasite_axe_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
 		NETHER_RUBY = registerItem(new ItemStandart("nether_ruby"));
     }
 

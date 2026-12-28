@@ -17,6 +17,6 @@ public class ItemBlackApple extends ItemFoodStandart
 	protected void onFoodEaten(ItemStack stack, World worldIn, EntityPlayer player)
     {
         if (!worldIn.isRemote)
-            player.addPotionEffect(new PotionEffect(Potion.getPotionById(10), 40, 3));
+            player.addPotionEffect(new PotionEffect(Potion.getPotionById(10), 60, 1));
     }
 }

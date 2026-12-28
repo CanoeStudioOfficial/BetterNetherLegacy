@@ -10,12 +10,14 @@ import net.minecraft.inventory.ContainerChest;
 import net.minecraft.inventory.ItemStackHelper;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.tileentity.TileEntityLockableLoot;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.datafix.DataFixer;
 import net.minecraft.util.datafix.FixTypes;
 import net.minecraft.util.datafix.walkers.ItemStackDataLists;
@@ -167,11 +169,13 @@ public class TileEntityChestUniversal extends TileEntityLockableLoot implements 
 		if (numPlayersUsing < 1 && open)
 		{
 			world.setBlockState(pos, world.getBlockState(pos).withProperty(BlockInventoryUniversal.OPEN, false), 3);
+			world.playSound(null, pos, SoundEvents.BLOCK_CHEST_CLOSE, SoundCategory.BLOCKS, 0.5F, world.rand.nextFloat() * 0.1F + 0.9F);
 			open = false;
 		}
 		else if (numPlayersUsing > 0 && !open)
 		{
 			world.setBlockState(pos, world.getBlockState(pos).withProperty(BlockInventoryUniversal.OPEN, true), 3);
+			world.playSound(null, pos, SoundEvents.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 0.5F, world.rand.nextFloat() * 0.1F + 0.9F);
 			open = true;
 		}
 	}
