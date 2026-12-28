@@ -79,6 +79,10 @@ public final class BNTransformer implements IClassTransformer
 		{
 			return patchPiglinSpawn(basicClass);
 		}
+		if ("net/minecraft/client/renderer/entity/layers/LayerBipedArmor".equals(name))
+		{
+			return patchArmorLayer(basicClass);
+		}
 		return basicClass;
 	}
 
@@ -253,6 +257,10 @@ public final class BNTransformer implements IClassTransformer
 		MethodNode method = findMethod(node, "onInitialSpawn", INITIAL_SPAWN_DESC);
 		if (method == null)
 		{
+			method = findMethod(node, "func_180482_a", INITIAL_SPAWN_DESC);
+		}
+		if (method == null)
+		{
 			return basicClass;
 		}
 		boolean changed = false;
@@ -318,6 +326,63 @@ public final class BNTransformer implements IClassTransformer
 		body.add(new InsnNode(Opcodes.ICONST_1));
 		body.add(new InsnNode(Opcodes.IRETURN));
 
+		if (!AsmUtil.ifAtHead(node, method, test, body))
+		{
+			return basicClass;
+		}
+		return AsmUtil.write(node);
+	}
+
+	private static byte[] patchArmorLayer(byte[] basicClass)
+	{
+		ClassNode node = AsmUtil.read(basicClass);
+		MethodNode method = null;
+		String fieldLeggings = null;
+		String fieldArmor = null;
+		for (MethodNode candidate : node.methods)
+		{
+			if ("()V".equals(candidate.desc) && AsmUtil.named(candidate.name, "initArmor", "func_177177_a"))
+			{
+				method = candidate;
+				if ("initArmor".equals(candidate.name))
+				{
+					fieldLeggings = "modelLeggings";
+					fieldArmor = "modelArmor";
+				}
+				else
+				{
+					fieldLeggings = "field_177189_c";
+					fieldArmor = "field_177186_d";
+				}
+				break;
+			}
+		}
+		if (method == null)
+		{
+			return basicClass;
+		}
+		InsnList test = new InsnList();
+		test.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "useThinArmor", "()Z", false));
+		InsnList body = new InsnList();
+		body.add(new VarInsnNode(Opcodes.ALOAD, 0));
+		body.add(new TypeInsnNode(Opcodes.NEW, "paulevs/betternether/client/BNThinArmorModel"));
+		body.add(new InsnNode(Opcodes.DUP));
+		body.add(new org.objectweb.asm.tree.LdcInsnNode(Float.valueOf(0.5F)));
+		body.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "paulevs/betternether/client/BNThinArmorModel",
+				"<init>", "(F)V", false));
+		body.add(new org.objectweb.asm.tree.FieldInsnNode(Opcodes.PUTFIELD,
+				"net/minecraft/client/renderer/entity/layers/LayerBipedArmor", fieldLeggings,
+				"Lnet/minecraft/client/model/ModelBase;"));
+		body.add(new VarInsnNode(Opcodes.ALOAD, 0));
+		body.add(new TypeInsnNode(Opcodes.NEW, "paulevs/betternether/client/BNThinArmorModel"));
+		body.add(new InsnNode(Opcodes.DUP));
+		body.add(new org.objectweb.asm.tree.LdcInsnNode(Float.valueOf(1.0F)));
+		body.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "paulevs/betternether/client/BNThinArmorModel",
+				"<init>", "(F)V", false));
+		body.add(new org.objectweb.asm.tree.FieldInsnNode(Opcodes.PUTFIELD,
+				"net/minecraft/client/renderer/entity/layers/LayerBipedArmor", fieldArmor,
+				"Lnet/minecraft/client/model/ModelBase;"));
+		body.add(new InsnNode(Opcodes.RETURN));
 		if (!AsmUtil.ifAtHead(node, method, test, body))
 		{
 			return basicClass;

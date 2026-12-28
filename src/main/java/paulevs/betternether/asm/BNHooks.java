@@ -404,7 +404,8 @@ public final class BNHooks
 		}
 		BlockPos front = base.offset(baseState.getValue(BlockBHStatueRespawner.FACING));
 		IBlockState frontState = world.getBlockState(front);
-		if (frontState.getBlock().getCollisionBoundingBox(frontState, world, front) == Block.NULL_AABB)
+		net.minecraft.util.math.AxisAlignedBB box = frontState.getBlock().getCollisionBoundingBox(frontState, world, front);
+		if (box == null || box == Block.NULL_AABB)
 		{
 			return front;
 		}
@@ -506,5 +507,12 @@ public final class BNHooks
 	private static Item getItem(String path)
 	{
 		return ForgeRegistries.ITEMS.getValue(new ResourceLocation("betternether", path));
+	}
+
+	// ---- Thin armor client model ----
+
+	public static boolean useThinArmor()
+	{
+		return BNConfig.thinArmor;
 	}
 }
