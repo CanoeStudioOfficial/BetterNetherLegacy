@@ -16,33 +16,33 @@
             "y": 90
         },
         "damage=1,facing=east": {
-            "model": "betternether:cincinnasite_anvil",
+            "model": "betternether:cincinnasite_anvil_slightly_damaged",
             "y": 270
         },
         "damage=1,facing=north": {
-            "model": "betternether:cincinnasite_anvil",
+            "model": "betternether:cincinnasite_anvil_slightly_damaged",
             "y": 180
         },
         "damage=1,facing=south": {
-            "model": "betternether:cincinnasite_anvil"
+            "model": "betternether:cincinnasite_anvil_slightly_damaged"
         },
         "damage=1,facing=west": {
-            "model": "betternether:cincinnasite_anvil",
+            "model": "betternether:cincinnasite_anvil_slightly_damaged",
             "y": 90
         },
         "damage=2,facing=east": {
-            "model": "betternether:cincinnasite_anvil",
+            "model": "betternether:cincinnasite_anvil_very_damaged",
             "y": 270
         },
         "damage=2,facing=north": {
-            "model": "betternether:cincinnasite_anvil",
+            "model": "betternether:cincinnasite_anvil_very_damaged",
             "y": 180
         },
         "damage=2,facing=south": {
-            "model": "betternether:cincinnasite_anvil"
+            "model": "betternether:cincinnasite_anvil_very_damaged"
         },
         "damage=2,facing=west": {
-            "model": "betternether:cincinnasite_anvil",
+            "model": "betternether:cincinnasite_anvil_very_damaged",
             "y": 90
         }
     }

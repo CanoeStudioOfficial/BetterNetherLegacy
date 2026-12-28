@@ -12,10 +12,15 @@ import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.ModelRegistryEvent;
+import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
+import paulevs.betternether.items.ItemCincinnasiteAnvil;
 
 /**
  * Functional decor blocks from BetterNether 26.3 (batch 7):
@@ -51,7 +56,8 @@ public class FunctionalBlocksRegister
 		BLEACHED_GLOOMSCULK = registerBlock(new BlockSimple("bleached_gloomsculk", Material.ROCK, MapColor.QUARTZ, SoundType.STONE, 0.4F, 0.4F, net.minecraft.init.Blocks.NETHERRACK, "retrofuturethewildupdate:sculk"));
 		GLOOMSCULK_GEODE = registerBlock(new BlockGloomsculkGeode());
 		GLOOMSCULK_LAMP = registerBlock(new BlockSimple("gloomsculk_lamp", Material.GLASS, MapColor.CYAN, SoundType.GLASS, 0.5F, 0.5F, 15));
-		CINCINNASITE_ANVIL = registerBlock(new BlockCincinnasiteAnvil());
+		Block anvil = new BlockCincinnasiteAnvil();
+		CINCINNASITE_ANVIL = registerBlock(anvil, new ItemCincinnasiteAnvil(anvil));
 		CINCINNASITE_LANTERN_SMALL = registerBlock(new BlockSmallLantern("cincinnasite_lantern_small"));
 
 		BRICKS_FIRE_BOWL = registerBlock(new BlockBHFireBowl("bricks_fire_bowl", MapColor.RED, SoundType.STONE, 2.0F, 3.0F, false));
@@ -74,10 +80,40 @@ public class FunctionalBlocksRegister
 		}
 	}
 
+	/**
+	 * 必须在 ModelRegistryEvent（preInit 阶段、ModelManager 首次烘焙之前）注册，
+	 * 否则损坏铁砧 meta 1/2 不会进入物品模型烘焙/ItemModelMesher，导致黑紫。
+	 */
+	@SubscribeEvent
+	@SideOnly(Side.CLIENT)
+	public static void registerModels(ModelRegistryEvent event)
+	{
+		Item item = Item.getItemFromBlock(CINCINNASITE_ANVIL);
+		if (item != null && item != Items.AIR)
+		{
+			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(CINCINNASITE_ANVIL.getRegistryName(), "inventory"));
+			for (int meta = 1; meta <= 2; meta++)
+			{
+				ModelLoader.setCustomModelResourceLocation(item, meta,
+						new ModelResourceLocation(new ResourceLocation("betternether", "cincinnasite_anvil_" + meta), "inventory"));
+			}
+		}
+	}
+
 	private static Block registerBlock(Block block)
 	{
 		ForgeRegistries.BLOCKS.register(block);
 		ForgeRegistries.ITEMS.register(new ItemBlock(block)
+				.setRegistryName(block.getRegistryName())
+				.setCreativeTab(BetterNether.BN_TAB));
+		RENDERS.add(block);
+		return block;
+	}
+
+	private static Block registerBlock(Block block, Item item)
+	{
+		ForgeRegistries.BLOCKS.register(block);
+		ForgeRegistries.ITEMS.register(item
 				.setRegistryName(block.getRegistryName())
 				.setCreativeTab(BetterNether.BN_TAB));
 		RENDERS.add(block);

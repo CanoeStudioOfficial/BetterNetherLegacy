@@ -41,7 +41,7 @@ public class BlockCincinnasiteAnvil extends BlockAnvil
 				&& (stack.getItem() instanceof ItemPickaxe || stack.getItem().getToolClasses(stack).contains("pickaxe"));
 		if (pickaxe)
 		{
-			spawnAsEntity(worldIn, pos, new ItemStack(this));
+			spawnAsEntity(worldIn, pos, new ItemStack(this, 1, state.getValue(BlockAnvil.DAMAGE)));
 		}
 	}
 
