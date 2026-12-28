@@ -1,10 +1,10 @@
 {
   "variants": {
     "powered=false": {
-      "model": "betternether:block/stalagnate_plate"
+      "model": "betternether:stalagnate_plate"
     },
     "powered=true": {
-      "model": "betternether:block/stalagnate_plate_down"
+      "model": "betternether:stalagnate_plate_down"
     }
   }
 }

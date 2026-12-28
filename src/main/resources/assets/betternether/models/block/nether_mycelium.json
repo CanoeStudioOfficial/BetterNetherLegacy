@@ -2,7 +2,7 @@
     "parent": "block/cube",
     "textures": {
         "particle": "betternether:blocks/nether_mycelium_side",
-        "down": "block/netherrack",
+        "down": "blocks/netherrack",
         "up": "betternether:blocks/nether_mycelium_top",
         "north": "betternether:blocks/nether_mycelium_side",
         "east": "betternether:blocks/nether_mycelium_side",

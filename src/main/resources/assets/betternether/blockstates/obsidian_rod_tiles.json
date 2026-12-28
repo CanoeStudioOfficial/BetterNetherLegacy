@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                              "model":  "betternether:block/obsidian_rod_tiles"
+                              "model":  "betternether:obsidian_rod_tiles"
                           }
                  }
 }

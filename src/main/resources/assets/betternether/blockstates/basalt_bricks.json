@@ -2,10 +2,10 @@
     "variants":  {
                      "normal":  [
                               {
-                                  "model":  "betternether:block/basalt_bricks"
+                                  "model":  "betternether:basalt_bricks"
                               },
                               {
-                                  "model":  "betternether:block/basalt_bricks_cracked"
+                                  "model":  "betternether:basalt_bricks_cracked"
                               }
                           ]
                  }

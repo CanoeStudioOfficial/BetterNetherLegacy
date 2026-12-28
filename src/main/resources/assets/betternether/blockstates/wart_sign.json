@@ -1,64 +1,128 @@
 {
+  "forge_marker": 1,
   "variants": {
     "rotation=0": {
-      "model": "betternether:block/wart_sign_rot_0"
+      "model": "betternether:wart_sign_rot_0"
     },
     "rotation=1": {
-      "model": "betternether:block/wart_sign_rot_1"
-    },
-    "rotation=10": {
-      "model": "betternether:block/wart_sign_rot_2",
-      "y": 180
-    },
-    "rotation=11": {
-      "model": "betternether:block/wart_sign_rot_3",
-      "y": 180
-    },
-    "rotation=12": {
-      "model": "betternether:block/wart_sign_rot_0",
-      "y": 270
-    },
-    "rotation=13": {
-      "model": "betternether:block/wart_sign_rot_1",
-      "y": 270
-    },
-    "rotation=14": {
-      "model": "betternether:block/wart_sign_rot_2",
-      "y": 270
-    },
-    "rotation=15": {
-      "model": "betternether:block/wart_sign_rot_3",
-      "y": 270
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -22.5
+        }
+      }
     },
     "rotation=2": {
-      "model": "betternether:block/wart_sign_rot_2"
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -45.0
+        }
+      }
     },
     "rotation=3": {
-      "model": "betternether:block/wart_sign_rot_3"
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -67.5
+        }
+      }
     },
     "rotation=4": {
-      "model": "betternether:block/wart_sign_rot_0",
-      "y": 90
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -90.0
+        }
+      }
     },
     "rotation=5": {
-      "model": "betternether:block/wart_sign_rot_1",
-      "y": 90
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -112.5
+        }
+      }
     },
     "rotation=6": {
-      "model": "betternether:block/wart_sign_rot_2",
-      "y": 90
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -135.0
+        }
+      }
     },
     "rotation=7": {
-      "model": "betternether:block/wart_sign_rot_3",
-      "y": 90
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -157.5
+        }
+      }
     },
     "rotation=8": {
-      "model": "betternether:block/wart_sign_rot_0",
-      "y": 180
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -180.0
+        }
+      }
     },
     "rotation=9": {
-      "model": "betternether:block/wart_sign_rot_1",
-      "y": 180
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -202.5
+        }
+      }
+    },
+    "rotation=10": {
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -225.0
+        }
+      }
+    },
+    "rotation=11": {
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -247.5
+        }
+      }
+    },
+    "rotation=12": {
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -270.0
+        }
+      }
+    },
+    "rotation=13": {
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -292.5
+        }
+      }
+    },
+    "rotation=14": {
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -315.0
+        }
+      }
+    },
+    "rotation=15": {
+      "model": "betternether:wart_sign_rot_0",
+      "transform": {
+        "rotation": {
+          "y": -337.5
+        }
+      }
     }
   }
 }

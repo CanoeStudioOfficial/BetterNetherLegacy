@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/roof_tile_cincinnasite"
+                                    "model":  "betternether:roof_tile_cincinnasite"
                                 }
                  }
 }

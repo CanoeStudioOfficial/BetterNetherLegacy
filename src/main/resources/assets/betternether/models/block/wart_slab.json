@@ -1,8 +1,8 @@
 {
-    "textures":  {
-                     "bottom":  "betternether:blocks/wart_planks",
-                     "top":  "betternether:blocks/wart_planks",
-                     "side":  "betternether:blocks/wart_planks"
-                 },
-    "parent":  "block/slab"
+    "textures": {
+        "bottom": "betternether:blocks/wart_planks",
+        "top": "betternether:blocks/wart_planks",
+        "side": "betternether:blocks/wart_planks"
+    },
+    "parent": "betternether:block/template_slab"
 }

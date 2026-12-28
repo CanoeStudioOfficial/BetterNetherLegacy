@@ -2,7 +2,7 @@
 	"variants":
 	{
         "normal":  [
-			{ "model": "betternether:block/cincinnasite_pedestal" }
+			{ "model": "betternether:cincinnasite_pedestal" }
 		]
     }
 }

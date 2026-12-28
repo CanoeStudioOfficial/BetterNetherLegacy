@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/nether_reed_shelf"
+                                          "model":  "betternether:nether_reed_shelf"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:block/nether_reed_shelf",
+                                         "model":  "betternether:nether_reed_shelf",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:block/nether_reed_shelf",
+                                          "model":  "betternether:nether_reed_shelf",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:block/nether_reed_shelf",
+                                         "model":  "betternether:nether_reed_shelf",
                                          "y":  270
                                      }
                  }

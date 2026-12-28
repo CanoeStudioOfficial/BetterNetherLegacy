@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                              "model":  "betternether:block/nether_ruby_block"
+                              "model":  "betternether:nether_ruby_block"
                           }
                  }
 }

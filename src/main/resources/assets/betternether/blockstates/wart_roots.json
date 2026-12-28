@@ -2,10 +2,10 @@
     "variants":  {
                      "normal":  [
                                     {
-                                        "model":  "betternether:block/wart_roots"
+                                        "model":  "betternether:wart_roots"
                                     },
                                     {
-                                        "model":  "betternether:block/wart_roots",
+                                        "model":  "betternether:wart_roots",
                                         "y":  180
                                     }
                                 ]

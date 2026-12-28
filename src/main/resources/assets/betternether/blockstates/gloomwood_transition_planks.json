@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/gloomwood_transition_planks"
+                                    "model":  "betternether:gloomwood_transition_planks"
                                 }
                  }
 }

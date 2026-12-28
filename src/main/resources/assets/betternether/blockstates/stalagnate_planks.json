@@ -3,7 +3,7 @@
 	{
         "normal":
 		[
-			{ "model": "betternether:block/stalagnate_planks" }
+			{ "model": "betternether:stalagnate_planks" }
 		]
     }
 }

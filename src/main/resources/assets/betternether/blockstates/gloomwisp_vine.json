@@ -1,76 +1,76 @@
 {
     "variants": {
         "shape=top,rotation=north,spent=false": {
-            "model": "betternether:block/gloomwisp_vine_head"
+            "model": "betternether:gloomwisp_vine_head"
         },
         "shape=top,rotation=north,spent=true": {
-            "model": "betternether:block/gloomwisp_vine_head_spent_model"
+            "model": "betternether:gloomwisp_vine_head_spent_model"
         },
         "shape=top,rotation=east,spent=false": {
-            "model": "betternether:block/gloomwisp_vine_head",
+            "model": "betternether:gloomwisp_vine_head",
             "y": 90
         },
         "shape=top,rotation=east,spent=true": {
-            "model": "betternether:block/gloomwisp_vine_head_spent_model",
+            "model": "betternether:gloomwisp_vine_head_spent_model",
             "y": 90
         },
         "shape=top,rotation=south,spent=false": {
-            "model": "betternether:block/gloomwisp_vine_head",
+            "model": "betternether:gloomwisp_vine_head",
             "y": 180
         },
         "shape=top,rotation=south,spent=true": {
-            "model": "betternether:block/gloomwisp_vine_head_spent_model",
+            "model": "betternether:gloomwisp_vine_head_spent_model",
             "y": 180
         },
         "shape=top,rotation=west,spent=false": {
-            "model": "betternether:block/gloomwisp_vine_head",
+            "model": "betternether:gloomwisp_vine_head",
             "y": 270
         },
         "shape=top,rotation=west,spent=true": {
-            "model": "betternether:block/gloomwisp_vine_head_spent_model",
+            "model": "betternether:gloomwisp_vine_head_spent_model",
             "y": 270
         },
         "shape=top,rotation=random,spent=false": {
-            "model": "betternether:block/gloomwisp_vine_head"
+            "model": "betternether:gloomwisp_vine_head"
         },
         "shape=top,rotation=random,spent=true": {
-            "model": "betternether:block/gloomwisp_vine_head_spent_model"
+            "model": "betternether:gloomwisp_vine_head_spent_model"
         },
         "shape=middle,rotation=north": {
-            "model": "betternether:block/gloomwisp_vine_stem"
+            "model": "betternether:gloomwisp_vine_stem"
         },
         "shape=middle,rotation=east": {
-            "model": "betternether:block/gloomwisp_vine_stem",
+            "model": "betternether:gloomwisp_vine_stem",
             "y": 90
         },
         "shape=middle,rotation=south": {
-            "model": "betternether:block/gloomwisp_vine_stem",
+            "model": "betternether:gloomwisp_vine_stem",
             "y": 180
         },
         "shape=middle,rotation=west": {
-            "model": "betternether:block/gloomwisp_vine_stem",
+            "model": "betternether:gloomwisp_vine_stem",
             "y": 270
         },
         "shape=middle,rotation=random": {
-            "model": "betternether:block/gloomwisp_vine_stem"
+            "model": "betternether:gloomwisp_vine_stem"
         },
         "shape=bottom,rotation=north": {
-            "model": "betternether:block/gloomwisp_vine_stem_lower"
+            "model": "betternether:gloomwisp_vine_stem_lower"
         },
         "shape=bottom,rotation=east": {
-            "model": "betternether:block/gloomwisp_vine_stem_lower",
+            "model": "betternether:gloomwisp_vine_stem_lower",
             "y": 90
         },
         "shape=bottom,rotation=south": {
-            "model": "betternether:block/gloomwisp_vine_stem_lower",
+            "model": "betternether:gloomwisp_vine_stem_lower",
             "y": 180
         },
         "shape=bottom,rotation=west": {
-            "model": "betternether:block/gloomwisp_vine_stem_lower",
+            "model": "betternether:gloomwisp_vine_stem_lower",
             "y": 270
         },
         "shape=bottom,rotation=random": {
-            "model": "betternether:block/gloomwisp_vine_stem_lower"
+            "model": "betternether:gloomwisp_vine_stem_lower"
         }
     }
 }

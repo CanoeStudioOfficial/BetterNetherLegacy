@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/stalagnate_roof"
+                                    "model":  "betternether:stalagnate_roof"
                                 }
                  }
 }

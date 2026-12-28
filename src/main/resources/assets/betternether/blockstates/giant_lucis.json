@@ -5,7 +5,7 @@
         "north": "true"
       },
       "apply": {
-        "model": "betternether:block/giant_lucis_side"
+        "model": "betternether:giant_lucis_side"
       }
     },
     {
@@ -13,7 +13,7 @@
         "east": "true"
       },
       "apply": {
-        "model": "betternether:block/giant_lucis_side",
+        "model": "betternether:giant_lucis_side",
         "y": 90,
         "uvlock": true
       }
@@ -23,7 +23,7 @@
         "south": "true"
       },
       "apply": {
-        "model": "betternether:block/giant_lucis_side",
+        "model": "betternether:giant_lucis_side",
         "y": 180,
         "uvlock": true
       }
@@ -33,7 +33,7 @@
         "west": "true"
       },
       "apply": {
-        "model": "betternether:block/giant_lucis_side",
+        "model": "betternether:giant_lucis_side",
         "y": 270,
         "uvlock": true
       }
@@ -43,10 +43,10 @@
         "up": "true"
       },
       "apply": [
-		{ "model": "betternether:block/giant_lucis_top", "x": 270 },
-		{ "model": "betternether:block/giant_lucis_top", "x": 270, "y": 90 },
-		{ "model": "betternether:block/giant_lucis_top", "x": 270, "y": 180 },
-		{ "model": "betternether:block/giant_lucis_top", "x": 270, "y": 270 }
+		{ "model": "betternether:giant_lucis_top", "x": 270 },
+		{ "model": "betternether:giant_lucis_top", "x": 270, "y": 90 },
+		{ "model": "betternether:giant_lucis_top", "x": 270, "y": 180 },
+		{ "model": "betternether:giant_lucis_top", "x": 270, "y": 270 }
 	  ]
     },
     {
@@ -54,10 +54,10 @@
         "down": "true"
       },
       "apply": [
-		{ "model": "betternether:block/giant_lucis_bottom", "x": 90 },
-		{ "model": "betternether:block/giant_lucis_bottom", "x": 90, "y": 90 },
-		{ "model": "betternether:block/giant_lucis_bottom", "x": 90, "y": 180 },
-		{ "model": "betternether:block/giant_lucis_bottom", "x": 90, "y": 270 }
+		{ "model": "betternether:giant_lucis_bottom", "x": 90 },
+		{ "model": "betternether:giant_lucis_bottom", "x": 90, "y": 90 },
+		{ "model": "betternether:giant_lucis_bottom", "x": 90, "y": 180 },
+		{ "model": "betternether:giant_lucis_bottom", "x": 90, "y": 270 }
 	  ]
     },
     {
@@ -65,7 +65,7 @@
         "north": "false"
       },
       "apply": {
-        "model": "betternether:block/giant_lucis_bottom"
+        "model": "betternether:giant_lucis_bottom"
       }
     },
     {
@@ -73,7 +73,7 @@
         "east": "false"
       },
       "apply": {
-        "model": "betternether:block/giant_lucis_bottom",
+        "model": "betternether:giant_lucis_bottom",
         "y": 90,
         "uvlock": false
       }
@@ -83,7 +83,7 @@
         "south": "false"
       },
       "apply": {
-        "model": "betternether:block/giant_lucis_bottom",
+        "model": "betternether:giant_lucis_bottom",
         "y": 180,
         "uvlock": false
       }
@@ -93,7 +93,7 @@
         "west": "false"
       },
       "apply": {
-        "model": "betternether:block/giant_lucis_bottom",
+        "model": "betternether:giant_lucis_bottom",
         "y": 270,
         "uvlock": false
       }
@@ -103,7 +103,7 @@
         "up": "false"
       },
       "apply": {
-        "model": "betternether:block/giant_lucis_bottom",
+        "model": "betternether:giant_lucis_bottom",
         "x": 270,
         "uvlock": false
       }
@@ -113,7 +113,7 @@
         "down": "false"
       },
       "apply": {
-        "model": "betternether:block/giant_lucis_bottom",
+        "model": "betternether:giant_lucis_bottom",
         "x": 90,
         "uvlock": false
       }

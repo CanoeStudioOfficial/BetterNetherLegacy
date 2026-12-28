@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/giant_mold_sapling"
+                                    "model":  "betternether:giant_mold_sapling"
                                 }
                  }
 }

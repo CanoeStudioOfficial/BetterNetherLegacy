@@ -1,7 +1,7 @@
 {
-    "parent":  "block/template_wall_sign",
-    "textures":  {
-                     "all":  "betternether:blocks/wart_sign",
-                     "particle":  "betternether:blocks/wart_planks"
-                 }
+    "parent": "betternether:block/template_wall_sign",
+    "textures": {
+        "all": "betternether:blocks/wart_sign",
+        "particle": "betternether:blocks/wart_planks"
+    }
 }

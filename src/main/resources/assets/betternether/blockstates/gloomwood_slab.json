@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top,variant=default":  {
-                                                      "model":  "betternether:block/gloomwood_slab_top"
+                                                      "model":  "betternether:gloomwood_slab_top"
                                                   },
                      "half=bottom,variant=default":  {
-                                                         "model":  "betternether:block/gloomwood_slab"
+                                                         "model":  "betternether:gloomwood_slab"
                                                      }
                  }
 }

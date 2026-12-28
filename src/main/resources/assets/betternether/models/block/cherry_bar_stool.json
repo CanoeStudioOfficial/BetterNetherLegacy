@@ -1,7 +1,7 @@
 {
-    "parent":  "betternether:block/template_bar_stool",
-    "textures":  {
-                     "cloth":  "blocks/white_wool",
-                     "texture":  "betternether:blocks/cherry_planks"
-                 }
+    "parent": "betternether:block/template_bar_stool",
+    "textures": {
+        "cloth": "blocks/wool_colored_white",
+        "texture": "betternether:blocks/cherry_planks"
+    }
 }

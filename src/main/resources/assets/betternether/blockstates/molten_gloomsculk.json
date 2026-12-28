@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/molten_gloomsculk"
+                                    "model":  "betternether:molten_gloomsculk"
                                 }
                  }
 }

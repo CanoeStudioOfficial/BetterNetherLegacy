@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "variant=default":  {
-                                             "model":  "betternether:block/mushroom_fir_planks"
+                                             "model":  "betternether:mushroom_fir_planks"
                                          }
                  }
 }

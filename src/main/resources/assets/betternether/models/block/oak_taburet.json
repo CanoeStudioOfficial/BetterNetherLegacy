@@ -1,6 +1,6 @@
 {
-    "parent":  "betternether:block/template_taburet",
-    "textures":  {
-                     "texture":  "blocks/oak_planks"
-                 }
+    "parent": "betternether:block/template_taburet",
+    "textures": {
+        "texture": "blocks/planks_oak"
+    }
 }

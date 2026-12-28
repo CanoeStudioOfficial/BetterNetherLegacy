@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/quartz_glass_framed_light_blue"
+                                    "model":  "betternether:quartz_glass_framed_light_blue"
                                 }
                  }
 }

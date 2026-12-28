@@ -2,11 +2,11 @@
     "variants":  {
                      "half=top":  {
                                       "uvlock":  true,
-                                      "model":  "betternether:block/blue_obsidian_bricks_slab_half",
+                                      "model":  "betternether:blue_obsidian_bricks_slab_half",
                                       "x":  180
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:block/blue_obsidian_bricks_slab_half"
+                                         "model":  "betternether:blue_obsidian_bricks_slab_half"
                                      }
                  }
 }

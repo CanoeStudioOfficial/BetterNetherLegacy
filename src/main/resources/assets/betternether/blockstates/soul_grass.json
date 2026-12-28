@@ -2,16 +2,16 @@
     "variants":  {
                      "normal":  [
                                     {
-                                        "model":  "betternether:block/soul_grass_1"
+                                        "model":  "betternether:soul_grass_1"
                                     },
                                     {
-                                        "model":  "betternether:block/soul_grass_3"
+                                        "model":  "betternether:soul_grass_3"
                                     },
                                     {
-                                        "model":  "betternether:block/soul_grass_2"
+                                        "model":  "betternether:soul_grass_2"
                                     },
                                     {
-                                        "model":  "betternether:block/soul_grass_4"
+                                        "model":  "betternether:soul_grass_4"
                                     }
                                 ]
                  }

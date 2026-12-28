@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top,variant=default":  {
-                                                      "model":  "betternether:block/nether_reed_slab_top"
+                                                      "model":  "betternether:nether_reed_slab_top"
                                                   },
                      "half=bottom,variant=default":  {
-                                                         "model":  "betternether:block/nether_reed_slab"
+                                                         "model":  "betternether:nether_reed_slab"
                                                      }
                  }
 }

@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/veined_sand"
+                                    "model":  "betternether:veined_sand"
                                 }
                  }
 }

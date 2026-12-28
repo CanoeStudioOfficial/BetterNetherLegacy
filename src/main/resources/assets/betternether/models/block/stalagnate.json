@@ -1,19 +1,39 @@
 {
     "parent": "block/block",
-	"textures":
-	{
-        "particle": "#side"
+    "textures": {
+        "particle": "betternether:blocks/stalagnate_trunk_middle"
     },
     "elements": [
-        {   "from": [ 5, 0, 5 ],
-            "to": [ 11, 16, 11 ],
+        {
+            "from": [
+                5,
+                0,
+                5
+            ],
+            "to": [
+                11,
+                16,
+                11
+            ],
             "faces": {
-                "down":  { "texture": "#top" },
-                "up":    { "texture": "#top" },
-                "north": { "texture": "#side" },
-                "south": { "texture": "#side" },
-                "west":  { "texture": "#side" },
-                "east":  { "texture": "#side" }
+                "down": {
+                    "texture": "#top"
+                },
+                "up": {
+                    "texture": "#top"
+                },
+                "north": {
+                    "texture": "#side"
+                },
+                "south": {
+                    "texture": "#side"
+                },
+                "west": {
+                    "texture": "#side"
+                },
+                "east": {
+                    "texture": "#side"
+                }
             }
         }
     ]

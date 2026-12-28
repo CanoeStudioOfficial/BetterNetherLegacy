@@ -2,11 +2,11 @@
     "variants":  {
                      "half=top":  {
                                       "uvlock":  true,
-                                      "model":  "betternether:block/soul_sandstone_smooth_slab_half",
+                                      "model":  "betternether:soul_sandstone_smooth_slab_half",
                                       "x":  180
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:block/soul_sandstone_smooth_slab_half"
+                                         "model":  "betternether:soul_sandstone_smooth_slab_half"
                                      }
                  }
 }

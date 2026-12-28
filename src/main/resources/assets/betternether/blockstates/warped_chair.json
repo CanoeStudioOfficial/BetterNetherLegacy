@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/warped_chair"
+                                          "model":  "betternether:warped_chair"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:block/warped_chair",
+                                         "model":  "betternether:warped_chair",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:block/warped_chair",
+                                          "model":  "betternether:warped_chair",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:block/warped_chair",
+                                         "model":  "betternether:warped_chair",
                                          "y":  270
                                      }
                  }

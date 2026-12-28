@@ -1,15 +1,15 @@
 {
     "variants":  {
                      "axis=x":  {
-                                    "model":  "betternether:block/mushroom_fir_log_horizontal",
+                                    "model":  "betternether:mushroom_fir_log_horizontal",
                                     "x":  90,
                                     "y":  90
                                 },
                      "axis=y":  {
-                                    "model":  "betternether:block/mushroom_fir_log"
+                                    "model":  "betternether:mushroom_fir_log"
                                 },
                      "axis=z":  {
-                                    "model":  "betternether:block/mushroom_fir_log_horizontal",
+                                    "model":  "betternether:mushroom_fir_log_horizontal",
                                     "x":  90
                                 }
                  }

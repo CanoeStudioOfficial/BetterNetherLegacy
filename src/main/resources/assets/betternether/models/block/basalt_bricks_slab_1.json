@@ -1,5 +1,5 @@
 {
-    "parent": "block/slab",
+    "parent": "betternether:block/template_slab",
     "textures": {
         "bottom": "betternether:blocks/basalt_bricks_cracked",
         "top": "betternether:blocks/basalt_bricks_cracked",

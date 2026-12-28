@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/gloomwood_ladder"
+                                          "model":  "betternether:gloomwood_ladder"
                                       },
                      "facing=south":  {
-                                          "model":  "betternether:block/gloomwood_ladder",
+                                          "model":  "betternether:gloomwood_ladder",
                                           "y":  180
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:block/gloomwood_ladder",
+                                         "model":  "betternether:gloomwood_ladder",
                                          "y":  90
                                      },
                      "facing=west":  {
-                                         "model":  "betternether:block/gloomwood_ladder",
+                                         "model":  "betternether:gloomwood_ladder",
                                          "y":  270
                                      }
                  }

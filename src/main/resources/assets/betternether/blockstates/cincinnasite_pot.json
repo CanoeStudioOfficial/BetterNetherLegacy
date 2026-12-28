@@ -2,7 +2,7 @@
 	"variants":
 	{
         "normal":  [
-			{ "model": "betternether:block/cincinnasite_pot" }
+			{ "model": "betternether:cincinnasite_pot" }
 		]
     }
 }

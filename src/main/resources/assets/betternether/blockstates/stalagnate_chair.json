@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/stalagnate_chair"
+                                          "model":  "betternether:stalagnate_chair"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:block/stalagnate_chair",
+                                         "model":  "betternether:stalagnate_chair",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:block/stalagnate_chair",
+                                          "model":  "betternether:stalagnate_chair",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:block/stalagnate_chair",
+                                         "model":  "betternether:stalagnate_chair",
                                          "y":  270
                                      }
                  }

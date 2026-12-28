@@ -1,10 +1,7 @@
 {
-    "variants":  {
-                     "seamless=true":  {
-                                           "model":  "betternether:block/stalagnate_slab_double"
-                                       },
-                     "seamless=false":  {
-                                            "model":  "betternether:block/stalagnate_slab_double"
-                                        }
-                 }
+    "variants": {
+        "variant=default": {
+            "model": "betternether:stalagnate_slab_double"
+        }
+    }
 }

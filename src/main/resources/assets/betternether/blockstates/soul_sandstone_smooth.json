@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                              "model":  "betternether:block/soul_sandstone_smooth"
+                              "model":  "betternether:soul_sandstone_smooth"
                           }
                  }
 }

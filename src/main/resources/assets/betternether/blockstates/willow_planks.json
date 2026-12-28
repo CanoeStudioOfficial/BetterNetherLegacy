@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/willow_planks"
+                                    "model":  "betternether:willow_planks"
                                 }
                  }
 }

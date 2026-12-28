@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "powered=true":  {
-                                          "model":  "betternether:block/nether_sakura_plate_down"
+                                          "model":  "betternether:nether_sakura_plate_down"
                                       },
                      "powered=false":  {
-                                           "model":  "betternether:block/nether_sakura_plate"
+                                           "model":  "betternether:nether_sakura_plate"
                                        }
                  }
 }

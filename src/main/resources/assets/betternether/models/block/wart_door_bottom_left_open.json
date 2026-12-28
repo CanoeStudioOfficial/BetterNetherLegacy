@@ -1,7 +1,7 @@
 {
-    "parent":  "block/door_bottom_left_open",
-    "textures":  {
-                     "bottom":  "betternether:blocks/wart_door_bottom",
-                     "top":  "betternether:blocks/wart_door_top"
-                 }
+    "parent": "betternether:block/template_door_bottom_left_open",
+    "textures": {
+        "bottom": "betternether:blocks/wart_door_bottom",
+        "top": "betternether:blocks/wart_door_top"
+    }
 }

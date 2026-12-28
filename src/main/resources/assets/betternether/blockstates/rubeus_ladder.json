@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/rubeus_ladder"
+                                          "model":  "betternether:rubeus_ladder"
                                       },
                      "facing=south":  {
-                                          "model":  "betternether:block/rubeus_ladder",
+                                          "model":  "betternether:rubeus_ladder",
                                           "y":  180
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:block/rubeus_ladder",
+                                         "model":  "betternether:rubeus_ladder",
                                          "y":  90
                                      },
                      "facing=west":  {
-                                         "model":  "betternether:block/rubeus_ladder",
+                                         "model":  "betternether:rubeus_ladder",
                                          "y":  270
                                      }
                  }

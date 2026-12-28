@@ -1,6 +1,6 @@
 {
     "variants":
 	{
-        "normal": { "model": "betternether:block/netherrack_moss" }
+        "normal": { "model": "betternether:netherrack_moss" }
     }
 }

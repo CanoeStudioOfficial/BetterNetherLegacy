@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top":  {
-                                      "model":  "betternether:block/basalt_slab_double"
+                                      "model":  "betternether:basalt_slab_double"
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:block/basalt_slab_double"
+                                         "model":  "betternether:basalt_slab_double"
                                      }
                  }
 }

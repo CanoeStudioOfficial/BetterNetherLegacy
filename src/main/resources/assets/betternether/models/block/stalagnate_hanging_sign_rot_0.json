@@ -1,7 +1,7 @@
 {
-    "parent":  "block/template_hanging_sign_rot_0",
-    "textures":  {
-                     "all":  "betternether:blocks/stalagnate_hanging_sign",
-                     "particle":  "betternether:blocks/stalagnate_stripped_log_side"
-                 }
+    "parent": "betternether:block/template_hanging_sign_rot_0",
+    "textures": {
+        "all": "betternether:blocks/stalagnate_hanging_sign",
+        "particle": "betternether:blocks/stalagnate_stripped_log_side"
+    }
 }

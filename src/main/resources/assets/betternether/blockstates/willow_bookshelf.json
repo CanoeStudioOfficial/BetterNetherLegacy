@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/willow_bookshelf"
+                                    "model":  "betternether:willow_bookshelf"
                                 }
                  }
 }

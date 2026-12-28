@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/willow_crafting_table"
+                                    "model":  "betternether:willow_crafting_table"
                                 }
                  }
 }

@@ -1,7 +1,7 @@
 {
-    "parent":  "wover:block/chiseled_bookshelf",
-    "textures":  {
-                     "side":  "betternether:blocks/anchor_tree_chiseled_bookshelf_side",
-                     "top":  "betternether:blocks/anchor_tree_chiseled_bookshelf_top"
-                 }
+    "parent": "betternether:block/template_chiseled_bookshelf",
+    "textures": {
+        "side": "betternether:blocks/anchor_tree_chiseled_bookshelf_side",
+        "top": "betternether:blocks/anchor_tree_chiseled_bookshelf_top"
+    }
 }

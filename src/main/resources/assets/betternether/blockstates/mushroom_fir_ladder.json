@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/mushroom_fir_ladder"
+                                          "model":  "betternether:mushroom_fir_ladder"
                                       },
                      "facing=south":  {
-                                          "model":  "betternether:block/mushroom_fir_ladder",
+                                          "model":  "betternether:mushroom_fir_ladder",
                                           "y":  180
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:block/mushroom_fir_ladder",
+                                         "model":  "betternether:mushroom_fir_ladder",
                                          "y":  90
                                      },
                      "facing=west":  {
-                                         "model":  "betternether:block/mushroom_fir_ladder",
+                                         "model":  "betternether:mushroom_fir_ladder",
                                          "y":  270
                                      }
                  }

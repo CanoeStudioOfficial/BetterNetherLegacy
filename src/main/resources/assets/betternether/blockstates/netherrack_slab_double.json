@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top":  {
-                                      "model":  "betternether:block/netherrack_slab_double"
+                                      "model":  "betternether:netherrack_slab_double"
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:block/netherrack_slab_double"
+                                         "model":  "betternether:netherrack_slab_double"
                                      }
                  }
 }

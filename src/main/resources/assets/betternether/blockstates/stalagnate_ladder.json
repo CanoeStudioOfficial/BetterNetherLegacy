@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=east": {
-      "model": "betternether:block/stalagnate_ladder",
+      "model": "betternether:stalagnate_ladder",
       "y": 90
     },
     "facing=north": {
-      "model": "betternether:block/stalagnate_ladder"
+      "model": "betternether:stalagnate_ladder"
     },
     "facing=south": {
-      "model": "betternether:block/stalagnate_ladder",
+      "model": "betternether:stalagnate_ladder",
       "y": 180
     },
     "facing=west": {
-      "model": "betternether:block/stalagnate_ladder",
+      "model": "betternether:stalagnate_ladder",
       "y": 270
     }
   }

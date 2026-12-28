@@ -1,39 +1,39 @@
 {
     "variants": {
         "axis=y,shape=bottom": {
-            "model": "betternether:block/rubeus_bark_bottom"
+            "model": "betternether:rubeus_bark_bottom"
         },
         "axis=x,shape=bottom": {
-            "model": "betternether:block/rubeus_bark_bottom",
+            "model": "betternether:rubeus_bark_bottom",
             "x": 90,
             "y": 90
         },
         "axis=z,shape=bottom": {
-            "model": "betternether:block/rubeus_bark_bottom",
+            "model": "betternether:rubeus_bark_bottom",
             "x": 90
         },
         "axis=y,shape=middle": {
-            "model": "betternether:block/rubeus_bark_middle"
+            "model": "betternether:rubeus_bark_middle"
         },
         "axis=x,shape=middle": {
-            "model": "betternether:block/rubeus_bark_middle",
+            "model": "betternether:rubeus_bark_middle",
             "x": 90,
             "y": 90
         },
         "axis=z,shape=middle": {
-            "model": "betternether:block/rubeus_bark_middle",
+            "model": "betternether:rubeus_bark_middle",
             "x": 90
         },
         "axis=y,shape=top": {
-            "model": "betternether:block/rubeus_bark_top"
+            "model": "betternether:rubeus_bark_top"
         },
         "axis=x,shape=top": {
-            "model": "betternether:block/rubeus_bark_top",
+            "model": "betternether:rubeus_bark_top",
             "x": 90,
             "y": 90
         },
         "axis=z,shape=top": {
-            "model": "betternether:block/rubeus_bark_top",
+            "model": "betternether:rubeus_bark_top",
             "x": 90
         }
     }

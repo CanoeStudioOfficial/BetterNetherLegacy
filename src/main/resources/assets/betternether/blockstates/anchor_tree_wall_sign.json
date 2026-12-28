@@ -1,16 +1,16 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/anchor_tree_sign"
+                                          "model":  "betternether:anchor_tree_sign"
                                       },
                      "facing=south":  {
-                                          "model":  "betternether:block/anchor_tree_sign"
+                                          "model":  "betternether:anchor_tree_sign"
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:block/anchor_tree_sign"
+                                         "model":  "betternether:anchor_tree_sign"
                                      },
                      "facing=east":  {
-                                         "model":  "betternether:block/anchor_tree_sign"
+                                         "model":  "betternether:anchor_tree_sign"
                                      }
                  }
 }

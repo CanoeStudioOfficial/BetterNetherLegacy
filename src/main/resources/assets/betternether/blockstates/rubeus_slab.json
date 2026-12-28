@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top,variant=default":  {
-                                                      "model":  "betternether:block/rubeus_slab_top"
+                                                      "model":  "betternether:rubeus_slab_top"
                                                   },
                      "half=bottom,variant=default":  {
-                                                         "model":  "betternether:block/rubeus_slab"
+                                                         "model":  "betternether:rubeus_slab"
                                                      }
                  }
 }

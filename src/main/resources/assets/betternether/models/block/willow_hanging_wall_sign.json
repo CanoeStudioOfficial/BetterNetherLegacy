@@ -1,7 +1,7 @@
 {
-    "parent":  "block/template_wall_hanging_sign",
-    "textures":  {
-                     "all":  "betternether:blocks/willow_hanging_sign",
-                     "particle":  "betternether:blocks/willow_stripped_log_side"
-                 }
+    "parent": "betternether:block/template_wall_hanging_sign",
+    "textures": {
+        "all": "betternether:blocks/willow_hanging_sign",
+        "particle": "betternether:blocks/willow_stripped_log_side"
+    }
 }

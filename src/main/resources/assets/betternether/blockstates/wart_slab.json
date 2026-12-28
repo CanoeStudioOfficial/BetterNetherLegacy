@@ -1,10 +1,10 @@
 {
-    "variants":  {
-                     "half=top":  {
-                                      "model":  "betternether:block/wart_slab_top"
-                                  },
-                     "half=bottom":  {
-                                         "model":  "betternether:block/wart_slab"
-                                     }
-                 }
+    "variants": {
+        "half=top,variant=default": {
+            "model": "betternether:wart_slab_top"
+        },
+        "half=bottom,variant=default": {
+            "model": "betternether:wart_slab"
+        }
+    }
 }

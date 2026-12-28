@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/nether_mushroom_planks"
+                                    "model":  "betternether:nether_mushroom_planks"
                                 }
                  }
 }

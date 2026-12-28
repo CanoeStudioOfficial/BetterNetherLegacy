@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                              "model":  "betternether:block/blue_weeping_obsidian"
+                              "model":  "betternether:blue_weeping_obsidian"
                           }
                  }
 }

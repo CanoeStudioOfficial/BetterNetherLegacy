@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/spruce_chair"
+                                          "model":  "betternether:spruce_chair"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:block/spruce_chair",
+                                         "model":  "betternether:spruce_chair",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:block/spruce_chair",
+                                          "model":  "betternether:spruce_chair",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:block/spruce_chair",
+                                         "model":  "betternether:spruce_chair",
                                          "y":  270
                                      }
                  }

@@ -1,6 +1,6 @@
 {
-    "parent":  "block/template_chiseled_bookshelf_slot_top_right",
-    "textures":  {
-                     "texture":  "betternether:blocks/gloomwood_chiseled_bookshelf_empty"
-                 }
+    "parent": "betternether:block/template_chiseled_bookshelf_slot_top_right",
+    "textures": {
+        "texture": "betternether:blocks/gloomwood_chiseled_bookshelf_empty"
+    }
 }

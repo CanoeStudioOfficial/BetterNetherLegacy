@@ -1,16 +1,16 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/gloomwood_sign"
+                                          "model":  "betternether:gloomwood_sign"
                                       },
                      "facing=south":  {
-                                          "model":  "betternether:block/gloomwood_sign"
+                                          "model":  "betternether:gloomwood_sign"
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:block/gloomwood_sign"
+                                         "model":  "betternether:gloomwood_sign"
                                      },
                      "facing=east":  {
-                                         "model":  "betternether:block/gloomwood_sign"
+                                         "model":  "betternether:gloomwood_sign"
                                      }
                  }
 }

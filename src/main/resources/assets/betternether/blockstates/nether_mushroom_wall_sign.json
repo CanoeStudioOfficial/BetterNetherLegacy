@@ -1,16 +1,16 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/nether_mushroom_sign"
+                                          "model":  "betternether:nether_mushroom_sign"
                                       },
                      "facing=south":  {
-                                          "model":  "betternether:block/nether_mushroom_sign"
+                                          "model":  "betternether:nether_mushroom_sign"
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:block/nether_mushroom_sign"
+                                         "model":  "betternether:nether_mushroom_sign"
                                      },
                      "facing=east":  {
-                                         "model":  "betternether:block/nether_mushroom_sign"
+                                         "model":  "betternether:nether_mushroom_sign"
                                      }
                  }
 }

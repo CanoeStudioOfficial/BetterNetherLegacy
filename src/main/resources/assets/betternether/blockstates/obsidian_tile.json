@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                              "model":  "betternether:block/obsidian_tile"
+                              "model":  "betternether:obsidian_tile"
                           }
                  }
 }

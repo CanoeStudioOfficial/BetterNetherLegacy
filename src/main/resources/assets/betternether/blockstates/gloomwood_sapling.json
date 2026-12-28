@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/gloomwood_sapling"
+                                    "model":  "betternether:gloomwood_sapling"
                                 }
                  }
 }

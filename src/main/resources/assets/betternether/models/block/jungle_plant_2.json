@@ -1,0 +1,7 @@
+{
+    "parent": "betternether:block/jungle_plant",
+    "textures": {
+        "particle": "betternether:blocks/jungle_plant_2",
+        "texture": "betternether:blocks/jungle_plant_3"
+    }
+}

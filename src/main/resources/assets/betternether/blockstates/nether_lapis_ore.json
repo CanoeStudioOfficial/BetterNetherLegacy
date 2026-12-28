@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                              "model":  "betternether:block/nether_lapis_ore"
+                              "model":  "betternether:nether_lapis_ore"
                           }
                  }
 }

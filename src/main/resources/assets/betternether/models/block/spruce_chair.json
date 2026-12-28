@@ -1,6 +1,6 @@
 {
-    "parent":  "betternether:block/template_chair",
-    "textures":  {
-                     "texture":  "blocks/spruce_planks"
-                 }
+    "parent": "betternether:block/template_chair",
+    "textures": {
+        "texture": "blocks/planks_spruce"
+    }
 }

@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/nether_reed_roof"
+                                    "model":  "betternether:nether_reed_roof"
                                 }
                  }
 }

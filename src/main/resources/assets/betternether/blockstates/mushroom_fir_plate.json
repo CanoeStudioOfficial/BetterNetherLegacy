@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "powered=true":  {
-                                          "model":  "betternether:block/mushroom_fir_plate_down"
+                                          "model":  "betternether:mushroom_fir_plate_down"
                                       },
                      "powered=false":  {
-                                           "model":  "betternether:block/mushroom_fir_plate"
+                                           "model":  "betternether:mushroom_fir_plate"
                                        }
                  }
 }

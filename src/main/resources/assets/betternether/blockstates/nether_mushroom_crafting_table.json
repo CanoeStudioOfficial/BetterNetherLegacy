@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/nether_mushroom_crafting_table"
+                                    "model":  "betternether:nether_mushroom_crafting_table"
                                 }
                  }
 }

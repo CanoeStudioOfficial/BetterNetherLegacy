@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top":  {
-                                      "model":  "betternether:block/nether_ruby_slab_double"
+                                      "model":  "betternether:nether_ruby_slab_double"
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:block/nether_ruby_slab_double"
+                                         "model":  "betternether:nether_ruby_slab_double"
                                      }
                  }
 }

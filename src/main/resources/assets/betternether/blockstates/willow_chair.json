@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:block/willow_chair"
+                                          "model":  "betternether:willow_chair"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:block/willow_chair",
+                                         "model":  "betternether:willow_chair",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:block/willow_chair",
+                                          "model":  "betternether:willow_chair",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:block/willow_chair",
+                                         "model":  "betternether:willow_chair",
                                          "y":  270
                                      }
                  }

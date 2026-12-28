@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:block/lumabus_seed"
+                                    "model":  "betternether:lumabus_seed"
                                 }
                  }
 }
