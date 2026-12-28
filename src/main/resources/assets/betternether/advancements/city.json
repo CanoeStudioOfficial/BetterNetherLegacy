@@ -1,10 +1,18 @@
 {
   "display": {
-    "description": "Find a long abandoned Nether City",
     "icon": {
       "item": "betternether:cincinnasite_carved"
     },
-    "title": "A glorious Past"
+    "title": {
+      "translate": "advancements.betternether.city.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.city.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
   },
   "parent": "betternether:enter_nether",
   "criteria": {

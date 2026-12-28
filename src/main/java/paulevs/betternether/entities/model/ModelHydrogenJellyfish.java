@@ -52,10 +52,42 @@ public class ModelHydrogenJellyfish extends ModelBase
 			leg2.addChild(leg3);
 			this.legs3[i] = leg3;
 
+			// 高版本腿部十字装饰面
+			ModelRenderer leg1Detail = new ModelRenderer(this, 97, 46);
+			leg1Detail.setRotationPoint(0.0F, 0.0F, 0.0F);
+			leg1Detail.rotateAngleY = angle;
+			leg1Detail.addBox(-8.0F, 0.0F, 0.0F, 16, 14, 0);
+			leg1Detail.setTextureOffset(97, 30);
+			leg1Detail.addBox(0.0F, 0.0F, -8.0F, 0, 14, 16);
+			leg1.addChild(leg1Detail);
+
+			ModelRenderer leg2Detail = new ModelRenderer(this, 98, 60);
+			leg2Detail.setRotationPoint(0.0F, 0.0F, 0.0F);
+			leg2Detail.rotateAngleY = (float) Math.toRadians(45.0D);
+			leg2Detail.addBox(-7.0F, -24.0F, 0.0F, 14, 28, 0);
+			leg2Detail.setTextureOffset(98, 48);
+			leg2Detail.addBox(0.0F, -24.0F, -7.0F, 0, 28, 14);
+			leg2.addChild(leg2Detail);
+
+			ModelRenderer leg3Detail = new ModelRenderer(this, 99, 88);
+			leg3Detail.setRotationPoint(0.0F, 0.0F, 0.0F);
+			leg3Detail.rotateAngleY = (float) Math.toRadians(45.0D);
+			leg3Detail.addBox(-6.0F, -28.0F, 0.0F, 12, 32, 0);
+			leg3Detail.setTextureOffset(99, 76);
+			leg3Detail.addBox(0.0F, -28.0F, -6.0F, 0, 32, 12);
+			leg3.addChild(leg3Detail);
+
+			float wx = (float) Math.sin(angle);
+			float wz = (float) Math.cos(angle);
+			wx = Math.signum(wx) * (float) Math.pow(Math.abs(wx), 0.25F);
+			wz = Math.signum(wz) * (float) Math.pow(Math.abs(wz), 0.25F);
+			wx *= 12.0F;
+			wz *= 12.0F;
+
 			ModelRenderer wing = new ModelRenderer(this, 60, 4);
-			wing.setRotationPoint((float) Math.sin(angle) * 12.0F, 2.0F, (float) Math.cos(angle) * 12.0F);
+			wing.setRotationPoint(wx, 12.0F - (i & 1) * 6.0F, wz);
 			wing.rotateAngleY = angle;
-			wing.addBox(-8.0F, 0.0F, -8.0F, 16, 16, 0);
+			wing.addBox(-12.0F, 0.0F, 0.0F, 24, 0, 24);
 			this.body.addChild(wing);
 			this.wings[i] = wing;
 		}
@@ -71,15 +103,28 @@ public class ModelHydrogenJellyfish extends ModelBase
 	@Override
 	public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, Entity entityIn)
 	{
-		this.body.rotationPointY = -48.0F + MathHelper.sin(ageInTicks * 0.08F) * 2.0F;
-		this.body.rotateAngleY = netHeadYaw * 0.017453292F * 0.5F;
+		double time = ageInTicks * 0.03D;
+		this.body.setRotationPoint(0.0F, (float) Math.sin(time) * 8.0F - 42.0F, 0.0F);
+
+		double sin1 = Math.sin(time);
+		double sin2 = Math.sin(time + Math.PI * 0.5D);
 		for (int i = 0; i < 8; i++)
 		{
-			float sway = MathHelper.sin(ageInTicks * 0.12F + i) * 0.25F;
-			this.legs1[i].rotateAngleX = sway;
-			this.legs2[i].rotateAngleX = sway * 0.8F;
-			this.legs3[i].rotateAngleX = sway * 0.6F;
-			this.wings[i].rotateAngleX = MathHelper.cos(ageInTicks * 0.15F + i) * 0.2F;
+			double sinIn = (i & 1) == 0 ? sin1 : sin2;
+			double rot = 10.0D + ((i + 1) & 1) * 10.0D;
+			sinIn *= 10.0D;
+			this.legs1[i].rotateAngleX = (float) Math.toRadians(rot + sinIn + 10.0D);
+			this.legs2[i].rotateAngleX = (float) Math.toRadians(180.0D - rot + sinIn + 5.0D);
+			this.legs3[i].rotateAngleX = (float) Math.toRadians(sinIn);
+		}
+
+		time = System.currentTimeMillis() * 0.0006D;
+		sin1 = Math.sin(time);
+		sin2 = Math.sin(time + Math.PI * 0.5D);
+		for (int i = 0; i < 8; i++)
+		{
+			double sinIn = (i & 1) == 0 ? sin1 : sin2;
+			this.wings[i].rotateAngleX = (float) Math.toRadians(sinIn * 20.0D - 20.0D);
 		}
 	}
 }

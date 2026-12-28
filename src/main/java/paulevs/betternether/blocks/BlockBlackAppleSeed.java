@@ -66,7 +66,7 @@ public class BlockBlackAppleSeed extends Block implements IGrowable
 
 		super.updateTick(worldIn, pos, state, random);
 		if (!canPlaceBlockAt(worldIn, pos))
-			worldIn.destroyBlock(pos, true);
+			worldIn.setBlockToAir(pos);
 		else if (canGrow(worldIn, pos, state, false) && ForgeHooks.onCropsGrowPre(worldIn, pos, state, random.nextInt(16) == 0))
 		{
 			grow(worldIn, random, pos, state);
@@ -104,7 +104,7 @@ public class BlockBlackAppleSeed extends Block implements IGrowable
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
     {
 		if (!canPlaceBlockAt(worldIn, pos))
-			worldIn.destroyBlock(pos, true);
+			worldIn.setBlockToAir(pos);
     }
 	
 	@Override

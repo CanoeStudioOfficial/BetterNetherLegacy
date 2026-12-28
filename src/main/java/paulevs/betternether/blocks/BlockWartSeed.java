@@ -234,7 +234,6 @@ public class BlockWartSeed extends Block implements IGrowable
 
         if (!this.canAttachTo(worldIn, pos.offset(enumfacing.getOpposite()), enumfacing))
         {
-            this.dropBlockAsItem(worldIn, pos, state, 0);
             worldIn.setBlockToAir(pos);
         }
     }

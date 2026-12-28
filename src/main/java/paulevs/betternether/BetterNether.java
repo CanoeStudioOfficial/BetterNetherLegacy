@@ -10,14 +10,22 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import paulevs.betternether.proxy.CommonProxy;
 import paulevs.betternether.tab.BNCreativeTab;
 
-@Mod(modid = BetterNether.MODID, name = BetterNether.NAME, version = BetterNether.VERSION)
+@Mod(
+		modid = BetterNether.MODID,
+		name = BetterNether.NAME,
+		version = BetterNether.VERSION,
+		guiFactory = "paulevs.betternether.config.BNGuiFactory",
+		dependencies = "required-after:retrofuturecore;required-after:retrofuturenetherupdate;required-after:retrofuturethewildupdate;required-after:retrofuturevillageandpillage;required-after:retrofuturetrailsandtales;required-after:retrofuturelushcave"
+)
 public class BetterNether
 {
 	public static final String MODID = "betternether";
 	public static final String NAME = "BetterNether: RotN Edition";
 	public static final String VERSION = "0.1.9.4";
 	
-	public static final CreativeTabs BN_TAB = new BNCreativeTab();
+	public static final CreativeTabs BN_TAB = new BNCreativeTab("better_nether", "nether_grass");
+	public static final CreativeTabs BN_TAB_TERRAIN = new BNCreativeTab("better_nether_terrain", "cincinnasite_block");
+	public static final CreativeTabs BN_TAB_EQUIPMENT = new BNCreativeTab("better_nether_equipment", "cincinnasite_pickaxe");
 	
 	@SidedProxy(clientSide = "paulevs.betternether.proxy.ClientProxy", serverSide = "paulevs.betternether.proxy.CommonProxy")
 	public static CommonProxy proxy;

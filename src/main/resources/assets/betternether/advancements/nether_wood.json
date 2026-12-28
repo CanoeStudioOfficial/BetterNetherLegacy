@@ -1,29 +1,225 @@
 {
-    "criteria":  {
-                     "completed":  {
-                                       "trigger":  "minecraft:inventory_changed",
-                                       "conditions":  {
-                                                          "items":  [
-                                                                        {
-                                                                            "item":  "betternether:anchor_tree_planks"
-                                                                        }
-                                                                    ]
-                                                      }
-                                   }
-                 },
-    "parent":  "betternether:root",
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.nether_wood.description"
-                                    },
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:anchor_tree_planks"
-                             },
-                    "announce_to_chat":  false,
-                    "title":  {
-                                  "translate":  "advancements.betternether.nether_wood.title"
-                              },
-                    "frame":  "goal"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:willow_log"
+    },
+    "title": {
+      "translate": "advancements.betternether.nether_wood.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.nether_wood.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "betternether:enter_nether",
+  "criteria": {
+    "got_willow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:willow_log"
+          },
+          {
+            "item": "betternether:willow_bark"
+          },
+          {
+            "item": "betternether:willow_planks"
+          }
+        ]
+      }
+    },
+    "got_stalagnate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:stalagnate_log"
+          },
+          {
+            "item": "betternether:stalagnate_bark"
+          },
+          {
+            "item": "betternether:stalagnate_planks"
+          }
+        ]
+      }
+    },
+    "got_rubeus": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:rubeus_log"
+          },
+          {
+            "item": "betternether:rubeus_bark"
+          },
+          {
+            "item": "betternether:rubeus_planks"
+          }
+        ]
+      }
+    },
+    "got_wart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:wart_log"
+          },
+          {
+            "item": "betternether:wart_bark"
+          },
+          {
+            "item": "betternether:wart_planks"
+          }
+        ]
+      }
+    },
+    "got_mushroom_fir": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:mushroom_fir_log"
+          },
+          {
+            "item": "betternether:mushroom_fir_bark"
+          },
+          {
+            "item": "betternether:mushroom_fir_planks"
+          }
+        ]
+      }
+    },
+    "got_anchor_tree": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:anchor_tree_log"
+          },
+          {
+            "item": "betternether:anchor_tree_bark"
+          },
+          {
+            "item": "betternether:anchor_tree_planks"
+          }
+        ]
+      }
+    },
+    "got_nether_sakura": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:nether_sakura_log"
+          },
+          {
+            "item": "betternether:nether_sakura_bark"
+          },
+          {
+            "item": "betternether:nether_sakura_planks"
+          }
+        ]
+      }
+    },
+    "got_nether_reed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:nether_reed_stem"
+          },
+          {
+            "item": "betternether:nether_reed_planks"
+          }
+        ]
+      }
+    },
+    "got_nether_mushroom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:nether_mushroom_stem"
+          },
+          {
+            "item": "betternether:nether_mushroom_planks"
+          }
+        ]
+      }
+    },
+    "got_crimson": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "retrofuturenetherupdate:crimson_stem"
+          },
+          {
+            "item": "retrofuturenetherupdate:crimson_hyphae"
+          },
+          {
+            "item": "retrofuturenetherupdate:crimson_planks"
+          }
+        ]
+      }
+    },
+    "got_warped": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "retrofuturenetherupdate:warped_stem"
+          },
+          {
+            "item": "retrofuturenetherupdate:warped_hyphae"
+          },
+          {
+            "item": "retrofuturenetherupdate:warped_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "got_willow"
+    ],
+    [
+      "got_stalagnate"
+    ],
+    [
+      "got_rubeus"
+    ],
+    [
+      "got_wart"
+    ],
+    [
+      "got_mushroom_fir"
+    ],
+    [
+      "got_anchor_tree"
+    ],
+    [
+      "got_nether_sakura"
+    ],
+    [
+      "got_nether_reed"
+    ],
+    [
+      "got_nether_mushroom"
+    ],
+    [
+      "got_crimson"
+    ],
+    [
+      "got_warped"
+    ]
+  ]
 }

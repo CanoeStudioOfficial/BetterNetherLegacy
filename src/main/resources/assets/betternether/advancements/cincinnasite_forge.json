@@ -1,16 +1,23 @@
 {
   "display": {
-    "description": "Use a forge to smelt something",
-    "frame": "goal",
     "icon": {
       "item": "betternether:cincinnasite_forge"
     },
-    "title": "Forgified"
+    "title": {
+      "translate": "advancements.betternether.cincinnasite_forge.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.cincinnasite_forge.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
   },
   "parent": "betternether:cincinnasite_ore",
   "criteria": {
     "use_forge": {
-      "trigger": "minecraft:impossible"
+      "trigger": "betternether:used_forge"
     }
   },
   "requirements": [

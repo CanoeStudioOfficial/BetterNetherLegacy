@@ -179,7 +179,6 @@ public class BlockCincinnasiteForge extends BlockContainer
             {
                 playerIn.displayGUIChest((TileEntityFurnace)tileentity);
                 playerIn.addStat(StatList.FURNACE_INTERACTION);
-                paulevs.betternether.advancements.AdvancementHelper.grant(playerIn, "cincinnasite_forge", "use_forge");
             }
 
             return true;

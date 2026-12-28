@@ -118,6 +118,12 @@ public class BlockBHStatueRespawner extends Block
 	}
 
 	@Override
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
+	{
+		return false;
+	}
+
+	@Override
 	public java.util.List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
 	{
 		java.util.List<ItemStack> drops = new java.util.ArrayList<ItemStack>();

@@ -8,7 +8,9 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -65,5 +67,12 @@ public class BlockBarrelCactus extends BlockCommonPlant
 	public EnumOffsetType getOffsetType()
 	{
 		return EnumOffsetType.XZ;
+	}
+
+	@Override
+	protected void addPlantDrops(NonNullList<ItemStack> drops, IBlockState state, java.util.Random rand)
+	{
+		int count = state.getValue(AGE) >= 3 ? 1 + rand.nextInt(3) : 1;
+		drops.add(new ItemStack(this, count));
 	}
 }

@@ -1,29 +1,87 @@
 {
-    "criteria":  {
-                     "completed":  {
-                                       "trigger":  "minecraft:inventory_changed",
-                                       "conditions":  {
-                                                          "items":  [
-                                                                        {
-                                                                            "item":  "betternether:cincinnasite_pickaxe_diamond"
-                                                                        }
-                                                                    ]
-                                                      }
-                                   }
-                 },
-    "parent":  "betternether:cincinnasite_diamond",
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.cincinnasite_diamond_tools.description"
-                                    },
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:cincinnasite_pickaxe_diamond"
-                             },
-                    "announce_to_chat":  false,
-                    "title":  {
-                                  "translate":  "advancements.betternether.cincinnasite_diamond_tools.title"
-                              },
-                    "frame":  "goal"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:cincinnasite_pickaxe_diamond"
+    },
+    "title": {
+      "translate": "advancements.betternether.cincinnasite_diamond_tools.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.cincinnasite_diamond_tools.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "betternether:cincinnasite_diamond",
+  "criteria": {
+    "cincinnasite_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_pickaxe_diamond"
+          }
+        ]
+      }
+    },
+    "cincinnasite_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_axe_diamond"
+          }
+        ]
+      }
+    },
+    "cincinnasite_shovel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_shovel_diamond"
+          }
+        ]
+      }
+    },
+    "cincinnasite_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_sword_diamond"
+          }
+        ]
+      }
+    },
+    "cincinnasite_hoe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_hoe_diamond"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cincinnasite_pickaxe"
+    ],
+    [
+      "cincinnasite_axe"
+    ],
+    [
+      "cincinnasite_shovel"
+    ],
+    [
+      "cincinnasite_sword"
+    ],
+    [
+      "cincinnasite_hoe"
+    ]
+  ]
 }

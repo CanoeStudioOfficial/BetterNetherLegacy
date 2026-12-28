@@ -236,6 +236,12 @@ public class EntitySkull extends EntityBHFlying
 	}
 
 	@Override
+	protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, net.minecraft.util.DamageSource source)
+	{
+		paulevs.betternether.loot.BNLootTables.drop(this, paulevs.betternether.loot.BNLootTables.SKULL, lootingModifier, source);
+	}
+
+	@Override
 	protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier)
 	{
 		int coal = this.rand.nextInt(2) + this.rand.nextInt(1 + lootingModifier);

@@ -6,7 +6,12 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -46,5 +51,23 @@ public class BlockAgave extends BlockCommonPlant
 	public EnumOffsetType getOffsetType()
 	{
 		return EnumOffsetType.XZ;
+	}
+
+	@Override
+	protected void addPlantDrops(NonNullList<ItemStack> drops, IBlockState state, java.util.Random rand)
+	{
+		if (state.getValue(AGE) >= 3)
+		{
+			drops.add(new ItemStack(this, 1 + rand.nextInt(2)));
+			Item leaf = net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.getValue(new ResourceLocation("betternether", "agave_leaf"));
+			if (leaf != null && leaf != Items.AIR)
+			{
+				drops.add(new ItemStack(leaf, 2 + rand.nextInt(4)));
+			}
+		}
+		else
+		{
+			drops.add(new ItemStack(this));
+		}
 	}
 }

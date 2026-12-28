@@ -19,11 +19,13 @@ public class BigStructureCity extends BigStructure
 	private static final IBlockState LAVA = Blocks.LAVA.getDefaultState();
 	protected CityGenerator generator;
 	protected ArrayList<BuildingInfo> buildings;
+	protected paulevs.betternether.structures.city.palette.CityPalette palette;
 	
 	public BigStructureCity(BlockPos pos, int cx, int cz, CityGenerator generator, Random random)
 	{
 		super(pos, cx, cz);
 		this.generator = generator;
+		this.palette = paulevs.betternether.structures.city.palette.Palettes.getRandom(random);
 		buildings = generator.generate(pos, random);
 	}
 	
@@ -44,6 +46,7 @@ public class BigStructureCity extends BigStructure
 		{
 			buildings.add(new BuildingInfo(builds.getCompoundTagAt(i), generator.getBuildings()));
 		}
+		this.palette = paulevs.betternether.structures.city.palette.Palettes.getPalette(structure.getString("palette"));
 	}
 	
 	@Override
@@ -54,6 +57,7 @@ public class BigStructureCity extends BigStructure
 		root.setTag("buildings", builds);
 		for (BuildingInfo b: buildings)
 			builds.appendTag(b.toNBT());
+		root.setString("palette", palette == null ? "empty" : palette.getName());
 		return root;
 	}
 	
@@ -65,8 +69,13 @@ public class BigStructureCity extends BigStructure
 			int sx = (cx << 4) | 8;
 			int sz = (cz << 4) | 8;
 			StructureBoundingBox boundingBox = new StructureBoundingBox(sx, 0, sz, sx + 15, 256, sz + 15);
+			paulevs.betternether.structures.city.palette.CityPalette cityPalette =
+					palette == null ? paulevs.betternether.structures.city.palette.Palettes.EMPTY : palette;
+			net.minecraft.world.gen.structure.template.ITemplateProcessor processor = new CompositeTemplateProcessor(
+					new BuildingStructureProcessor(cityPalette),
+					new StructureAvoidingProcessor());
 			for (BuildingInfo b: buildings)
-				b.building.placeInChunk(world, b.pos, boundingBox);
+				b.building.placeInChunk(world, b.pos, boundingBox, processor);
 			/*for (int y = 60; y < 120; y++)
 			{
 				for (int x = 0; x < 16; x++)
@@ -84,38 +93,18 @@ public class BigStructureCity extends BigStructure
 					}
 				}
 			}*/
-// Create a list to hold the threads
-			List<Thread> threads = new ArrayList<>();
-
+			// 直接在主线程处理城市底部熔岩，避免每方块创建线程。
 			for (int y = 5; y < 32; y++) {
 				for (int x = 0; x < 16; x++) {
 					int wx = x + sx;
 					for (int z = 0; z < 16; z++) {
 						int wz = z + sz;
 						BlockPos pos = new BlockPos(wx, y, wz);
-
-						// Create a new thread for each block check
-						Thread thread = new Thread(() -> {
-							IBlockState blockState = world.getBlockState(pos);
-							Block block = blockState.getBlock();
-							if (block == Blocks.FLOWING_LAVA) {
-								world.setBlockState(pos, LAVA, 2 | 16);
-							}
-						});
-
-						// Start the thread and add it to the list
-						thread.start();
-						threads.add(thread);
+						IBlockState blockState = world.getBlockState(pos);
+						if (blockState.getBlock() == Blocks.FLOWING_LAVA) {
+							world.setBlockState(pos, LAVA, 2 | 16);
+						}
 					}
-				}
-			}
-
-			// Wait for all threads to finish
-			for (Thread thread : threads) {
-				try {
-					thread.join();
-				} catch (InterruptedException e) {
-					e.printStackTrace();
 				}
 			}
 			return true;

@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.math.BlockPos;
 import paulevs.betternether.BetterNether;
 
 public class BlockBHGiantLucis extends Block
@@ -61,5 +62,36 @@ public class BlockBHGiantLucis extends Block
 		if (state.getValue(WEST)) meta |= 16;
 		if (state.getValue(EAST)) meta |= 32;
 		return meta;
+	}
+
+	@Override
+	protected boolean canSilkHarvest()
+	{
+		return true;
+	}
+
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops, net.minecraft.world.IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		java.util.Random rand = world instanceof net.minecraft.world.World ? ((net.minecraft.world.World) world).rand : RANDOM;
+		if (rand.nextInt(2) > 0)
+		{
+			drops.add(new net.minecraft.item.ItemStack(net.minecraft.item.Item.getItemFromBlock(BlocksRegister.BLOCK_LUCIS_SPORE)));
+		}
+		net.minecraft.item.Item pile = net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.getValue(new net.minecraft.util.ResourceLocation("betternether", "glowstone_pile"));
+		if (pile != null && pile != net.minecraft.init.Items.AIR)
+		{
+			int count = rand.nextInt(3);
+			if (count > 0)
+			{
+				drops.add(new net.minecraft.item.ItemStack(pile, count));
+			}
+		}
+	}
+
+	@Override
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
+	{
+		return false;
 	}
 }

@@ -23,6 +23,8 @@ import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.blocks.WoodsBlocksRegister;
 import paulevs.betternether.structures.StructureNBT;
+import paulevs.betternether.tree.features.GloomwoodTreeFeature;
+import paulevs.betternether.tree.features.configs.GloomwoodTreeConfiguration;
 
 /**
  * High-version tree and giant plant generators ported to 1.12.2.
@@ -34,6 +36,9 @@ public final class TreeGenerator
 {
 	private static final Map<String, StructureNBT> NBT_CACHE = new HashMap<String, StructureNBT>();
 	private static final IBlockState AIR = Blocks.AIR.getDefaultState();
+	private static final GloomwoodTreeFeature GLOOMWOOD_TREE = new GloomwoodTreeFeature(GloomwoodTreeConfiguration.natural());
+	private static final GloomwoodTreeFeature GLOOMWOOD_TREE_SOLITARY = new GloomwoodTreeFeature(
+			GloomwoodTreeConfiguration.bleachedSometimes(GloomwoodTreeConfiguration.SOLITARY_BLEACHED_CHANCE));
 
 	private TreeGenerator() {}
 
@@ -234,75 +239,58 @@ public final class TreeGenerator
 
 	private static void generateGloomwood(World world, BlockPos ground, Random random, int height, int radius)
 	{
-		BlockPos base = ground.up();
-		int dark = (int) (height * 0.45D);
-		int transition = dark + 1 + random.nextInt(2);
-		int leanX = 0;
-		int leanZ = 0;
-		for (int y = 0; y < height; y++)
-		{
-			if (y > 2 && random.nextInt(5) == 0)
-			{
-				leanX += random.nextInt(3) - 1;
-				leanZ += random.nextInt(3) - 1;
-			}
-			BlockPos pos = base.add(leanX, y, leanZ);
-			IBlockState state = y < dark ? log("gloomwood_dark") : (y < transition ? bark("gloomwood_dark") : log("gloomwood"));
-			setLog(world, pos, state);
-		}
-		BlockPos top = base.add(leanX, height, leanZ);
-		IBlockState leaf = leaves(PlantsBlocksRegister.GLOOMWOOD_LEAVES);
-		IBlockState bleached = leaves(PlantsBlocksRegister.GLOOMWOOD_BLEACHED_LEAVES);
-		for (int dy = -2; dy <= 2; dy++)
-		{
-			int r = radius - Math.abs(dy);
-			if (r < 1)
-			{
-				continue;
-			}
-			for (int dx = -r; dx <= r; dx++)
-			{
-				for (int dz = -r; dz <= r; dz++)
-				{
-					if (dx * dx + dz * dz > r * r)
-					{
-						continue;
-					}
-					if (random.nextInt(4) == 0 && Math.abs(dx) + Math.abs(dz) > 1)
-					{
-						continue;
-					}
-					BlockPos pos = top.add(dx, dy + 1, dz);
-					setLeaf(world, pos, random.nextInt(5) == 0 ? bleached : leaf);
-				}
-			}
-		}
-		// Hanging vines
-		for (int i = 0; i < 6; i++)
-		{
-			int dx = random.nextInt(radius * 2 + 1) - radius;
-			int dz = random.nextInt(radius * 2 + 1) - radius;
-			BlockPos start = top.add(dx, 1, dz);
-			int length = 1 + random.nextInt(3);
-			Block vine = random.nextBoolean() ? VinesPlantsBlocksRegister.GLOOMSCULK_VINE : VinesPlantsBlocksRegister.GLOOMWISP_VINE;
-			for (int j = 0; j < length; j++)
-			{
-				BlockPos pos = start.down(j);
-				if (!isReplaceable(world, pos))
-				{
-					break;
-				}
-				world.setBlockState(pos, vine.getDefaultState(), 2);
-			}
-		}
+		// 精确移植 26.3 GloomwoodTreeFeature：ForkingTrunk + GhostCanopy + LogBands seam + LeafMarks eyes
+		// + DecayRepair.CARVE_BRANCH，含 bleached 变体、ancient debris 与 molten root。
+		// 树高与半径由 feature 依据 headroom 与 Size 枚举自行决定，height/radius 仅为保留原方法签名与调用点；
+		// 三个调用点中只有 solitary 传入 radius = 4，对应高版本带 bleached 概率的 solitary 配置。
+		final GloomwoodTreeFeature feature = radius >= 4 ? GLOOMWOOD_TREE_SOLITARY : GLOOMWOOD_TREE;
+		feature.grow(world, ground.up(), random);
 	}
 
 	private static void generateMushroomFir(World world, BlockPos ground, Random random)
 	{
 		BlockPos base = ground.up();
 		int height = 8 + random.nextInt(6);
+		Block trunkBlock = block("mushroom_fir_trunk");
+		if (trunkBlock instanceof paulevs.betternether.blocks.BlockMushroomFir)
+		{
+			paulevs.betternether.blocks.BlockMushroomFir fir = (paulevs.betternether.blocks.BlockMushroomFir) trunkBlock;
+			for (int y = 0; y < height; y++)
+			{
+				paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape shape = y == 0
+						? paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.BOTTOM
+						: (y == height - 1 ? paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.TOP
+								: paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.MIDDLE);
+				setLog(world, base.up(y), fir.getDefaultState().withProperty(paulevs.betternether.blocks.BlockMushroomFir.SHAPE, shape));
+			}
+			// Big branches
+			int bigBranches = 2 + random.nextInt(2);
+			for (int i = 0; i < bigBranches; i++)
+			{
+				EnumFacing facing = EnumFacing.HORIZONTALS[random.nextInt(4)];
+				int by = height - 2 - random.nextInt(Math.max(1, Math.min(4, height - 3)));
+				if (by < 2)
+				{
+					continue;
+				}
+				BlockPos branchBase = base.up(by).offset(facing);
+				paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape side = bigShape(facing);
+				setIfAir(world, branchBase, fir.getDefaultState().withProperty(paulevs.betternether.blocks.BlockMushroomFir.SHAPE, side));
+				setIfAir(world, branchBase.offset(facing), fir.getDefaultState()
+						.withProperty(paulevs.betternether.blocks.BlockMushroomFir.SHAPE, paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.END));
+			}
+			// Small branches
+			for (int i = 0; i < 3; i++)
+			{
+				EnumFacing facing = EnumFacing.HORIZONTALS[random.nextInt(4)];
+				int by = 2 + random.nextInt(Math.max(1, height - 4));
+				BlockPos branchBase = base.up(by).offset(facing);
+				setIfAir(world, branchBase, fir.getDefaultState().withProperty(paulevs.betternether.blocks.BlockMushroomFir.SHAPE, smallShape(facing)));
+			}
+			return;
+		}
 		IBlockState trunk = log("mushroom_fir");
-		IBlockState cap = block("mushroom_fir_trunk") != null ? block("mushroom_fir_trunk").getDefaultState() : trunk;
+		IBlockState cap = trunkBlock != null ? trunkBlock.getDefaultState() : trunk;
 		for (int y = 0; y < height; y++)
 		{
 			setLog(world, base.up(y), trunk);
@@ -329,13 +317,27 @@ public final class TreeGenerator
 			}
 		}
 		setIfAir(world, top.up(3), cap);
-		// Hanging stems around the cap
-		for (int i = 0; i < 4; i++)
+	}
+
+	private static paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape bigShape(EnumFacing facing)
+	{
+		switch (facing)
 		{
-			EnumFacing facing = EnumFacing.HORIZONTALS[random.nextInt(4)];
-			BlockPos side = top.offset(facing, 2);
-			setIfAir(world, side.down(1), cap);
-			setIfAir(world, side.down(2), cap);
+			case EAST: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_BIG_E;
+			case SOUTH: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_BIG_S;
+			case WEST: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_BIG_W;
+			default: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_BIG_N;
+		}
+	}
+
+	private static paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape smallShape(EnumFacing facing)
+	{
+		switch (facing)
+		{
+			case EAST: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_SMALL_E;
+			case SOUTH: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_SMALL_S;
+			case WEST: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_SMALL_W;
+			default: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_SMALL_N;
 		}
 	}
 

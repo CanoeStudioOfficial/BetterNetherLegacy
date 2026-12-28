@@ -7,11 +7,23 @@ import java.util.Random;
 import java.util.Set;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockColored;
+import net.minecraft.block.BlockDirectional;
+import net.minecraft.block.BlockHorizontal;
+import net.minecraft.block.properties.IProperty;
+import net.minecraft.block.properties.PropertyDirection;
+import net.minecraft.block.properties.PropertyInteger;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.EnumDyeColor;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.biomes.NetherBiome;
+import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
+import paulevs.betternether.blocks.BlockStalactite;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.blocks.BuildingBlocksRegister;
 import paulevs.betternether.blocks.DecorBlocksRegister;
@@ -20,186 +32,308 @@ import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 
 /**
- * Data driven port of BetterNether 26.3 placed features.
- * Feature counts / rarities are taken from the generated placed_feature JSON files,
- * and each biome only receives the features listed in its high-version biome JSON.
+ * Data driven implementation of the BetterNether 26.3 placed/configured worldgen features.
+ * Counts, rarities, height ranges, random patch tries/spreads and surface predicates are taken
+ * from the generated placed_feature/configured feature data of 26.3.
  */
 public final class FeatureGenerator
 {
+	private static final int MIN_Y = 4;
+	private static final int MAX_Y = 124;
+	private static final int MAX_LAYERS = 4;
+
+	private enum Mode
+	{
+		LAYER, FLOOR, CEIL, WALL, ORE, LAVA
+	}
+
+	private enum Surface
+	{
+		TERRAIN, SOUL, MYCELIUM, NYLIUM, SCULK_LIKE, SCULK, ANY
+	}
+
 	private static final class Def
 	{
+		final String id;
+		final Mode mode;
 		final int count;
 		final int rarity;
-		final int patchTries;
+		final int minY;
+		final int maxY;
+		final Surface surface;
+		int tries;
+		int xz;
+		int y;
+		int scatter;
+		boolean trapezoid;
+		float noiseMin = Float.NaN;
+		float noiseMax = Float.NaN;
 
-		Def(int count, int rarity, int patchTries)
+		Def(String id, Mode mode, int count, int rarity, int minY, int maxY, Surface surface)
 		{
-			this.count = count;
+			this.id = id;
+			this.mode = mode;
+			this.count = Math.max(1, count);
 			this.rarity = Math.max(1, rarity);
-			this.patchTries = patchTries;
+			this.minY = minY;
+			this.maxY = maxY;
+			this.surface = surface;
+		}
+
+		Def patch(int tries, int xz, int y)
+		{
+			this.tries = tries;
+			this.xz = xz;
+			this.y = y;
+			return this;
+		}
+
+		Def scatter(int count)
+		{
+			this.scatter = count;
+			return this;
+		}
+
+		Def trapezoid()
+		{
+			this.trapezoid = true;
+			return this;
+		}
+
+		Def noise(float min, float max)
+		{
+			this.noiseMin = min;
+			this.noiseMax = max;
+			return this;
 		}
 	}
 
 	private static final Map<String, Def> FEATURES = new HashMap<String, Def>();
+	private static final Simplex NOISE = new Simplex(new Random(1337L));
 
-	private static void def(String id, int count, int rarity)
+	private static final Block SCULK = modern("retrofuturethewildupdate:sculk");
+	private static final Block SCULK_VEIN = modern("retrofuturethewildupdate:sculk_vein");
+	private static final Block SCULK_CATALYST = modern("retrofuturethewildupdate:sculk_catalyst");
+	private static final Block SCULK_SENSOR = modern("retrofuturethewildupdate:sculk_sensor");
+	private static final Block SCULK_SHRIEKER = modern("retrofuturethewildupdate:sculk_shrieker");
+	private static final Block SOUL_SOIL = modern("retrofuturenetherupdate:soul_soil");
+	private static final Block CRIMSON_NYLIUM = modern("retrofuturenetherupdate:crimson_nylium");
+	private static final Block WARPED_NYLIUM = modern("retrofuturenetherupdate:warped_nylium");
+	private static final Block BASALT = modern("retrofuturenetherupdate:basalt");
+	private static final Block BLACKSTONE = modern("retrofuturenetherupdate:blackstone");
+	private static final Block DEEPSLATE = modern("retrofuturenetherupdate:deepslate");
+	private static final Block ANCIENT_DEBRIS = modern("retrofuturenetherupdate:ancient_debris");
+	private static final Block CRIMSON_ROOTS = modern("retrofuturenetherupdate:crimson_roots");
+	private static final Block CRIMSON_FUNGUS = modern("retrofuturenetherupdate:crimson_fungus");
+	private static final Block WARPED_FUNGUS = modern("retrofuturenetherupdate:warped_fungus");
+	private static final Block WARPED_ROOTS = modern("retrofuturenetherupdate:warped_roots");
+	private static final Block TWISTING_VINES = modern("retrofuturenetherupdate:twisting_vines");
+	private static final Block TWISTING_VINES_PLANT = modern("retrofuturenetherupdate:twisting_vines_plant");
+	private static final IBlockState GLAZED_BLACK = Blocks.HARDENED_CLAY.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.BLACK);
+
+	private static Block modern(String id)
 	{
-		FEATURES.put(id, new Def(count, rarity, 6));
+		Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id));
+		return block == null ? Blocks.AIR : block;
 	}
 
-	private static void defPatch(String id, int count, int rarity, int tries)
+	private static Block named(String name)
 	{
-		FEATURES.put(id, new Def(count, rarity, tries));
+		Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", name));
+		return block == null ? Blocks.AIR : block;
+	}
+
+	private static Def reg(String id, Mode mode, int count, int rarity, Surface surface)
+	{
+		Def def = new Def(id, mode, count, rarity, MIN_Y, MAX_Y, surface);
+		FEATURES.put(id, def);
+		return def;
+	}
+
+	private static Def regY(String id, Mode mode, int count, int rarity, int minY, int maxY, Surface surface)
+	{
+		Def def = new Def(id, mode, count, rarity, minY, maxY, surface);
+		FEATURES.put(id, def);
+		return def;
 	}
 
 	static
 	{
-		// Trees
-		def("tree_gloomwood", 8, 1);
-		def("tree_gloomwood_edge", 3, 1);
-		def("tree_gloomwood_solitary", 1, 3);
-		def("tree_crimson_glowing", 12, 1);
-		def("tree_crimson_pine", 12, 1);
-		def("tree_mushroom_fir", 14, 1);
-		def("tree_old_willow", 14, 16);
-		def("tree_willow", 14, 3);
-		def("tree_rubeus", 12, 1);
-		def("tree_sakura", 5, 6);
-		def("tree_wart", 14, 3);
-		def("big_warped_tree", 6, 2);
-		def("anchor_tree", 5, 15);
-		def("anchor_tree_sparse", 1, 7);
-		def("anchor_tree_branch", 3, 11);
-		def("anchor_tree_root", 2, 5);
-		def("old_red_mushroom", 5, 3);
-		def("old_brown_mushroom", 4, 3);
-		def("patch_big_red_mushroom", 6, 2);
-		def("patch_big_brown_mushroom", 6, 2);
-		def("patch_giant_mold", 6, 5);
-		def("patch_jellyfish_mushroom", 6, 4);
-		def("patch_jellyfish_mushroom_dense", 4, 2);
-		def("patch_soul_lily", 6, 1);
-		def("patch_lucis", 5, 2);
-		def("wart_cap", 32, 1);
+		// ------------------------------------------------------------------
+		// Trees (count_on_every_layer on nether ground / betterNetherCeiling)
+		// ------------------------------------------------------------------
+		reg("tree_gloomwood", Mode.LAYER, 8, 1, Surface.SCULK_LIKE).noise(0.25F, Float.NaN);
+		reg("tree_gloomwood_edge", Mode.LAYER, 3, 1, Surface.SCULK_LIKE).noise(0.05F, 0.25F);
+		reg("tree_gloomwood_solitary", Mode.LAYER, 1, 3, Surface.SCULK_LIKE).noise(Float.NaN, 0.05F);
+		reg("tree_crimson_glowing", Mode.LAYER, 12, 1, Surface.TERRAIN);
+		reg("tree_crimson_pine", Mode.LAYER, 12, 1, Surface.TERRAIN);
+		reg("tree_mushroom_fir", Mode.LAYER, 14, 1, Surface.TERRAIN);
+		reg("tree_old_willow", Mode.LAYER, 14, 16, Surface.TERRAIN);
+		reg("tree_willow", Mode.LAYER, 14, 3, Surface.TERRAIN);
+		reg("tree_rubeus", Mode.LAYER, 12, 1, Surface.TERRAIN);
+		reg("tree_wart", Mode.LAYER, 14, 3, Surface.SOUL);
+		reg("big_warped_tree", Mode.LAYER, 6, 2, Surface.TERRAIN);
+		reg("old_red_mushroom", Mode.LAYER, 5, 3, Surface.MYCELIUM);
+		reg("old_brown_mushroom", Mode.LAYER, 4, 3, Surface.MYCELIUM);
+		reg("tree_sakura", Mode.CEIL, 5, 6, Surface.TERRAIN);
+		reg("anchor_tree", Mode.CEIL, 5, 15, Surface.TERRAIN);
+		reg("anchor_tree_sparse", Mode.CEIL, 1, 7, Surface.TERRAIN);
+		reg("anchor_tree_branch", Mode.CEIL, 3, 11, Surface.TERRAIN);
+		reg("anchor_tree_root", Mode.CEIL, 2, 5, Surface.TERRAIN);
 
-		// Vegetation patches
-		defPatch("vegetation_crimson_glowing_woods", 12, 1, 12);
-		defPatch("vegetation_mushroom_forrest", 12, 1, 10);
-		defPatch("vegetation_mushroom_forrest_edge", 8, 2, 8);
-		defPatch("vegetation_nether_grasslands", 12, 1, 10);
-		defPatch("vegetation_nether_poor_grassland", 8, 3, 8);
-		defPatch("vegetation_nether_jungle", 18, 1, 14);
-		defPatch("vegetation_nether_swampland", 20, 1, 14);
-		defPatch("vegetation_old_swampland", 22, 1, 14);
-		defPatch("vegetation_old_warped_woods", 8, 1, 10);
-		defPatch("vegetation_magma_land", 8, 1, 8);
-		defPatch("vegetation_soul_plain", 8, 1, 8);
-		defPatch("vegetation_bone_reef", 24, 1, 16);
-		defPatch("vegetation_sulfuric_bone_reef", 8, 1, 12);
-		defPatch("vegetation_nether_gravel_desert", 9, 5, 8);
-		defPatch("vegetation_wart_forest", 10, 1, 10);
-		defPatch("vegetation_wart_forest_edge", 5, 1, 8);
-		defPatch("vegetation_gloomwood_bleached", 10, 1, 10);
-		defPatch("vegetation_gloomwood_sculk", 10, 1, 10);
+		// ------------------------------------------------------------------
+		// Large plants / patches on the ground
+		// ------------------------------------------------------------------
+		reg("patch_big_red_mushroom", Mode.LAYER, 6, 2, Surface.TERRAIN).patch(30, 6, 3);
+		reg("patch_big_brown_mushroom", Mode.LAYER, 6, 2, Surface.TERRAIN).patch(30, 7, 4);
+		reg("patch_giant_mold", Mode.LAYER, 6, 5, Surface.TERRAIN).patch(30, 6, 3);
+		reg("patch_jellyfish_mushroom", Mode.LAYER, 6, 4, Surface.TERRAIN).patch(6, 6, 4);
+		reg("patch_jellyfish_mushroom_dense", Mode.LAYER, 4, 2, Surface.TERRAIN).patch(6, 6, 4);
+		reg("patch_soul_lily", Mode.LAYER, 6, 1, Surface.SOUL).patch(96, 3, 3);
+		reg("patch_stalagnate", Mode.LAYER, 6, 7, Surface.TERRAIN).patch(30, 6, 3);
+		reg("patch_smoker", Mode.LAYER, 3, 2, Surface.TERRAIN).patch(18, 4, 3);
+		reg("patch_smoker_sparse", Mode.LAYER, 1, 4, Surface.TERRAIN).patch(18, 4, 3);
+		reg("patch_nether_reed", Mode.LAYER, 6, 1, Surface.TERRAIN).patch(96, 7, 3);
+		reg("patch_nether_cactus", Mode.FLOOR, 4, 5, Surface.TERRAIN).patch(16, 7, 3);
+		reg("patch_back_bush", Mode.LAYER, 6, 1, Surface.TERRAIN).patch(64, 8, 4);
+		reg("patch_black_bush_sparse", Mode.LAYER, 3, 2, Surface.TERRAIN).patch(64, 8, 4);
+		reg("patch_wart_bush", Mode.LAYER, 4, 3, Surface.TERRAIN).patch(64, 8, 4);
+		reg("patch_willow_bush", Mode.LAYER, 4, 3, Surface.TERRAIN).patch(64, 8, 4);
+		reg("patch_rubeus_bush", Mode.LAYER, 4, 2, Surface.TERRAIN).patch(64, 8, 4);
+		reg("patch_sakura_bush", Mode.LAYER, 4, 6, Surface.TERRAIN).patch(64, 8, 4);
+		reg("patch_moss_cover", Mode.LAYER, 8, 1, Surface.TERRAIN).patch(120, 8, 3);
+		reg("patch_upside_down", Mode.WALL, 50, 1, Surface.TERRAIN).patch(120, 4, 7);
+		reg("wart_cap", Mode.WALL, 32, 1, Surface.TERRAIN);
+		reg("patch_lucis", Mode.WALL, 5, 2, Surface.TERRAIN).patch(120, 12, 10);
+		reg("patch_wall_mushrooms", Mode.WALL, 25, 1, Surface.TERRAIN).patch(120, 4, 7);
+		reg("patch_wall_mushrooms_with_moss", Mode.WALL, 25, 1, Surface.TERRAIN).patch(120, 4, 7);
+		reg("patch_wall_mushroom_red_with_moss", Mode.WALL, 25, 1, Surface.TERRAIN).patch(120, 4, 7);
+		reg("patch_wall_jungle", Mode.WALL, 50, 1, Surface.TERRAIN).patch(120, 7, 7);
 
-		// Floor / wall / ceiling plants
-		def("patch_stalagmite", 1, 2);
-		def("patch_stalactite", 1, 2);
-		def("patch_basalt_stalagmite", 1, 1);
-		def("patch_basalt_stalagmite_sparse", 1, 5);
-		def("patch_blackstone_stalagmite_on_ground", 1, 2);
-		def("patch_basalt_stalactite", 8, 1);
-		def("patch_basalt_stalactite_sparse", 1, 5);
-		def("patch_blackstone_stalactite_on_ceil", 4, 1);
-		def("patch_bone_stalagmite_on_ground", 1, 2);
-		def("patch_nether_reed", 6, 1);
-		def("patch_nether_cactus", 4, 5);
-		def("patch_back_bush", 6, 1);
-		def("patch_black_bush_sparse", 3, 2);
-		def("patch_wart_bush", 4, 3);
-		def("patch_willow_bush", 4, 3);
-		def("patch_rubeus_bush", 4, 2);
-		def("patch_sakura_bush", 4, 6);
-		def("patch_moss_cover", 8, 1);
-		def("patch_neon_equisetum", 12, 2);
-		def("patch_hook_mushroom", 8, 2);
-		def("patch_wall_mushrooms", 25, 1);
-		def("patch_wall_mushrooms_with_moss", 25, 1);
-		def("patch_wall_mushroom_red_with_moss", 25, 1);
-		def("patch_wall_jungle", 50, 1);
-		def("patch_smoker", 3, 2);
-		def("patch_smoker_sparse", 1, 4);
-		def("patch_stalagnate", 6, 7);
-		def("patch_golden_vine", 4, 2);
-		def("patch_golden_vine_sparse", 4, 3);
-		def("patch_black_vine", 4, 2);
-		def("patch_blooming_vine", 4, 2);
-		def("patch_eye_vine", 4, 2);
-		def("patch_twisting_vine", 12, 2);
-		def("patch_gloomwisp_vine", 2, 2);
-		def("patch_gloomwisp_vine_head", 1, 3);
-		def("patch_gloomsculk_vine", 6, 1);
-		def("patch_lumabus_vine", 12, 2);
-		def("patch_lumabus_vine_sparse", 3, 4);
-		def("patch_golden_lumabus_vine", 8, 2);
-		def("patch_whispering_gourd_vine", 4, 2);
-		def("patch_upside_down", 50, 1);
+		// ------------------------------------------------------------------
+		// Stalagmites / stalactites
+		// ------------------------------------------------------------------
+		reg("patch_stalagmite", Mode.LAYER, 1, 2, Surface.TERRAIN).patch(96, 7, 3);
+		reg("patch_stalactite", Mode.CEIL, 1, 2, Surface.TERRAIN).patch(96, 7, 3);
+		reg("patch_basalt_stalagmite", Mode.LAYER, 1, 1, Surface.TERRAIN).patch(96, 7, 3);
+		reg("patch_basalt_stalagmite_sparse", Mode.LAYER, 1, 5, Surface.TERRAIN).patch(96, 7, 3);
+		reg("patch_basalt_stalactite", Mode.CEIL, 8, 1, Surface.TERRAIN).patch(96, 7, 3);
+		reg("patch_basalt_stalactite_sparse", Mode.CEIL, 1, 5, Surface.TERRAIN).patch(96, 7, 3);
+		reg("patch_blackstone_stalagmite_on_ground", Mode.LAYER, 1, 2, Surface.TERRAIN).patch(96, 7, 3);
+		reg("patch_blackstone_stalactite_on_ceil", Mode.CEIL, 4, 1, Surface.TERRAIN).patch(96, 7, 3);
+		reg("patch_bone_stalagmite_on_ground", Mode.LAYER, 1, 2, Surface.TERRAIN).patch(96, 4, 3);
 
-		// Terrain features
-		def("lava_pits_sparse", 4, 6);
-		def("lava_pits_dense", 6, 2);
-		def("lava_swamp", 3, 1);
-		def("lava_terrace", 3, 1);
-		def("flooded_lava_pit", 3, 1);
-		def("magma_blob", 3, 1);
-		def("molten_gloomsculk", 2, 4);
-		def("molten_gloomsculk_near_lava", 2, 2);
-		def("bones", 1, 5);
-		def("jungle_bones", 1, 6);
-		def("forest_litter", 4, 2);
-		def("war_deadwood", 8, 2);
-		def("replace_soul_sandstone", 2, 2);
-		def("gloomsculk_geode_floor", 8, 1);
-		def("gloomwood_ceiling_debris", 8, 1);
-		def("obsidian_crystal", 6, 2);
-		def("gloomsculk_geode_on_floor", 4, 1);
-		def("gloomsculk_geode_ceiling", 3, 1);
-		def("gloomsculk_crystal_floor", 10, 1);
-		def("gloomsculk_crystal_ceiling", 10, 1);
-		def("sculk_vein_floor", 8, 1);
-		def("sculk_vein_wall", 8, 1);
-		def("sculk_vein_ceiling", 8, 1);
+		// ------------------------------------------------------------------
+		// Vines (betterNetherCeiling / count_on_every_layer)
+		// ------------------------------------------------------------------
+		reg("patch_golden_vine", Mode.CEIL, 4, 2, Surface.TERRAIN).patch(64, 6, 3);
+		reg("patch_golden_vine_sparse", Mode.CEIL, 4, 3, Surface.TERRAIN).patch(32, 6, 3);
+		reg("patch_black_vine", Mode.CEIL, 4, 2, Surface.TERRAIN).patch(24, 5, 3);
+		reg("patch_blooming_vine", Mode.CEIL, 4, 2, Surface.TERRAIN).patch(32, 5, 3);
+		reg("patch_eye_vine", Mode.CEIL, 4, 2, Surface.TERRAIN).patch(48, 5, 3);
+		reg("patch_twisting_vine", Mode.LAYER, 12, 2, Surface.TERRAIN).patch(10, 5, 3);
+		reg("patch_gloomsculk_vine", Mode.CEIL, 6, 1, Surface.SCULK_LIKE).patch(20, 5, 3);
+		reg("patch_gloomwisp_vine", Mode.LAYER, 2, 2, Surface.SCULK_LIKE).patch(32, 8, 3);
+		reg("patch_gloomwisp_vine_head", Mode.LAYER, 1, 3, Surface.SCULK_LIKE).patch(12, 8, 3);
+		reg("patch_lumabus_vine", Mode.CEIL, 12, 2, Surface.TERRAIN).patch(48, 5, 3);
+		reg("patch_lumabus_vine_sparse", Mode.CEIL, 3, 4, Surface.SCULK_LIKE).patch(16, 5, 3);
+		reg("patch_golden_lumabus_vine", Mode.CEIL, 8, 2, Surface.TERRAIN).patch(64, 6, 3);
+		reg("patch_whispering_gourd_vine", Mode.CEIL, 4, 2, Surface.TERRAIN).patch(16, 3, 3);
+		reg("patch_neon_equisetum", Mode.CEIL, 12, 2, Surface.TERRAIN).patch(32, 5, 3);
+		reg("patch_hook_mushroom", Mode.CEIL, 8, 2, Surface.TERRAIN).patch(64, 8, 4);
 
+		// ------------------------------------------------------------------
+		// Gloomwood sculk features
+		// ------------------------------------------------------------------
+		reg("gloomsculk_geode_floor", Mode.FLOOR, 8, 1, Surface.TERRAIN);
+		reg("gloomsculk_geode_on_floor", Mode.FLOOR, 4, 1, Surface.SCULK_LIKE);
+		reg("gloomsculk_geode_ceiling", Mode.CEIL, 3, 1, Surface.TERRAIN);
+		reg("gloomsculk_crystal_floor", Mode.FLOOR, 3, 1, Surface.TERRAIN).scatter(10);
+		reg("gloomsculk_crystal_ceiling", Mode.CEIL, 3, 1, Surface.TERRAIN).scatter(10);
+		reg("sculk_vein_floor", Mode.FLOOR, 12, 1, Surface.SCULK_LIKE);
+		reg("sculk_vein_ceiling", Mode.CEIL, 8, 1, Surface.SCULK_LIKE);
+		reg("sculk_vein_wall", Mode.WALL, 8, 1, Surface.TERRAIN);
+		reg("sculk_hidden", Mode.LAYER, 8, 4, Surface.SCULK_LIKE);
+		reg("sculk_top", Mode.LAYER, 8, 5, Surface.SCULK_LIKE);
+		reg("sculk_vegetation", Mode.FLOOR, 12, 2, Surface.SCULK).patch(96, 7, 3);
+		reg("gloomwood_ceiling_debris", Mode.CEIL, 1, 5, Surface.TERRAIN);
+
+		// ------------------------------------------------------------------
+		// Vegetation patches (wover:random_patch with inner surface predicates)
+		// ------------------------------------------------------------------
+		reg("vegetation_crimson_glowing_woods", Mode.FLOOR, 12, 1, Surface.TERRAIN).patch(64, 7, 3);
+		reg("vegetation_mushroom_forrest", Mode.LAYER, 12, 1, Surface.TERRAIN).patch(96, 7, 6);
+		reg("vegetation_mushroom_forrest_edge", Mode.LAYER, 8, 2, Surface.TERRAIN).patch(96, 7, 6);
+		reg("vegetation_nether_grasslands", Mode.FLOOR, 12, 1, Surface.TERRAIN).patch(96, 7, 3);
+		reg("vegetation_nether_poor_grassland", Mode.LAYER, 8, 3, Surface.TERRAIN).patch(96, 7, 3);
+		reg("vegetation_nether_jungle", Mode.LAYER, 18, 1, Surface.TERRAIN).patch(96, 7, 3);
+		reg("vegetation_nether_swampland", Mode.LAYER, 20, 1, Surface.TERRAIN).patch(96, 7, 3);
+		reg("vegetation_old_swampland", Mode.LAYER, 22, 1, Surface.TERRAIN).patch(96, 7, 3);
+		reg("vegetation_old_warped_woods", Mode.LAYER, 8, 1, Surface.TERRAIN).patch(64, 8, 4);
+		reg("vegetation_magma_land", Mode.FLOOR, 8, 1, Surface.TERRAIN).patch(96, 7, 3);
+		reg("vegetation_soul_plain", Mode.LAYER, 8, 1, Surface.SOUL).patch(96, 7, 3);
+		reg("vegetation_bone_reef", Mode.LAYER, 24, 1, Surface.TERRAIN).patch(64, 7, 3);
+		reg("vegetation_sulfuric_bone_reef", Mode.LAYER, 8, 1, Surface.TERRAIN).patch(64, 7, 3);
+		reg("vegetation_nether_gravel_desert", Mode.LAYER, 9, 5, Surface.TERRAIN).patch(96, 7, 3);
+		reg("vegetation_wart_forest", Mode.LAYER, 10, 1, Surface.SOUL).patch(96, 7, 3);
+		reg("vegetation_wart_forest_edge", Mode.LAYER, 5, 1, Surface.SOUL).patch(96, 7, 3);
+		reg("vegetation_gloomwood_bleached", Mode.FLOOR, 10, 1, Surface.TERRAIN).patch(96, 7, 3);
+		reg("vegetation_gloomwood_sculk", Mode.FLOOR, 10, 1, Surface.TERRAIN).patch(96, 7, 3);
+
+		// ------------------------------------------------------------------
+		// Terrain objects and lava features
+		// ------------------------------------------------------------------
+		reg("bones", Mode.LAYER, 1, 5, Surface.TERRAIN);
+		reg("jungle_bones", Mode.LAYER, 1, 6, Surface.TERRAIN);
+		reg("forest_litter", Mode.LAYER, 4, 2, Surface.TERRAIN);
+		reg("war_deadwood", Mode.LAYER, 8, 2, Surface.TERRAIN);
+		reg("replace_soul_sandstone", Mode.LAYER, 1, 1, Surface.ANY);
+		reg("obsidian_crystal", Mode.LAYER, 1, 2, Surface.TERRAIN);
+		reg("lava_pits_sparse", Mode.LAVA, 1, 6, Surface.TERRAIN);
+		reg("lava_pits_dense", Mode.LAVA, 1, 2, Surface.TERRAIN);
+		reg("lava_swamp", Mode.LAVA, 1, 1, Surface.TERRAIN).noise(0.1F, Float.NaN);
+		reg("lava_terrace", Mode.LAVA, 1, 1, Surface.TERRAIN);
+		reg("flooded_lava_pit", Mode.LAVA, 1, 1, Surface.TERRAIN);
+		reg("magma_blob", Mode.LAVA, 2, 1, Surface.TERRAIN);
+		reg("molten_gloomsculk", Mode.LAVA, 2, 4, Surface.TERRAIN);
+		reg("molten_gloomsculk_near_lava", Mode.LAVA, 4, 1, Surface.TERRAIN);
+
+		// ------------------------------------------------------------------
 		// Ores
-		def("cincinnasite_ore", 10, 1);
-		def("nether_ruby_ore", 3, 1);
-		def("nether_ruby_rare_ore", 2, 2);
-		def("nether_ruby_large_ore", 5, 1);
-		def("nether_ruby_soul_ore", 5, 1);
-		def("nether_lapis_ore", 14, 1);
-		def("nether_redstone_ore", 4, 1);
+		// ------------------------------------------------------------------
+		regY("cincinnasite_ore", Mode.ORE, 10, 1, 10, 118, Surface.TERRAIN);
+		regY("nether_ruby_ore", Mode.ORE, 3, 1, 32, 96, Surface.TERRAIN);
+		regY("nether_ruby_rare_ore", Mode.ORE, 1, 2, 70, 128, Surface.TERRAIN).trapezoid();
+		regY("nether_ruby_large_ore", Mode.ORE, 5, 1, 32, 128, Surface.TERRAIN);
+		regY("nether_ruby_soul_ore", Mode.ORE, 5, 1, 32, 128, Surface.TERRAIN);
+		regY("nether_lapis_ore", Mode.ORE, 14, 1, 32, 118, Surface.TERRAIN).trapezoid();
+		regY("nether_redstone_ore", Mode.ORE, 1, 1, 8, 40, Surface.TERRAIN).trapezoid();
 	}
 
-	private FeatureGenerator() {}
+	// ------------------------------------------------------------------
+	// Entry point
+	// ------------------------------------------------------------------
 
 	public static void decorateChunk(World world, int cx, int cz, Random random)
 	{
-		int baseX = cx << 4;
-		int baseZ = cz << 4;
-		Set<String> present = new HashSet<String>();
-		BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();
-		for (int i = 0; i < 5; i++)
-		{
-			int sx = baseX + (i == 0 ? 8 : (i == 1 ? 0 : (i == 2 ? 15 : (i == 3 ? 0 : 15))));
-			int sz = baseZ + (i == 0 ? 8 : (i == 1 ? 0 : (i == 2 ? 0 : 15)));
-			int sy = 20 + (i * 25);
-			sample.setPos(sx, sy, sz);
-			NetherBiome biome = BNWorldGenerator.getBiome(world, sample);
-			present.addAll(biome.getExtraFeatures());
-		}
-
-		// MegaLavaLake is a multi-chunk structure: every chunk in reach carves its slice.
 		LavaFeatures.generateMegaLake(world, cx, cz);
+
+		int x0 = cx << 4;
+		int z0 = cz << 4;
+		Set<String> present = new HashSet<String>();
+		int[] probes = new int[] { 8, 8, 3, 3, 3, 12, 12, 3, 12, 12 };
+		for (int i = 0; i < probes.length; i += 2)
+		{
+			NetherBiome biome = BNWorldGenerator.getBiome(world, new BlockPos(x0 + probes[i], 64, z0 + probes[i + 1]));
+			if (biome != null)
+			{
+				Set<String> features = biome.getExtraFeatures();
+				if (features != null)
+				{
+					present.addAll(features);
+				}
+			}
+		}
 
 		for (String id : present)
 		{
@@ -208,617 +342,2203 @@ public final class FeatureGenerator
 			{
 				continue;
 			}
-			for (int i = 0; i < def.count; i++)
+			runFeature(world, x0, z0, random, def);
+		}
+	}
+
+	private static void runFeature(World world, int x0, int z0, Random random, Def def)
+	{
+		switch (def.mode)
+		{
+			case ORE:
+				placeOreMode(world, x0, z0, random, def);
+				break;
+			case LAVA:
+				placeLavaMode(world, x0, z0, random, def);
+				break;
+			case WALL:
+				placeWallMode(world, x0, z0, random, def);
+				break;
+			case CEIL:
+				placeCeilMode(world, x0, z0, random, def);
+				break;
+			default:
+				placeFloorMode(world, x0, z0, random, def);
+				break;
+		}
+	}
+
+	private static void placeFloorMode(World world, int x0, int z0, Random random, Def def)
+	{
+		for (int i = 0; i < def.count; i++)
+		{
+			int x = x0 + random.nextInt(16);
+			int z = z0 + random.nextInt(16);
+			int layers = 0;
+			for (int y = def.maxY; y >= def.minY && layers < MAX_LAYERS; y--)
 			{
-				if (def.rarity > 1 && random.nextInt(def.rarity) != 0)
+				BlockPos ground = new BlockPos(x, y, z);
+				if (isAir(world, ground.up()) && matchesSurface(world, ground, def.surface))
 				{
-					continue;
+					layers++;
+					BlockPos pos = ground.up();
+					if (!hasFeature(world, pos, def.id))
+					{
+						continue;
+					}
+					if (def.rarity > 1 && random.nextInt(def.rarity) != 0)
+					{
+						continue;
+					}
+					placeOnGround(def, world, ground, pos, random);
 				}
-				int x = baseX + random.nextInt(16);
-				int z = baseZ + random.nextInt(16);
-				int y = 6 + random.nextInt(116);
-				placeFeature(id, world, x, y, z, random, def);
 			}
 		}
 	}
 
-	private static void placeFeature(String id, World world, int x, int y, int z, Random random, Def def)
+	private static void placeCeilMode(World world, int x0, int z0, Random random, Def def)
 	{
-		BlockPos probe = new BlockPos(x, y, z);
-		NetherBiome biome = BNWorldGenerator.getBiome(world, probe);
-		if (!biome.hasExtraFeature(id))
+		boolean sparseAnchor = "anchor_tree_sparse".equals(def.id);
+		for (int i = 0; i < def.count; i++)
 		{
+			int x = x0 + random.nextInt(16);
+			int z = z0 + random.nextInt(16);
+			if (sparseAnchor)
+			{
+				int y = def.minY + random.nextInt(def.maxY - def.minY + 1);
+				for (int d = 1; d <= 5; d++)
+				{
+					BlockPos ceiling = new BlockPos(x, y + d, z);
+					if (isSolid(world.getBlockState(ceiling)) && isAir(world, ceiling.down()) && matchesSurface(world, ceiling, def.surface))
+					{
+						BlockPos pos = ceiling.down();
+						if (hasFeature(world, pos, def.id) && random.nextInt(def.rarity) == 0)
+						{
+							placeOnCeiling(def, world, ceiling, pos, random);
+						}
+						break;
+					}
+				}
+				continue;
+			}
+			int layers = 0;
+			for (int y = def.maxY; y >= def.minY && layers < MAX_LAYERS; y--)
+			{
+				BlockPos ceiling = new BlockPos(x, y, z);
+				if (isAir(world, ceiling.down()) && matchesSurface(world, ceiling, def.surface))
+				{
+					layers++;
+					BlockPos pos = ceiling.down();
+					if (!hasFeature(world, pos, def.id))
+					{
+						continue;
+					}
+					if (def.rarity > 1 && random.nextInt(def.rarity) != 0)
+					{
+						continue;
+					}
+					placeOnCeiling(def, world, ceiling, pos, random);
+				}
+			}
+		}
+	}
+
+	private static void placeWallMode(World world, int x0, int z0, Random random, Def def)
+	{
+		for (int i = 0; i < def.count; i++)
+		{
+			int x = x0 + random.nextInt(16);
+			int z = z0 + random.nextInt(16);
+			int y = def.minY + random.nextInt(def.maxY - def.minY + 1);
+			BlockPos origin = new BlockPos(x, y, z);
+			if (!isAir(world, origin))
+			{
+				continue;
+			}
+			if ("wart_cap".equals(def.id))
+			{
+				if (y < 32 || y > 57)
+				{
+					continue;
+				}
+				if (def.rarity > 1 && random.nextInt(def.rarity) != 0)
+				{
+					continue;
+				}
+				if (!hasFeature(world, origin, def.id))
+				{
+					continue;
+				}
+				placeWartCap(world, origin, random);
+				continue;
+			}
+
+			EnumFacing wallDir = null;
+			BlockPos wallPos = null;
+			for (EnumFacing facing : EnumFacing.HORIZONTALS)
+			{
+				for (int d = 1; d <= 16; d++)
+				{
+					BlockPos probe = origin.offset(facing, d);
+					if (isSolid(world.getBlockState(probe)))
+					{
+						wallDir = facing;
+						wallPos = probe.offset(facing.getOpposite());
+						break;
+					}
+				}
+				if (wallDir != null)
+				{
+					break;
+				}
+			}
+			if (wallDir == null || !isAir(world, wallPos))
+			{
+				continue;
+			}
+			if (!hasFeature(world, wallPos, def.id))
+			{
+				continue;
+			}
+			if (def.rarity > 1 && random.nextInt(def.rarity) != 0)
+			{
+				continue;
+			}
+			placeOnWall(def, world, wallPos, wallDir, random);
+		}
+	}
+
+	private static void placeOreMode(World world, int x0, int z0, Random random, Def def)
+	{
+		for (int i = 0; i < def.count; i++)
+		{
+			if (def.rarity > 1 && random.nextInt(def.rarity) != 0)
+			{
+				continue;
+			}
+			int x = x0 + random.nextInt(16);
+			int z = z0 + random.nextInt(16);
+			int y = sampleHeight(random, def);
+			BlockPos origin = new BlockPos(x, y, z);
+			if (!hasFeature(world, origin, def.id))
+			{
+				continue;
+			}
+			placeOreVein(world, origin, random, def.id);
+		}
+	}
+
+	private static void placeLavaMode(World world, int x0, int z0, Random random, Def def)
+	{
+		for (int i = 0; i < def.count; i++)
+		{
+			int x = x0 + random.nextInt(16);
+			int z = z0 + random.nextInt(16);
+			int layers = 0;
+			for (int y = def.maxY; y >= def.minY && layers < MAX_LAYERS; y--)
+			{
+				BlockPos ground = new BlockPos(x, y, z);
+				if (isAir(world, ground.up()) && matchesSurface(world, ground, def.surface))
+				{
+					layers++;
+					if (!Float.isNaN(def.noiseMin) && !noiseAbove(world, ground, def.noiseMin, 2F, 1F))
+					{
+						continue;
+					}
+					if (def.rarity > 1 && random.nextInt(def.rarity) != 0)
+					{
+						continue;
+					}
+					if (!hasFeature(world, ground.up(), def.id))
+					{
+						continue;
+					}
+					if ("molten_gloomsculk_near_lava".equals(def.id) && !isNextToLava(world, ground))
+					{
+						continue;
+					}
+					int count = 1;
+					if ("magma_blob".equals(def.id) || "molten_gloomsculk".equals(def.id))
+					{
+						count = 1 + random.nextInt(2);
+					}
+					else if ("molten_gloomsculk_near_lava".equals(def.id))
+					{
+						count = 2 + random.nextInt(3);
+					}
+					for (int n = 0; n < count; n++)
+					{
+						int ox = random.nextInt(3) - 1;
+						int oz = random.nextInt(3) - 1;
+						LavaFeatures.placeLavaFeature(def.id, world, x + ox, ground.getY() + 1, z + oz, random);
+					}
+				}
+			}
+		}
+	}
+
+	private static int sampleHeight(Random random, Def def)
+	{
+		int min = def.minY;
+		int max = def.maxY;
+		if (def.trapezoid)
+		{
+			int range = max - min + 1;
+			return min + (random.nextInt(range) + random.nextInt(range)) / 2;
+		}
+		return min + random.nextInt(max - min + 1);
+	}
+
+	// ------------------------------------------------------------------
+	// Ground placement dispatch
+	// ------------------------------------------------------------------
+
+	private static void placeOnGround(Def def, World world, BlockPos ground, BlockPos pos, Random random)
+	{
+		String id = def.id;
+
+		// Trees and giant mushrooms handled by TreeGenerator
+		if (isTreeId(id))
+		{
+			TreeGenerator.generateTree(id, world, ground, random);
+			return;
+		}
+		if ("patch_giant_mold".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.MYCELIUM, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					TreeGenerator.generateGiantMold(w, g, r);
+				}
+			});
+			return;
+		}
+		if ("patch_big_red_mushroom".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.MYCELIUM, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					placeRedLargeMushroom(w, p, r);
+				}
+			});
+			return;
+		}
+		if ("patch_big_brown_mushroom".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.MYCELIUM, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					BNWorldGenerator.brownMushroomGen.generate(w, p, r);
+				}
+			});
+			return;
+		}
+		if ("patch_jellyfish_mushroom".equals(id) || "patch_jellyfish_mushroom_dense".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.NYLIUM, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					TreeGenerator.generateJellyfishMushroom(w, g, r);
+				}
+			});
+			return;
+		}
+		if ("patch_soul_lily".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.SOUL, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					TreeGenerator.generateSoulLily(w, g, r);
+				}
+			});
+			return;
+		}
+		if ("patch_stalagnate".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.TERRAIN, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					BNWorldGenerator.stalagnateGen.generate(w, p, r);
+				}
+			});
+			return;
+		}
+		if ("patch_smoker".equals(id) || "patch_smoker_sparse".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.TERRAIN, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					placeSmokerColumn(w, p, r);
+				}
+			});
+			return;
+		}
+		if ("patch_nether_reed".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.TERRAIN, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					if (isNextToLava(w, g))
+					{
+						placeReedColumn(w, p, r);
+					}
+				}
+			});
+			return;
+		}
+		if ("patch_nether_cactus".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.TERRAIN, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					Block b = w.getBlockState(g).getBlock();
+					if (b == Blocks.GRAVEL || b == Blocks.SAND)
+					{
+						placeCactusColumn(w, p, r);
+					}
+				}
+			});
+			return;
+		}
+		if ("patch_back_bush".equals(id) || "patch_black_bush_sparse".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.TERRAIN, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					setIfAir(w, p, BlocksRegister.BLOCK_BLACK_BUSH.getDefaultState());
+				}
+			});
+			return;
+		}
+		if ("patch_wart_bush".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.TERRAIN, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					placeWartBush(w, p, r);
+				}
+			});
+			return;
+		}
+		if ("patch_willow_bush".equals(id) || "patch_rubeus_bush".equals(id) || "patch_sakura_bush".equals(id))
+		{
+			final String bushId = id;
+			patchGround(world, pos, random, def, Surface.TERRAIN, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					placeLeafBush(w, p, r, bushId);
+				}
+			});
+			return;
+		}
+		if ("patch_moss_cover".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.TERRAIN, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					setIfAir(w, p, PlantsBlocksRegister.MOSS_COVER.getDefaultState());
+				}
+			});
+			return;
+		}
+		if ("patch_twisting_vine".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.TERRAIN, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					placeTwistingVines(w, p, r);
+				}
+			});
+			return;
+		}
+		if ("patch_gloomwisp_vine".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.SCULK_LIKE, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					placeGloomwispVine(w, p, r, false);
+				}
+			});
+			return;
+		}
+		if ("patch_gloomwisp_vine_head".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.SCULK_LIKE, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					placeGloomwispVine(w, p, r, true);
+				}
+			});
 			return;
 		}
 
-		// Trees and giant structures
-		if (id.startsWith("tree_") || id.startsWith("anchor_tree") || id.equals("big_warped_tree")
-				|| id.equals("old_red_mushroom") || id.equals("old_brown_mushroom"))
+		// Stalagmites
+		if ("patch_stalagmite".equals(id))
 		{
-			BlockPos floor = findFloor(world, x, y, z);
-			if (floor != null)
+			patchPillar(world, pos, random, def, DecorBlocksRegister.NETHERRACK_STALACTITE, true, 2, 7, 0);
+			return;
+		}
+		if ("patch_basalt_stalagmite".equals(id) || "patch_basalt_stalagmite_sparse".equals(id))
+		{
+			patchPillar(world, pos, random, def, DecorBlocksRegister.BASALT_STALACTITE, true, 3, 9, 0);
+			return;
+		}
+		if ("patch_blackstone_stalagmite_on_ground".equals(id))
+		{
+			patchTerracottaClump(world, ground, random, false);
+			patchPillar(world, pos, random, def, DecorBlocksRegister.BLACKSTONE_STALACTITE, true, 3, 8, 1);
+			return;
+		}
+		if ("patch_bone_stalagmite_on_ground".equals(id))
+		{
+			patchBoneClump(world, ground, random);
+			patchPillar(world, pos, random, def, DecorBlocksRegister.BONE_STALACTITE, true, 2, 7, 2);
+			return;
+		}
+
+		// Gloomwood sculk / geode / crystal features
+		if ("gloomsculk_geode_floor".equals(id))
+		{
+			if (isSculkLike(world.getBlockState(ground).getBlock()) || isTerrain(world.getBlockState(ground).getBlock()))
 			{
-				TreeGenerator.generateTree(id, world, floor, random);
+				world.setBlockState(ground, FunctionalBlocksRegister.GLOOMSCULK_GEODE.getDefaultState(), 2);
 			}
 			return;
 		}
-
-		// Lava / terrain features
-		if (id.startsWith("lava_") || id.equals("magma_blob") || id.equals("flooded_lava_pit")
-				|| id.startsWith("molten_gloomsculk"))
+		if ("gloomsculk_geode_on_floor".equals(id))
 		{
-			LavaFeatures.placeLavaFeature(id, world, x, y, z, random);
+			if (isSculkLike(world.getBlockState(ground).getBlock()))
+			{
+				setIfAir(world, pos, FunctionalBlocksRegister.GLOOMSCULK_GEODE.getDefaultState());
+			}
+			return;
+		}
+		if ("gloomsculk_crystal_floor".equals(id))
+		{
+			scatterCrystal(world, pos, random, def, true);
+			return;
+		}
+		if ("sculk_vein_floor".equals(id))
+		{
+			if (isSculkLike(world.getBlockState(ground).getBlock()))
+			{
+				setIfAir(world, pos, sculkVeinState());
+			}
+			return;
+		}
+		if ("sculk_hidden".equals(id))
+		{
+			if (isSculkLike(world.getBlockState(ground).getBlock()))
+			{
+				placeScatteredSculk(world, pos, random, false);
+			}
+			return;
+		}
+		if ("sculk_top".equals(id))
+		{
+			if (isSculkLike(world.getBlockState(ground).getBlock()))
+			{
+				placeScatteredSculk(world, pos, random, true);
+			}
+			return;
+		}
+		if ("sculk_vegetation".equals(id))
+		{
+			patchGround(world, pos, random, def, Surface.SCULK, new GroundPlacer()
+			{
+				public void place(World w, BlockPos g, BlockPos p, Random r)
+				{
+					if (r.nextInt(4) == 0)
+					{
+						setIfAir(w, p, randomAgeState(BlocksRegister.BLOCK_MAGMA_FLOWER, r));
+					}
+					else
+					{
+						setIfAir(w, p, PlantsBlocksRegister.SWAMP_GRASS.getDefaultState());
+					}
+				}
+			});
 			return;
 		}
 
-		// Ores
-		if (id.endsWith("_ore"))
+		// Terrain objects
+		if ("bones".equals(id) || "jungle_bones".equals(id))
 		{
-			placeOre(id, world, x, y, z, random);
+			placeBones(world, pos, random, "jungle_bones".equals(id));
+			return;
+		}
+		if ("forest_litter".equals(id))
+		{
+			placeForestLitter(world, ground, random);
+			return;
+		}
+		if ("war_deadwood".equals(id))
+		{
+			TreeGenerator.placeNBT(world, ground, random, "tree_wart_root_01", "tree_wart_root_02", "tree_wart_root_03", "tree_wart_fallen_log");
+			return;
+		}
+		if ("replace_soul_sandstone".equals(id))
+		{
+			if (world.getBlockState(ground).getBlock() == BuildingBlocksRegister.SOUL_SANDSTONE)
+			{
+				world.setBlockState(ground, Blocks.SOUL_SAND.getDefaultState(), 2);
+			}
+			return;
+		}
+		if ("obsidian_crystal".equals(id))
+		{
+			placeObsidianCrystal(world, pos, random);
 			return;
 		}
 
 		// Vegetation patches
 		if (id.startsWith("vegetation_"))
 		{
-			BlockPos floor = findFloor(world, x, y, z);
+			placeVegetation(id, world, ground, pos, random, def);
+			return;
+		}
+	}
+
+	// ------------------------------------------------------------------
+	// Ceiling placement dispatch
+	// ------------------------------------------------------------------
+
+	private static void placeOnCeiling(Def def, World world, BlockPos ceiling, BlockPos pos, Random random)
+	{
+		String id = def.id;
+
+		if ("tree_sakura".equals(id) || id.startsWith("anchor_tree"))
+		{
+			// TreeGenerator builds upward from a solid block; keep the floor under this ceiling
+			BlockPos floor = findFloorBelow(world, pos);
 			if (floor != null)
 			{
-				placeVegetation(world, floor, random, biome, def.patchTries);
+				TreeGenerator.generateTree(id, world, floor, random);
 			}
 			return;
 		}
-
-		// Vines (ceiling attached)
-		if (id.contains("vine") && !id.contains("lumabus"))
+		if ("patch_stalactite".equals(id))
 		{
-			placeVine(id, world, x, y, z, random);
+			patchPillar(world, pos, random, def, DecorBlocksRegister.NETHERRACK_STALACTITE, false, 2, 7, 0);
 			return;
 		}
-		if (id.contains("lumabus"))
+		if ("patch_basalt_stalactite".equals(id) || "patch_basalt_stalactite_sparse".equals(id))
 		{
-			placeVine(id, world, x, y, z, random);
+			patchPillar(world, pos, random, def, DecorBlocksRegister.BASALT_STALACTITE, false, 4, 11, 0);
 			return;
 		}
-
-		// Ceiling features
-		if (id.equals("patch_stalactite") || id.equals("patch_basalt_stalactite")
-				|| id.equals("patch_basalt_stalactite_sparse") || id.equals("patch_blackstone_stalactite_on_ceil")
-				|| id.equals("patch_upside_down") || id.equals("gloomsculk_crystal_ceiling")
-				|| id.equals("gloomsculk_geode_ceiling") || id.equals("sculk_vein_ceiling")
-				|| id.equals("gloomwood_ceiling_debris"))
+		if ("patch_blackstone_stalactite_on_ceil".equals(id))
 		{
-			placeCeilingFeature(id, world, x, y, z, random);
+			patchTerracottaClump(world, ceiling, random, true);
+			patchPillar(world, pos, random, def, DecorBlocksRegister.BLACKSTONE_STALACTITE, false, 3, 9, 1);
 			return;
 		}
-
-		// Ground patches / plants
-		BlockPos floor = findFloor(world, x, y, z);
-		if (floor == null)
+		if ("patch_golden_vine".equals(id))
 		{
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.GOLDEN_VINE, 3, 23, 12, 3);
 			return;
 		}
-		BlockPos above = floor.up();
-
-		if (id.equals("patch_lucis"))
+		if ("patch_golden_vine_sparse".equals(id))
 		{
-			BNWorldGenerator.lucisGen.generate(world, above, random);
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.GOLDEN_VINE, 3, 23, 12, 3);
+			return;
 		}
-		else if (id.equals("patch_giant_mold"))
+		if ("patch_black_vine".equals(id))
 		{
-			TreeGenerator.generateGiantMold(world, floor, random);
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.BLACK_VINE, 3, 16, 12, 2.3F);
+			return;
 		}
-		else if (id.equals("patch_jellyfish_mushroom") || id.equals("patch_jellyfish_mushroom_dense"))
+		if ("patch_blooming_vine".equals(id))
 		{
-			TreeGenerator.generateJellyfishMushroom(world, floor, random);
-			if (id.endsWith("_dense") || random.nextInt(3) == 0)
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.BLOOMING_VINE, 3, 21, 14, 2.0F);
+			return;
+		}
+		if ("patch_eye_vine".equals(id))
+		{
+			patchVine(world, pos, random, def, BlocksRegister.BLOCK_EYE_VINE, 1, 12, 8, 2.0F);
+			return;
+		}
+		if ("patch_gloomsculk_vine".equals(id))
+		{
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.GLOOMSCULK_VINE, 2, 11, 7, 2.0F);
+			return;
+		}
+		if ("patch_lumabus_vine".equals(id) || "patch_lumabus_vine_sparse".equals(id))
+		{
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.LUMABUS_VINE, 2, 16, 12, 2.3F);
+			return;
+		}
+		if ("patch_golden_lumabus_vine".equals(id))
+		{
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.GOLDEN_LUMABUS_VINE, 2, 16, 12, 2.3F);
+			return;
+		}
+		if ("patch_whispering_gourd_vine".equals(id))
+		{
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.WHISPERING_GOURD_VINE, 1, 5, 3, 1.0F);
+			return;
+		}
+		if ("patch_neon_equisetum".equals(id))
+		{
+			patchCeilingPlant(world, pos, random, def, PlantsBlocksRegister.NEON_EQUISETUM);
+			return;
+		}
+		if ("patch_hook_mushroom".equals(id))
+		{
+			patchCeilingPlant(world, pos, random, def, PlantsBlocksRegister.HOOK_MUSHROOM);
+			return;
+		}
+		if ("gloomsculk_geode_ceiling".equals(id))
+		{
+			Block b = world.getBlockState(ceiling).getBlock();
+			if (isSculkLike(b) || isTerrain(b))
 			{
-				int dx = random.nextInt(5) - 2;
-				int dz = random.nextInt(5) - 2;
-				BlockPos extra = findFloor(world, x + dx, y, z + dz);
-				if (extra != null)
+				world.setBlockState(ceiling, FunctionalBlocksRegister.GLOOMSCULK_GEODE.getDefaultState(), 2);
+			}
+			return;
+		}
+		if ("gloomsculk_crystal_ceiling".equals(id))
+		{
+			scatterCrystal(world, pos, random, def, false);
+			return;
+		}
+		if ("sculk_vein_ceiling".equals(id))
+		{
+			if (isSculkLike(world.getBlockState(ceiling).getBlock()))
+			{
+				setIfAir(world, pos, sculkVeinState());
+			}
+			return;
+		}
+		if ("gloomwood_ceiling_debris".equals(id))
+		{
+			placeCeilingDebris(world, ceiling, pos, random);
+			return;
+		}
+	}
+
+	// ------------------------------------------------------------------
+	// Wall placement dispatch
+	// ------------------------------------------------------------------
+
+	private static void placeOnWall(Def def, World world, BlockPos pos, EnumFacing wallDir, Random random)
+	{
+		String id = def.id;
+		if ("patch_upside_down".equals(id))
+		{
+			patchWall(world, pos, wallDir, random, def, new WallPlacer()
+			{
+				public void place(World w, BlockPos p, EnumFacing dir, Random r)
 				{
-					TreeGenerator.generateJellyfishMushroom(world, extra, random);
+					int roll = r.nextInt(125);
+					Block block;
+					if (roll < 20)
+					{
+						block = VinesPlantsBlocksRegister.WALL_MUSHROOM_RED;
+					}
+					else if (roll < 35)
+					{
+						block = VinesPlantsBlocksRegister.WALL_MUSHROOM_BROWN;
+					}
+					else
+					{
+						block = VinesPlantsBlocksRegister.JUNGLE_PLANT;
+					}
+					placeFacing(w, p, block, dir);
+				}
+			});
+			return;
+		}
+		if ("patch_wall_mushrooms".equals(id))
+		{
+			patchWall(world, pos, wallDir, random, def, new WallPlacer()
+			{
+				public void place(World w, BlockPos p, EnumFacing dir, Random r)
+				{
+					Block block = r.nextInt(75) < 40 ? VinesPlantsBlocksRegister.WALL_MUSHROOM_RED : VinesPlantsBlocksRegister.WALL_MUSHROOM_BROWN;
+					placeFacing(w, p, block, dir);
+				}
+			});
+			return;
+		}
+		if ("patch_wall_mushrooms_with_moss".equals(id))
+		{
+			patchWall(world, pos, wallDir, random, def, new WallPlacer()
+			{
+				public void place(World w, BlockPos p, EnumFacing dir, Random r)
+				{
+					int roll = r.nextInt(95);
+					Block block;
+					if (roll < 40)
+					{
+						block = VinesPlantsBlocksRegister.WALL_MUSHROOM_RED;
+					}
+					else if (roll < 75)
+					{
+						block = VinesPlantsBlocksRegister.WALL_MUSHROOM_BROWN;
+					}
+					else
+					{
+						block = paulevs.betternether.blocks.StructuresBlocksRegister.WALL_MOSS;
+					}
+					placeFacing(w, p, block, dir);
+				}
+			});
+			return;
+		}
+		if ("patch_wall_mushroom_red_with_moss".equals(id))
+		{
+			patchWall(world, pos, wallDir, random, def, new WallPlacer()
+			{
+				public void place(World w, BlockPos p, EnumFacing dir, Random r)
+				{
+					Block block = r.nextInt(60) < 40 ? VinesPlantsBlocksRegister.WALL_MUSHROOM_RED : paulevs.betternether.blocks.StructuresBlocksRegister.WALL_MOSS;
+					placeFacing(w, p, block, dir);
+				}
+			});
+			return;
+		}
+		if ("patch_wall_jungle".equals(id))
+		{
+			patchWall(world, pos, wallDir, random, def, new WallPlacer()
+			{
+				public void place(World w, BlockPos p, EnumFacing dir, Random r)
+				{
+					int roll = r.nextInt(115);
+					Block block;
+					if (roll < 20)
+					{
+						block = VinesPlantsBlocksRegister.WALL_MUSHROOM_RED;
+					}
+					else if (roll < 35)
+					{
+						block = VinesPlantsBlocksRegister.WALL_MUSHROOM_BROWN;
+					}
+					else if (roll < 75)
+					{
+						block = PlantsBlocksRegister.JUNGLE_MOSS;
+					}
+					else
+					{
+						block = paulevs.betternether.blocks.StructuresBlocksRegister.WALL_MOSS;
+					}
+					placeFacing(w, p, block, dir);
+				}
+			});
+			return;
+		}
+		if ("patch_lucis".equals(id))
+		{
+			for (int i = 0; i < def.tries; i++)
+			{
+				int dx = random.nextInt(def.xz * 2 + 1) - def.xz;
+				int dy = random.nextInt(def.y * 2 + 1) - def.y;
+				int dz = random.nextInt(def.xz * 2 + 1) - def.xz;
+				BlockPos p = pos.add(dx, dy, dz);
+				if (isAir(world, p) && canGenerateLucis(world, p))
+				{
+					BNWorldGenerator.lucisGen.generate(world, p, random);
+					return;
 				}
 			}
+			return;
 		}
-		else if (id.equals("patch_soul_lily"))
+		if ("sculk_vein_wall".equals(id))
 		{
-			TreeGenerator.generateSoulLily(world, floor, random);
+			setIfAir(world, pos, sculkVeinState());
+			return;
 		}
-		else if (id.equals("patch_big_red_mushroom"))
+	}
+
+	// ------------------------------------------------------------------
+	// Random patch helpers
+	// ------------------------------------------------------------------
+
+	private interface GroundPlacer
+	{
+		void place(World world, BlockPos ground, BlockPos pos, Random random);
+	}
+
+	private interface WallPlacer
+	{
+		void place(World world, BlockPos pos, EnumFacing dir, Random random);
+	}
+
+	private static void patchGround(World world, BlockPos base, Random random, Def def, Surface inner, GroundPlacer placer)
+	{
+		for (int i = 0; i < def.tries; i++)
 		{
-			BNWorldGenerator.redMushroomGen.generate(world, above, random);
-		}
-		else if (id.equals("patch_big_brown_mushroom"))
-		{
-			BNWorldGenerator.brownMushroomGen.generate(world, above, random);
-		}
-		else if (id.equals("wart_cap"))
-		{
-			BNWorldGenerator.wartCapGen.generate(world, above, random);
-		}
-		else if (id.equals("patch_stalagnate"))
-		{
-			BNWorldGenerator.stalagnateGen.generate(world, above, random);
-		}
-		else if (id.equals("patch_smoker") || id.equals("patch_smoker_sparse"))
-		{
-			BNWorldGenerator.smokerGen.generate(world, above, random);
-		}
-		else if (id.equals("patch_nether_reed"))
-		{
-			placeStack(world, floor, BlocksRegister.BLOCK_NETHER_REED, 2 + random.nextInt(3), random);
-		}
-		else if (id.equals("patch_nether_cactus"))
-		{
-			placeStack(world, floor, BlocksRegister.BLOCK_NETHER_CACTUS, 1 + random.nextInt(3), random);
-		}
-		else if (id.equals("patch_back_bush") || id.equals("patch_black_bush_sparse"))
-		{
-			setIfAir(world, above, BlocksRegister.BLOCK_BLACK_BUSH.getDefaultState());
-		}
-		else if (id.equals("patch_wart_bush"))
-		{
-			setIfAir(world, above, PlantsBlocksRegister.WART_ROOTS.getDefaultState());
-		}
-		else if (id.equals("patch_willow_bush"))
-		{
-			setIfAir(world, above, PlantsBlocksRegister.WILLOW_SAPLING.getDefaultState());
-		}
-		else if (id.equals("patch_rubeus_bush"))
-		{
-			setIfAir(world, above, PlantsBlocksRegister.RUBEUS_SAPLING.getDefaultState());
-		}
-		else if (id.equals("patch_sakura_bush"))
-		{
-			setIfAir(world, above, PlantsBlocksRegister.NETHER_SAKURA_SAPLING.getDefaultState());
-		}
-		else if (id.equals("patch_moss_cover"))
-		{
-			placePatch(world, floor, PlantsBlocksRegister.MOSS_COVER.getDefaultState(), random, 3);
-		}
-		else if (id.equals("patch_neon_equisetum"))
-		{
-			setIfAir(world, above, PlantsBlocksRegister.NEON_EQUISETUM.getDefaultState());
-		}
-		else if (id.equals("patch_hook_mushroom"))
-		{
-			setIfAir(world, above, PlantsBlocksRegister.HOOK_MUSHROOM.getDefaultState());
-		}
-		else if (id.equals("patch_wall_mushrooms") || id.equals("patch_wall_mushrooms_with_moss"))
-		{
-			setIfAir(world, above, VinesPlantsBlocksRegister.WALL_MUSHROOM_BROWN.getDefaultState());
-		}
-		else if (id.equals("patch_wall_mushroom_red_with_moss"))
-		{
-			setIfAir(world, above, VinesPlantsBlocksRegister.WALL_MUSHROOM_RED.getDefaultState());
-		}
-		else if (id.equals("patch_wall_jungle"))
-		{
-			setIfAir(world, above, VinesPlantsBlocksRegister.JUNGLE_PLANT.getDefaultState());
-		}
-		else if (id.equals("patch_stalagmite"))
-		{
-			setIfAir(world, above, DecorBlocksRegister.NETHERRACK_STALACTITE.getDefaultState());
-		}
-		else if (id.equals("patch_basalt_stalagmite") || id.equals("patch_basalt_stalagmite_sparse"))
-		{
-			setIfAir(world, above, DecorBlocksRegister.BASALT_STALACTITE.getDefaultState());
-		}
-		else if (id.equals("patch_blackstone_stalagmite_on_ground"))
-		{
-			setIfAir(world, above, DecorBlocksRegister.BLACKSTONE_STALACTITE.getDefaultState());
-		}
-		else if (id.equals("patch_bone_stalagmite_on_ground"))
-		{
-			setIfAir(world, above, DecorBlocksRegister.BONE_STALACTITE.getDefaultState());
-		}
-		else if (id.equals("bones"))
-		{
-			placeBones(world, floor, random, Blocks.BONE_BLOCK);
-		}
-		else if (id.equals("jungle_bones"))
-		{
-			placeBones(world, floor, random, Blocks.BONE_BLOCK);
-		}
-		else if (id.equals("forest_litter"))
-		{
-			placePatch(world, floor, BlocksRegister.BLOCK_NETHER_GRASS.getDefaultState(), random, 3);
-		}
-		else if (id.equals("war_deadwood"))
-		{
-			TreeGenerator.placeNBT(world, floor, random, "tree_wart_fallen_log");
-		}
-		else if (id.equals("replace_soul_sandstone"))
-		{
-			placeSoulSandstonePatch(world, floor, random);
-		}
-		else if (id.equals("gloomsculk_geode_floor") || id.equals("gloomsculk_geode_on_floor"))
-		{
-			setIfAir(world, above, FunctionalBlocksRegister.GLOOMSCULK_GEODE.getDefaultState());
-		}
-		else if (id.equals("gloomsculk_crystal_floor"))
-		{
-			setIfAir(world, above, VinesPlantsBlocksRegister.GLOOMSCULK_GEODE_CRYSTAL.getDefaultState());
-		}
-		else if (id.equals("sculk_vein_floor") || id.equals("sculk_vein_wall"))
-		{
-			setIfAir(world, above, VinesPlantsBlocksRegister.GLOOMSCULK_VINE.getDefaultState());
-		}
-		else if (id.equals("obsidian_crystal"))
-		{
-			for (int i = 0; i < 3; i++)
+			int dx = trapezoid(random, def.xz);
+			int dy = trapezoid(random, def.y);
+			int dz = trapezoid(random, def.xz);
+			BlockPos p = base.add(dx, dy, dz);
+			if (!isAir(world, p))
 			{
-				int dx = random.nextInt(3) - 1;
-				int dz = random.nextInt(3) - 1;
-				BlockPos p = findFloorNear(world, floor.getX() + dx, floor.getY(), floor.getZ() + dz);
-				if (p != null)
+				continue;
+			}
+			BlockPos g = p.down();
+			if (!matchesSurface(world, g, inner))
+			{
+				continue;
+			}
+			placer.place(world, g, p, random);
+		}
+	}
+
+	private static void patchWall(World world, BlockPos base, EnumFacing baseDir, Random random, Def def, WallPlacer placer)
+	{
+		for (int i = 0; i < def.tries; i++)
+		{
+			int dx = trapezoid(random, def.xz);
+			int dy = trapezoid(random, def.y);
+			int dz = trapezoid(random, def.xz);
+			BlockPos p = base.add(dx, dy, dz);
+			if (!isAir(world, p))
+			{
+				continue;
+			}
+			for (EnumFacing dir : EnumFacing.HORIZONTALS)
+			{
+				if (isSolid(world.getBlockState(p.offset(dir))))
 				{
-					placeStack(world, p, BuildingBlocksRegister.WEEPING_OBSIDIAN, 1 + random.nextInt(3), random);
+					placer.place(world, p, dir, random);
+					break;
 				}
 			}
 		}
 	}
 
-	private static void placeCeilingFeature(String id, World world, int x, int y, int z, Random random)
+	private static void patchPillar(World world, BlockPos base, Random random, Def def, Block stateBlock, boolean up, int minH, int maxH, int groundKind)
 	{
-		BlockPos ceiling = findCeiling(world, x, y, z);
-		if (ceiling == null)
+		for (int i = 0; i < def.tries; i++)
 		{
-			return;
-		}
-		BlockPos pos = ceiling.down();
-		if (id.equals("patch_stalactite"))
-		{
-			setIfAir(world, pos, DecorBlocksRegister.NETHERRACK_STALACTITE.getDefaultState());
-		}
-		else if (id.equals("patch_basalt_stalactite") || id.equals("patch_basalt_stalactite_sparse"))
-		{
-			setIfAir(world, pos, DecorBlocksRegister.BASALT_STALACTITE.getDefaultState());
-		}
-		else if (id.equals("patch_blackstone_stalactite_on_ceil"))
-		{
-			setIfAir(world, pos, DecorBlocksRegister.BLACKSTONE_STALACTITE.getDefaultState());
-		}
-		else if (id.equals("patch_upside_down"))
-		{
-			setIfAir(world, pos, PlantsBlocksRegister.CEILING_MUSHROOMS.getDefaultState());
-		}
-		else if (id.equals("gloomsculk_crystal_ceiling"))
-		{
-			setIfAir(world, pos, VinesPlantsBlocksRegister.GLOOMSCULK_GEODE_CRYSTAL.getDefaultState());
-		}
-		else if (id.equals("gloomsculk_geode_ceiling"))
-		{
-			setIfAir(world, pos, FunctionalBlocksRegister.GLOOMSCULK_GEODE.getDefaultState());
-		}
-		else if (id.equals("sculk_vein_ceiling"))
-		{
-			setIfAir(world, pos, VinesPlantsBlocksRegister.GLOOMSCULK_VINE.getDefaultState());
-		}
-		else if (id.equals("gloomwood_ceiling_debris"))
-		{
-			setIfAir(world, pos, FunctionalBlocksRegister.VEINED_GLOOMSCULK.getDefaultState());
-			if (random.nextBoolean())
+			int dx = trapezoid(random, def.xz);
+			int dy = trapezoid(random, def.y);
+			int dz = trapezoid(random, def.xz);
+			BlockPos p = base.add(dx, dy, dz);
+			if (!isAir(world, p))
 			{
-				setIfAir(world, pos.down(), VinesPlantsBlocksRegister.GLOOMSCULK_VINE.getDefaultState());
+				continue;
+			}
+			BlockPos ground = up ? p.down() : p.up();
+			Block gb = world.getBlockState(ground).getBlock();
+			boolean valid;
+			if (groundKind == 0)
+			{
+				valid = isTerrain(gb);
+			}
+			else if (groundKind == 1)
+			{
+				valid = gb == BASALT || world.getBlockState(ground).equals(GLAZED_BLACK);
+			}
+			else
+			{
+				valid = gb == Blocks.BONE_BLOCK;
+			}
+			if (!valid)
+			{
+				continue;
+			}
+			int height = biasedToBottom(random, minH, maxH);
+			boolean blocked = false;
+			for (int h = 0; h < height; h++)
+			{
+				BlockPos q = up ? p.up(h) : p.down(h);
+				if (!isAir(world, q))
+				{
+					blocked = true;
+					break;
+				}
+			}
+			if (blocked)
+			{
+				continue;
+			}
+			for (int h = 0; h < height; h++)
+			{
+				BlockPos q = up ? p.up(h) : p.down(h);
+				int size = Math.min(7, height - 1 - h);
+				world.setBlockState(q, stateBlock.getDefaultState().withProperty(BlockStalactite.SIZE, size), 2);
 			}
 		}
 	}
 
-	private static void placeVine(String id, World world, int x, int y, int z, Random random)
+	private static void patchVine(World world, BlockPos base, Random random, Def def, Block vine, int minH, int maxH, int mean, float dev)
 	{
-		Block vine;
-		if (id.equals("patch_golden_vine") || id.equals("patch_golden_vine_sparse"))
+		for (int i = 0; i < def.tries; i++)
 		{
-			vine = VinesPlantsBlocksRegister.GOLDEN_VINE;
+			int dx = trapezoid(random, def.xz);
+			int dy = trapezoid(random, def.y);
+			int dz = trapezoid(random, def.xz);
+			BlockPos p = base.add(dx, dy, dz);
+			if (!isAir(world, p) || !matchesSurface(world, p.up(), def.surface))
+			{
+				continue;
+			}
+			int height = clampedNormal(random, mean, dev, minH, maxH);
+			boolean blocked = false;
+			for (int h = 0; h < height; h++)
+			{
+				if (!isAir(world, p.down(h)))
+				{
+					blocked = true;
+					break;
+				}
+			}
+			if (blocked)
+			{
+				continue;
+			}
+			for (int h = 0; h < height; h++)
+			{
+				BlockPos q = p.down(h);
+				IBlockState state = vine.getDefaultState();
+				state = setBottom(state, h == height - 1);
+				world.setBlockState(q, state, 2);
+			}
 		}
-		else if (id.equals("patch_black_vine"))
+	}
+
+	private static void patchCeilingPlant(World world, BlockPos base, Random random, Def def, Block plant)
+	{
+		for (int i = 0; i < def.tries; i++)
 		{
-			vine = VinesPlantsBlocksRegister.BLACK_VINE;
+			int dx = trapezoid(random, def.xz);
+			int dy = trapezoid(random, def.y);
+			int dz = trapezoid(random, def.xz);
+			BlockPos p = base.add(dx, dy, dz);
+			if (!isAir(world, p) || !matchesSurface(world, p.up(), def.surface))
+			{
+				continue;
+			}
+			setIfAir(world, p, plant.getDefaultState());
 		}
-		else if (id.equals("patch_blooming_vine"))
+	}
+
+	private static void placeCeilingPlant(World world, BlockPos pos, Random random, Def def, Block plant)
+	{
+		patchCeilingPlant(world, pos, random, def, plant);
+	}
+
+	// ------------------------------------------------------------------
+	// Feature specific implementations
+	// ------------------------------------------------------------------
+
+	private static boolean isTreeId(String id)
+	{
+		return "tree_gloomwood".equals(id) || "tree_gloomwood_edge".equals(id) || "tree_gloomwood_solitary".equals(id)
+				|| "tree_crimson_glowing".equals(id) || "tree_crimson_pine".equals(id) || "tree_mushroom_fir".equals(id)
+				|| "tree_old_willow".equals(id) || "tree_willow".equals(id) || "tree_rubeus".equals(id)
+				|| "tree_wart".equals(id) || "big_warped_tree".equals(id) || "old_red_mushroom".equals(id)
+				|| "old_brown_mushroom".equals(id) || "tree_sakura".equals(id) || "anchor_tree".equals(id)
+				|| "anchor_tree_sparse".equals(id) || "anchor_tree_branch".equals(id) || "anchor_tree_root".equals(id);
+	}
+
+	private static void placeRedLargeMushroom(World world, BlockPos pos, Random random)
+	{
+		Block block = BlocksRegister.BLOCK_RED_LARGE_MUSHROOM;
+		if (block == null || block == Blocks.AIR)
 		{
-			vine = VinesPlantsBlocksRegister.BLOOMING_VINE;
+			return;
 		}
-		else if (id.equals("patch_eye_vine"))
+		int middle = clampedNormal(random, 6.0F, 2.1F, 3, 9);
+		for (int h = 0; h < middle + 2; h++)
 		{
-			vine = BlocksRegister.BLOCK_EYE_VINE;
+			if (!isAir(world, pos.up(h)))
+			{
+				return;
+			}
 		}
-		else if (id.equals("patch_gloomwisp_vine") || id.equals("patch_gloomwisp_vine_head"))
+		IBlockState base = block.getDefaultState();
+		world.setBlockState(pos, withShape(base, "bottom"), 2);
+		for (int h = 1; h <= middle; h++)
 		{
-			vine = VinesPlantsBlocksRegister.GLOOMWISP_VINE;
+			world.setBlockState(pos.up(h), withShape(base, "middle"), 2);
 		}
-		else if (id.equals("patch_gloomsculk_vine"))
+		world.setBlockState(pos.up(middle + 1), withShape(base, "top"), 2);
+	}
+
+	private static IBlockState withShape(IBlockState state, String name)
+	{
+		for (IProperty<?> property : state.getPropertyKeys())
 		{
-			vine = VinesPlantsBlocksRegister.GLOOMSCULK_VINE;
+			if (property.getName().equals("shape"))
+			{
+				return setEnumProperty(state, property, name);
+			}
 		}
-		else if (id.equals("patch_lumabus_vine") || id.equals("patch_lumabus_vine_sparse"))
+		return state;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T extends Comparable<T>> IBlockState setEnumProperty(IBlockState state, IProperty<T> property, String name)
+	{
+		for (T value : property.getAllowedValues())
 		{
-			vine = VinesPlantsBlocksRegister.LUMABUS_VINE;
+			if (value.toString().equals(name))
+			{
+				return state.withProperty(property, value);
+			}
 		}
-		else if (id.equals("patch_golden_lumabus_vine"))
+		return state;
+	}
+
+	private static IBlockState setBottom(IBlockState state, boolean bottom)
+	{
+		for (IProperty<?> property : state.getPropertyKeys())
 		{
-			vine = VinesPlantsBlocksRegister.GOLDEN_LUMABUS_VINE;
+			if (property.getName().equals("bottom") && property instanceof net.minecraft.block.properties.PropertyBool)
+			{
+				return state.withProperty((net.minecraft.block.properties.PropertyBool) property, bottom);
+			}
 		}
-		else if (id.equals("patch_whispering_gourd_vine"))
+		return state;
+	}
+
+	private static void placeSmokerColumn(World world, BlockPos pos, Random random)
+	{
+		Block block = BlocksRegister.BLOCK_SMOKER;
+		if (block == null || block == Blocks.AIR)
 		{
-			vine = VinesPlantsBlocksRegister.WHISPERING_GOURD_VINE;
+			return;
 		}
-		else
+		int middle = biasedToBottom(random, 0, 4);
+		int height = middle + 2;
+		for (int h = 0; h < height; h++)
 		{
-			vine = VinesPlantsBlocksRegister.BLACK_VINE;
+			if (!isAir(world, pos.up(h)))
+			{
+				return;
+			}
 		}
+		IBlockState state = block.getDefaultState();
+		world.setBlockState(pos, withShape(state, "bottom"), 2);
+		for (int h = 1; h <= middle; h++)
+		{
+			world.setBlockState(pos.up(h), withShape(state, "middle"), 2);
+		}
+		world.setBlockState(pos.up(height - 1), withShape(state, "top"), 2);
+	}
+
+	private static void placeReedColumn(World world, BlockPos pos, Random random)
+	{
+		Block block = BlocksRegister.BLOCK_NETHER_REED;
+		if (block == null || block == Blocks.AIR)
+		{
+			return;
+		}
+		int stems = biasedToBottom(random, 0, 3);
+		int height = stems + 1;
+		for (int h = 0; h < height; h++)
+		{
+			if (!isAir(world, pos.up(h)))
+			{
+				return;
+			}
+		}
+		IBlockState state = block.getDefaultState();
+		for (int h = 0; h < stems; h++)
+		{
+			world.setBlockState(pos.up(h), withShape(state, "bottom"), 2);
+		}
+		world.setBlockState(pos.up(height - 1), withShape(state, "top"), 2);
+	}
+
+	private static void placeCactusColumn(World world, BlockPos pos, Random random)
+	{
+		Block block = BlocksRegister.BLOCK_NETHER_CACTUS;
+		if (block == null || block == Blocks.AIR)
+		{
+			return;
+		}
+		int stems = biasedToBottom(random, 1, 4);
+		int height = stems + 1;
+		for (int h = 0; h < height; h++)
+		{
+			if (!isAir(world, pos.up(h)))
+			{
+				return;
+			}
+		}
+		IBlockState state = block.getDefaultState();
+		for (int h = 0; h < stems; h++)
+		{
+			world.setBlockState(pos.up(h), withShape(state, "side"), 2);
+		}
+		world.setBlockState(pos.up(height - 1), withShape(state, "top"), 2);
+	}
+
+	private static void placeTwistingVines(World world, BlockPos pos, Random random)
+	{
+		if (TWISTING_VINES == Blocks.AIR)
+		{
+			return;
+		}
+		Block ground = world.getBlockState(pos.down()).getBlock();
+		if (ground != WARPED_NYLIUM)
+		{
+			return;
+		}
+		int h = 1 + random.nextInt(20);
+		for (int n = 0; n < h; n++)
+		{
+			BlockPos p = pos.up(n);
+			if (!isAir(world, p))
+			{
+				break;
+			}
+			if (!isAir(world, p.up()))
+			{
+				world.setBlockState(p, TWISTING_VINES.getDefaultState(), 2);
+				return;
+			}
+			world.setBlockState(p, TWISTING_VINES_PLANT.getDefaultState(), 2);
+		}
+		world.setBlockState(pos.up(Math.max(0, h - 1)), TWISTING_VINES.getDefaultState(), 2);
+	}
+
+	private static void placeGloomwispVine(World world, BlockPos pos, Random random, boolean head)
+	{
+		Block vine = VinesPlantsBlocksRegister.GLOOMWISP_VINE;
 		if (vine == null || vine == Blocks.AIR)
 		{
 			return;
 		}
-		// Try ceiling first, then wall
-		BlockPos ceiling = findCeiling(world, x, y, z);
-		if (ceiling != null)
+		int h = head ? 1 : 1 + random.nextInt(4);
+		for (int n = 0; n < h; n++)
 		{
-			int length = 1 + random.nextInt(4);
-			for (int i = 0; i < length; i++)
+			BlockPos p = pos.up(n);
+			if (!isAir(world, p))
 			{
-				BlockPos pos = ceiling.down(1 + i);
-				if (!isAir(world, pos))
-				{
-					break;
-				}
-				world.setBlockState(pos, vine.getDefaultState(), 2);
+				break;
 			}
+			world.setBlockState(p, vine.getDefaultState(), 2);
+		}
+	}
+
+	private static void placeWartBush(World world, BlockPos pos, Random random)
+	{
+		if (!isAir(world, pos))
+		{
 			return;
 		}
-		BlockPos wall = findWall(world, x, y, z);
-		if (wall != null && isAir(world, wall))
+		world.setBlockState(pos, Blocks.NETHER_WART_BLOCK.getDefaultState(), 2);
+		Block seed = BlocksRegister.BLOCK_WART_SEED;
+		if (seed != null && seed != Blocks.AIR)
 		{
-			world.setBlockState(wall, vine.getDefaultState(), 2);
-		}
-	}
-
-	private static void placeVegetation(World world, BlockPos floor, Random random, NetherBiome biome, int tries)
-	{
-		for (int i = 0; i < tries; i++)
-		{
-			int dx = random.nextInt(5) - 2;
-			int dz = random.nextInt(5) - 2;
-			BlockPos pos = findFloorNear(world, floor.getX() + dx, floor.getY(), floor.getZ() + dz);
-			if (pos == null)
+			EnumFacing[] dirs = new EnumFacing[] { EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.EAST, EnumFacing.WEST };
+			for (EnumFacing dir : dirs)
 			{
-				continue;
-			}
-			BlockPos up = pos.up();
-			if (!isAir(world, up))
-			{
-				continue;
-			}
-			Block plant = biome.getFloorPlant(random);
-			if (plant == null || plant == Blocks.AIR)
-			{
-				plant = BlocksRegister.BLOCK_NETHER_GRASS;
-			}
-			if (plant == VinesPlantsBlocksRegister.SOUL_LILY)
-			{
-				TreeGenerator.generateSoulLily(world, pos, random);
-			}
-			else if (plant == PlantsBlocksRegister.GLOOMGRASS || plant == PlantsBlocksRegister.PALE_GLOOMGRASS
-					|| plant == PlantsBlocksRegister.MUSHROOM_GRASS || plant == PlantsBlocksRegister.SWAMP_GRASS
-					|| plant == PlantsBlocksRegister.SWAMPLAND_GRASS || plant == PlantsBlocksRegister.SEPIA_MUSHROOM_GRASS
-					|| plant == PlantsBlocksRegister.SEPIA_BONE_GRASS || plant == PlantsBlocksRegister.BONE_GRASS
-					|| plant == PlantsBlocksRegister.SOUL_GRASS || plant == PlantsBlocksRegister.JUNGLE_GRASS
-					|| plant == PlantsBlocksRegister.JUNGLE_MOSS || plant == PlantsBlocksRegister.MOSS_COVER
-					|| plant == PlantsBlocksRegister.WART_ROOTS || plant == PlantsBlocksRegister.FEATHER_FERN
-					|| plant == PlantsBlocksRegister.NEON_EQUISETUM || plant == PlantsBlocksRegister.HOOK_MUSHROOM
-					|| plant == BlocksRegister.BLOCK_NETHER_GRASS || plant == BlocksRegister.BLOCK_BLACK_BUSH
-					|| plant == BlocksRegister.BLOCK_MAGMA_FLOWER || plant == BlocksRegister.BLOCK_SMOKER
-					|| plant == BlocksRegister.BLOCK_LUCIS_MUSHROOM)
-			{
-				world.setBlockState(up, plant.getDefaultState(), 2);
+				BlockPos p = pos.offset(dir);
+				if (isAir(world, p))
+				{
+					IBlockState state = seed.getDefaultState();
+					if (state.getPropertyKeys().contains(BlockDirectional.FACING))
+					{
+						state = state.withProperty(BlockDirectional.FACING, dir);
+					}
+					world.setBlockState(p, state, 2);
+				}
 			}
 		}
 	}
 
-	private static void placeOre(String id, World world, int x, int y, int z, Random random)
+	private static void placeLeafBush(World world, BlockPos pos, Random random, String id)
 	{
-		Block ore;
-		if (id.equals("cincinnasite_ore"))
+		Block leaves;
+		Block bark;
+		float radius;
+		if ("patch_rubeus_bush".equals(id))
 		{
-			ore = BlocksRegister.BLOCK_CINCINNASITE_ORE;
+			leaves = PlantsBlocksRegister.RUBEUS_LEAVES;
+			bark = named("rubeus_bark");
+			radius = random.nextFloat() * 3F + 1F;
 		}
-		else if (id.equals("nether_lapis_ore"))
+		else if ("patch_sakura_bush".equals(id))
 		{
-			ore = BuildingBlocksRegister.NETHER_LAPIS_ORE;
-		}
-		else if (id.equals("nether_redstone_ore"))
-		{
-			ore = BuildingBlocksRegister.NETHER_REDSTONE_ORE;
+			leaves = PlantsBlocksRegister.NETHER_SAKURA_LEAVES;
+			bark = named("nether_sakura_bark");
+			radius = random.nextFloat() * 1.5F + 0.5F;
 		}
 		else
 		{
+			leaves = PlantsBlocksRegister.WILLOW_LEAVES;
+			bark = named("willow_bark");
+			radius = random.nextFloat() * 2F + 0.5F;
+		}
+		if (leaves == null || leaves == Blocks.AIR)
+		{
+			return;
+		}
+		if (!isAir(world, pos) || !isAir(world, pos.up()) || !isAir(world, pos.up(15)))
+		{
+			return;
+		}
+		int count = (int) radius;
+		for (int i = 0; i < count; i++)
+		{
+			float fr = radius - i;
+			int ir = (int) Math.ceil(fr);
+			float r2 = fr * fr;
+			for (int x = pos.getX() - ir; x < pos.getX() + ir; x++)
+			{
+				int sqx = x - pos.getX();
+				sqx *= sqx;
+				for (int z = pos.getZ() - ir; z < pos.getZ() + ir; z++)
+				{
+					int sqz = z - pos.getZ();
+					sqz *= sqz;
+					if (sqx + sqz < r2 + random.nextFloat() * radius)
+					{
+						BlockPos p = new BlockPos(x, pos.getY() + i, z);
+						if (isAir(world, p))
+						{
+							world.setBlockState(p, leaves.getDefaultState(), 2);
+						}
+					}
+				}
+			}
+		}
+		if (bark != null && bark != Blocks.AIR)
+		{
+			world.setBlockState(pos, bark.getDefaultState(), 2);
+		}
+		else
+		{
+			world.setBlockState(pos, leaves.getDefaultState(), 2);
+		}
+		for (EnumFacing dir : new EnumFacing[] { EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.EAST, EnumFacing.WEST })
+		{
+			BlockPos p = pos.offset(dir);
+			if (isAir(world, p))
+			{
+				world.setBlockState(p, leaves.getDefaultState(), 2);
+			}
+		}
+	}
+
+	private static void placeBones(World world, BlockPos pos, Random random, boolean jungle)
+	{
+		String[] templates = jungle
+				? new String[] { "jungle_bones_1", "jungle_bones_2", "jungle_bones_3" }
+				: new String[] { "bone_01", "bone_02", "bone_03" };
+		String name = templates[random.nextInt(templates.length)];
+		// NBT structures are resolved from the same template folder as other BN structures
+		TreeGenerator.placeNBT(world, pos.down(), random, name);
+	}
+
+	private static void placeForestLitter(World world, BlockPos ground, Random random)
+	{
+		TreeGenerator.placeNBT(world, ground, random,
+				"upside_down_tree_fallen", "upside_down_tree_needle", "upside_down_tree_root",
+				"upside_down_tree_stump", "upside_down_tree_small_branch");
+	}
+
+	private static void placeTerracottaClump(World world, BlockPos pos, Random random, boolean ceiling)
+	{
+		placeClump(world, pos, random, GLAZED_BLACK.getBlock(), BASALT, ceiling);
+	}
+
+	private static void patchTerracottaClump(World world, BlockPos base, Random random, boolean ceiling)
+	{
+		BlockPos origin = base.add(random.nextInt(7) - 3, 0, random.nextInt(7) - 3);
+		placeClump(world, origin, random, GLAZED_BLACK.getBlock(), BASALT, ceiling);
+	}
+
+	private static void patchBoneClump(World world, BlockPos base, Random random)
+	{
+		BlockPos origin = base.add(random.nextInt(7) - 3, 0, random.nextInt(7) - 3);
+		placeClump(world, origin, random, Blocks.BONE_BLOCK, null, false);
+	}
+
+	private static void placeClump(World world, BlockPos center, Random random, Block fill, Block replaceOnly, boolean ceiling)
+	{
+		int radius = 3 + random.nextInt(2);
+		float height = 0.8F + random.nextFloat() * 0.7F;
+		float border = 0.1F + random.nextFloat() * 0.2F;
+		for (int dx = -radius; dx <= radius; dx++)
+		{
+			for (int dz = -radius; dz <= radius; dz++)
+			{
+				double dist = Math.sqrt(dx * dx + dz * dz);
+				if (dist > radius)
+				{
+					continue;
+				}
+				double density = dist / radius > 0.7D ? border : 1.0D;
+				if (random.nextFloat() > density)
+				{
+					continue;
+				}
+				int dy = (int) Math.round(height * (1.0D - dist / radius) * 2.0D);
+				for (int d = 0; d <= dy; d++)
+				{
+					BlockPos p = center.add(dx, ceiling ? d : -d, dz);
+					Block current = world.getBlockState(p).getBlock();
+					if (replaceOnly == null ? isTerrain(current) : current == replaceOnly)
+					{
+						world.setBlockState(p, fill.getDefaultState(), 2);
+					}
+				}
+			}
+		}
+	}
+
+	private static void scatterCrystal(World world, BlockPos base, Random random, Def def, boolean up)
+	{
+		int scatter = def.scatter <= 0 ? 1 : def.scatter;
+		for (int i = 0; i < scatter; i++)
+		{
+			int dx = trapezoid(random, 5);
+			int dy = trapezoid(random, 1);
+			int dz = trapezoid(random, 5);
+			BlockPos p = base.add(dx, dy, dz);
+			if (!isAir(world, p))
+			{
+				continue;
+			}
+			BlockPos support = up ? p.down() : p.up();
+			Block sb = world.getBlockState(support).getBlock();
+			if (!isSculkLike(sb) && !isTerrain(sb))
+			{
+				continue;
+			}
+			Block crystal = VinesPlantsBlocksRegister.GLOOMSCULK_CRYSTAL;
+			if (crystal == null || crystal == Blocks.AIR)
+			{
+				crystal = VinesPlantsBlocksRegister.GLOOMSCULK_GEODE_CRYSTAL;
+			}
+			IBlockState state = crystal.getDefaultState();
+			for (IProperty<?> property : state.getPropertyKeys())
+			{
+				if (property.getName().equals("facing"))
+				{
+					state = setEnumProperty(state, (PropertyDirection) property, up ? "up" : "down");
+				}
+			}
+			world.setBlockState(p, state, 2);
+		}
+	}
+
+	private static void placeScatteredSculk(World world, BlockPos pos, Random random, boolean top)
+	{
+		BlockPos p = pos.add(random.nextInt(5) - 2, random.nextInt(5) - 2, random.nextInt(5) - 2);
+		if (!isAir(world, p))
+		{
+			return;
+		}
+		BlockPos g = p.down();
+		if (!isSculkLike(world.getBlockState(g).getBlock()))
+		{
+			return;
+		}
+		if (top && random.nextInt(2) == 0)
+		{
+			setIfAir(world, p, (SCULK_CATALYST == Blocks.AIR ? BlocksRegister.BLOCK_GRAY_MOLD : SCULK_CATALYST).getDefaultState());
+		}
+		else if (!top && random.nextInt(2) == 0)
+		{
+			setIfAir(world, p, (SCULK_SHRIEKER == Blocks.AIR ? BlocksRegister.BLOCK_GRAY_MOLD : SCULK_SHRIEKER).getDefaultState());
+		}
+		else
+		{
+			setIfAir(world, p, sculkVeinState());
+		}
+	}
+
+	private static IBlockState sculkVeinState()
+	{
+		if (SCULK_VEIN != Blocks.AIR)
+		{
+			return SCULK_VEIN.getDefaultState();
+		}
+		return VinesPlantsBlocksRegister.GLOOMSCULK_VINE.getDefaultState();
+	}
+
+	private static void placeCeilingDebris(World world, BlockPos ceiling, BlockPos pos, Random random)
+	{
+		Block debris = ANCIENT_DEBRIS;
+		if (debris == Blocks.AIR)
+		{
+			return;
+		}
+		for (int i = 0; i < 2; i++)
+		{
+			BlockPos p = ceiling.add(random.nextInt(3) - 1, random.nextInt(2) - 1, random.nextInt(3) - 1);
+			Block b = world.getBlockState(p).getBlock();
+			if (b == SCULK || b == Blocks.NETHERRACK)
+			{
+				world.setBlockState(p, debris.getDefaultState(), 2);
+			}
+		}
+	}
+
+	private static void placeWartCap(World world, BlockPos pos, Random random)
+	{
+		if (pos.getY() < 32 || pos.getY() > 57 || !isAir(world, pos))
+		{
+			return;
+		}
+		boolean wall = false;
+		for (EnumFacing dir : EnumFacing.HORIZONTALS)
+		{
+			if (world.getBlockState(pos.offset(dir)).getBlock() == Blocks.NETHER_BRICK)
+			{
+				wall = true;
+				break;
+			}
+		}
+		if (!wall || isAir(world, pos.down(3)))
+		{
+			return;
+		}
+		int radius = 3 + random.nextInt(3);
+		for (int dx = -radius; dx <= radius; dx++)
+		{
+			for (int dy = -radius; dy <= radius; dy++)
+			{
+				for (int dz = -radius; dz <= radius; dz++)
+				{
+					double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+					if (dist > radius || dist < radius - 1.5D)
+					{
+						continue;
+					}
+					BlockPos p = pos.add(dx, dy, dz);
+					if (!isAir(world, p))
+					{
+						continue;
+					}
+					Block b = dist > radius - 0.6D ? Blocks.NETHER_WART_BLOCK : Blocks.RED_MUSHROOM_BLOCK;
+					world.setBlockState(p, b.getDefaultState(), 2);
+				}
+			}
+		}
+		world.setBlockState(pos, Blocks.NETHER_WART_BLOCK.getDefaultState(), 2);
+	}
+
+	private static void placeObsidianCrystal(World world, BlockPos pos, Random random)
+	{
+		int radius = 5 + random.nextInt(3);
+		double nx = 0.7D + random.nextDouble() * 0.5D;
+		double ny = 0.8D + random.nextDouble() * 0.5D;
+		double nz = 0.7D + random.nextDouble() * 0.5D;
+		Block[] palette = new Block[] {
+				BuildingBlocksRegister.OBSIDIAN_GLASS,
+				Blocks.OBSIDIAN,
+				BuildingBlocksRegister.BLUE_OBSIDIAN_GLASS,
+				BuildingBlocksRegister.BLUE_OBSIDIAN,
+				BuildingBlocksRegister.WEEPING_OBSIDIAN,
+				BuildingBlocksRegister.BLUE_WEEPING_OBSIDIAN,
+				BuildingBlocksRegister.BLUE_CRYING_OBSIDIAN,
+				Blocks.GLOWSTONE
+		};
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		for (int dx = -radius; dx <= radius; dx++)
+		{
+			for (int dy = -radius; dy <= radius; dy++)
+			{
+				for (int dz = -radius; dz <= radius; dz++)
+				{
+					double vx = dx * nx;
+					double vy = dy * ny;
+					double vz = dz * nz;
+					double shape = Math.pow(Math.abs(vx), 1.5D) + Math.pow(Math.abs(vy), 1.5D) + Math.pow(Math.abs(vz), 1.5D);
+					double edge = radius * 0.95D;
+					if (shape > edge + 0.6D || shape < edge - 1.6D)
+					{
+						continue;
+					}
+					cursor.setPos(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+					if (!world.isAirBlock(cursor))
+					{
+						continue;
+					}
+					int roll = random.nextInt(100);
+					Block block;
+					if (roll < 55)
+					{
+						block = palette[0];
+					}
+					else if (roll < 78)
+					{
+						block = palette[1];
+					}
+					else if (roll < 88)
+					{
+						block = palette[2];
+					}
+					else if (roll < 94)
+					{
+						block = palette[3];
+					}
+					else if (roll < 97)
+					{
+						block = palette[4];
+					}
+					else if (roll < 99)
+					{
+						block = palette[5];
+					}
+					else if (roll < 100)
+					{
+						block = palette[6];
+					}
+					else
+					{
+						block = palette[7];
+					}
+					if (block != null && block != Blocks.AIR)
+					{
+						world.setBlockState(cursor, block.getDefaultState(), 2);
+					}
+				}
+			}
+		}
+	}
+
+	private static boolean canGenerateLucis(World world, BlockPos pos)
+	{
+		Block anchor = named("anchor_tree_bark");
+		for (EnumFacing dir : EnumFacing.HORIZONTALS)
+		{
+			Block b = world.getBlockState(pos.offset(dir)).getBlock();
+			if (b == Blocks.NETHERRACK || (anchor != Blocks.AIR && b == anchor))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static void placeFacing(World world, BlockPos pos, Block block, EnumFacing facing)
+	{
+		if (block == null || block == Blocks.AIR || !isAir(world, pos))
+		{
+			return;
+		}
+		IBlockState state = block.getDefaultState();
+		for (IProperty<?> property : state.getPropertyKeys())
+		{
+			if (property.getName().equals("facing") && property instanceof PropertyDirection)
+			{
+				state = state.withProperty((PropertyDirection) property, facing);
+				break;
+			}
+		}
+		world.setBlockState(pos, state, 2);
+	}
+
+	// ------------------------------------------------------------------
+	// Vegetation
+	// ------------------------------------------------------------------
+
+	private static void placeVegetation(String id, World world, BlockPos ground, BlockPos pos, Random random, Def def)
+	{
+		Surface inner;
+		if ("vegetation_mushroom_forrest".equals(id) || "vegetation_mushroom_forrest_edge".equals(id))
+		{
+			inner = Surface.MYCELIUM;
+		}
+		else if ("vegetation_crimson_glowing_woods".equals(id) || "vegetation_old_warped_woods".equals(id))
+		{
+			inner = Surface.NYLIUM;
+		}
+		else if ("vegetation_soul_plain".equals(id) || "vegetation_wart_forest".equals(id)
+				|| "vegetation_wart_forest_edge".equals(id))
+		{
+			inner = Surface.SOUL;
+		}
+		else if ("vegetation_bone_reef".equals(id) || "vegetation_sulfuric_bone_reef".equals(id))
+		{
+			inner = Surface.NYLIUM;
+		}
+		else if ("vegetation_gloomwood_bleached".equals(id))
+		{
+			inner = Surface.SCULK_LIKE;
+		}
+		else if ("vegetation_gloomwood_sculk".equals(id))
+		{
+			inner = Surface.SCULK;
+		}
+		else
+		{
+			inner = Surface.TERRAIN;
+		}
+
+		for (int i = 0; i < def.tries; i++)
+		{
+			int dx = trapezoid(random, def.xz);
+			int dy = trapezoid(random, def.y);
+			int dz = trapezoid(random, def.xz);
+			BlockPos p = pos.add(dx, dy, dz);
+			if (!isAir(world, p))
+			{
+				continue;
+			}
+			BlockPos g = p.down();
+			if (!matchesSurface(world, g, inner))
+			{
+				continue;
+			}
+			if ("vegetation_gloomwood_bleached".equals(id)
+					&& world.getBlockState(g).getBlock() != FunctionalBlocksRegister.BLEACHED_GLOOMSCULK)
+			{
+				continue;
+			}
+			if ("vegetation_gloomwood_sculk".equals(id) && world.getBlockState(g).getBlock() != SCULK)
+			{
+				continue;
+			}
+			placeVegetationEntry(id, world, g, p, random);
+		}
+	}
+
+	private static void placeVegetationEntry(String id, World world, BlockPos ground, BlockPos pos, Random random)
+	{
+		if ("vegetation_crimson_glowing_woods".equals(id))
+		{
+			int roll = random.nextInt(280);
+			if (roll < 120)
+			{
+				setIfAir(world, pos, CRIMSON_ROOTS.getDefaultState());
+			}
+			else if (roll < 200)
+			{
+				setIfAir(world, pos, CRIMSON_FUNGUS.getDefaultState());
+			}
+			else
+			{
+				placeWartSeed(world, pos, random);
+			}
+		}
+		else if ("vegetation_mushroom_forrest".equals(id) || "vegetation_mushroom_forrest_edge".equals(id))
+		{
+			float roll = random.nextFloat();
+			if (roll < 0.2739726F)
+			{
+				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_GRAY_MOLD }, new int[] { 1 });
+			}
+			else if (roll < 0.5205479F)
+			{
+				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_RED_MOLD }, new int[] { 1 });
+			}
+			else if (roll < 0.6575343F)
+			{
+				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_ORANGE_MUSHROOM }, new int[] { 1 });
+			}
+			else if (roll < 0.7397261F)
+			{
+				placeWeighted(world, pos, random, new Block[] { Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM }, new int[] { 1, 1 });
+			}
+			else if (roll < 0.8493151F)
+			{
+				placeWeighted(world, pos, random, new Block[] { CRIMSON_FUNGUS }, new int[] { 1 });
+			}
+			else if (roll < 0.9589041F)
+			{
+				placeWeighted(world, pos, random, new Block[] { WARPED_FUNGUS }, new int[] { 1 });
+			}
+			else
+			{
+				placeWeighted(world, pos, random,
+						new Block[] { PlantsBlocksRegister.SEPIA_BONE_GRASS, PlantsBlocksRegister.BONE_GRASS, VinesPlantsBlocksRegister.JUNGLE_PLANT },
+						new int[] { 1, 1, 1 });
+			}
+		}
+		else if ("vegetation_nether_grasslands".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { BlocksRegister.BLOCK_MAGMA_FLOWER, BlocksRegister.BLOCK_INK_BUSH, Blocks.NETHER_WART,
+							BlocksRegister.BLOCK_NETHER_GRASS, BlocksRegister.BLOCK_BLACK_APPLE, BlocksRegister.BLOCK_WART_SEED },
+					new int[] { 28, 80, 40, 200, 48, 60 });
+		}
+		else if ("vegetation_nether_poor_grassland".equals(id))
+		{
+			float roll = random.nextFloat();
+			if (roll < 0.07017544F)
+			{
+				placeWeighted(world, pos, random, new Block[] { Blocks.NETHER_WART }, new int[] { 1 });
+			}
+			else if (roll < 0.28070176F)
+			{
+				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_MAGMA_FLOWER }, new int[] { 1 });
+			}
+			else if (roll < 0.63157896F)
+			{
+				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_NETHER_GRASS }, new int[] { 1 });
+			}
+			else if (roll < 0.77192984F)
+			{
+				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_INK_BUSH }, new int[] { 1 });
+			}
+			else if (roll < 0.8596491F)
+			{
+				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_BLACK_APPLE }, new int[] { 1 });
+			}
+			else
+			{
+				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_WART_SEED }, new int[] { 1 });
+			}
+		}
+		else if ("vegetation_nether_jungle".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { BlocksRegister.BLOCK_EGG_PLANT, VinesPlantsBlocksRegister.JUNGLE_PLANT,
+							BlocksRegister.BLOCK_MAGMA_FLOWER, PlantsBlocksRegister.FEATHER_FERN },
+					new int[] { 80, 80, 28, 20 });
+		}
+		else if ("vegetation_nether_swampland".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { VinesPlantsBlocksRegister.SOUL_VEIN, PlantsBlocksRegister.SWAMP_GRASS, PlantsBlocksRegister.FEATHER_FERN },
+					new int[] { 80, 200, 80 });
+		}
+		else if ("vegetation_old_swampland".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { VinesPlantsBlocksRegister.SOUL_VEIN, PlantsBlocksRegister.SWAMP_GRASS,
+							SCULK_VEIN == Blocks.AIR ? VinesPlantsBlocksRegister.GLOOMSCULK_VINE : SCULK_VEIN, PlantsBlocksRegister.FEATHER_FERN },
+					new int[] { 80, 100, 40, 80 });
+		}
+		else if ("vegetation_old_warped_woods".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { WARPED_FUNGUS, WARPED_ROOTS },
+					new int[] { 50, 200 });
+		}
+		else if ("vegetation_magma_land".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { DecorBlocksRegister.GEYSER, BlocksRegister.BLOCK_MAGMA_FLOWER },
+					new int[] { 40, 120 });
+		}
+		else if ("vegetation_soul_plain".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { VinesPlantsBlocksRegister.SOUL_VEIN, PlantsBlocksRegister.SOUL_GRASS },
+					new int[] { 80, 200 });
+		}
+		else if ("vegetation_bone_reef".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { PlantsBlocksRegister.BONE_GRASS, PlantsBlocksRegister.FEATHER_FERN, Blocks.AIR },
+					new int[] { 180, 5, 15 });
+		}
+		else if ("vegetation_sulfuric_bone_reef".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { PlantsBlocksRegister.SEPIA_BONE_GRASS },
+					new int[] { 180 });
+		}
+		else if ("vegetation_nether_gravel_desert".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { BlocksRegister.BLOCK_AGAVE, BlocksRegister.BLOCK_BARREL_CACTUS },
+					new int[] { 80, 20 });
+		}
+		else if ("vegetation_wart_forest".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { Blocks.NETHER_WART, BlocksRegister.BLOCK_WART_SEED },
+					new int[] { 120, 60 });
+		}
+		else if ("vegetation_wart_forest_edge".equals(id))
+		{
+			placeWeighted(world, pos, random,
+					new Block[] { Blocks.NETHER_WART, BlocksRegister.BLOCK_WART_SEED, PlantsBlocksRegister.SOUL_GRASS },
+					new int[] { 120, 60, 200 });
+		}
+		else if ("vegetation_gloomwood_bleached".equals(id))
+		{
+			setIfAir(world, pos, PlantsBlocksRegister.PALE_GLOOMGRASS.getDefaultState());
+		}
+		else if ("vegetation_gloomwood_sculk".equals(id))
+		{
+			setIfAir(world, pos, PlantsBlocksRegister.GLOOMGRASS.getDefaultState());
+		}
+	}
+
+	private static void placeWeighted(World world, BlockPos pos, Random random, Block[] blocks, int[] weights)
+	{
+		int total = 0;
+		for (int w : weights)
+		{
+			total += w;
+		}
+		if (total <= 0)
+		{
+			return;
+		}
+		int roll = random.nextInt(total);
+		Block selected = null;
+		for (int i = 0; i < blocks.length; i++)
+		{
+			roll -= weights[i];
+			if (roll < 0)
+			{
+				selected = blocks[i];
+				break;
+			}
+		}
+		if (selected == null || selected == Blocks.AIR)
+		{
+			return;
+		}
+		if (selected == BlocksRegister.BLOCK_EGG_PLANT)
+		{
+			BNWorldGenerator.eggPlantGen.generate(world, pos, random);
+		}
+		else if (selected == BlocksRegister.BLOCK_INK_BUSH)
+		{
+			BNWorldGenerator.inkBushGen.generate(world, pos, random);
+		}
+		else if (selected == BlocksRegister.BLOCK_BLACK_APPLE)
+		{
+			BNWorldGenerator.blackAppleGen.generate(world, pos, random);
+		}
+		else if (selected == BlocksRegister.BLOCK_MAGMA_FLOWER)
+		{
+			BNWorldGenerator.magmaFlowerGen.generate(world, pos, random);
+		}
+		else if (selected == BlocksRegister.BLOCK_ORANGE_MUSHROOM)
+		{
+			BNWorldGenerator.orangeMushroomGen.generate(world, pos, random);
+		}
+		else if (selected == BlocksRegister.BLOCK_RED_MOLD)
+		{
+			BNWorldGenerator.redMoldGen.generate(world, pos, random);
+		}
+		else if (selected == BlocksRegister.BLOCK_GRAY_MOLD)
+		{
+			BNWorldGenerator.grayMoldGen.generate(world, pos, random);
+		}
+		else if (selected == BlocksRegister.BLOCK_WART_SEED)
+		{
+			placeWartSeed(world, pos, random);
+		}
+		else
+		{
+			setIfAir(world, pos, randomAgeState(selected, random));
+		}
+	}
+
+	private static void placeWartSeed(World world, BlockPos pos, Random random)
+	{
+		Block seed = BlocksRegister.BLOCK_WART_SEED;
+		if (seed == null || seed == Blocks.AIR)
+		{
+			return;
+		}
+		IBlockState state = seed.getDefaultState();
+		if (state.getPropertyKeys().contains(BlockDirectional.FACING))
+		{
+			state = state.withProperty(BlockDirectional.FACING, EnumFacing.UP);
+		}
+		setIfAir(world, pos, state);
+	}
+
+	private static IBlockState randomAgeState(Block block, Random random)
+	{
+		IBlockState state = block.getDefaultState();
+		for (IProperty<?> property : state.getPropertyKeys())
+		{
+			if (property.getName().equals("age") && property instanceof PropertyInteger)
+			{
+				PropertyInteger age = (PropertyInteger) property;
+				int max = age.getAllowedValues().size() - 1;
+				return state.withProperty(age, random.nextInt(Math.min(4, max + 1)));
+			}
+		}
+		return state;
+	}
+
+	// ------------------------------------------------------------------
+	// Ores
+	// ------------------------------------------------------------------
+
+	private static void placeOreVein(World world, BlockPos origin, Random random, String id)
+	{
+		int size;
+		float discard;
+		Block ore;
+		Block target;
+		if ("cincinnasite_ore".equals(id))
+		{
+			size = 8;
+			discard = 0F;
+			ore = BlocksRegister.BLOCK_CINCINNASITE_ORE;
+			target = Blocks.NETHERRACK;
+		}
+		else if ("nether_ruby_ore".equals(id))
+		{
+			size = 8;
+			discard = 0F;
 			ore = BuildingBlocksRegister.NETHER_RUBY_ORE;
+			target = Blocks.NETHERRACK;
+		}
+		else if ("nether_ruby_rare_ore".equals(id))
+		{
+			size = 12;
+			discard = 0F;
+			ore = BuildingBlocksRegister.NETHER_RUBY_ORE;
+			target = Blocks.NETHERRACK;
+		}
+		else if ("nether_ruby_large_ore".equals(id))
+		{
+			size = 5;
+			discard = 0.1F;
+			ore = BuildingBlocksRegister.NETHER_RUBY_ORE;
+			target = Blocks.NETHERRACK;
+		}
+		else if ("nether_ruby_soul_ore".equals(id))
+		{
+			size = 5;
+			discard = 0.1F;
+			ore = BuildingBlocksRegister.NETHER_RUBY_ORE;
+			target = SOUL_SOIL == Blocks.AIR ? Blocks.SOUL_SAND : SOUL_SOIL;
+		}
+		else if ("nether_lapis_ore".equals(id))
+		{
+			size = 4;
+			discard = 0F;
+			ore = BuildingBlocksRegister.NETHER_LAPIS_ORE;
+			target = Blocks.NETHERRACK;
+		}
+		else if ("nether_redstone_ore".equals(id))
+		{
+			size = 16;
+			discard = 0.3F;
+			ore = BuildingBlocksRegister.NETHER_REDSTONE_ORE;
+			target = Blocks.NETHERRACK;
+		}
+		else
+		{
+			return;
 		}
 		if (ore == null || ore == Blocks.AIR)
 		{
 			return;
 		}
+		int x = origin.getX();
+		int y = origin.getY();
+		int z = origin.getZ();
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-		int cluster = 2 + random.nextInt(4);
-		for (int i = 0; i < cluster * 4; i++)
+		for (int i = 0; i < size; i++)
 		{
-			int ox = random.nextInt(5) - 2;
-			int oy = random.nextInt(5) - 2;
-			int oz = random.nextInt(5) - 2;
-			cursor.setPos(x + ox, y + oy, z + oz);
-			if (cursor.getY() > 4 && cursor.getY() < 124
-					&& world.getBlockState(cursor).getBlock() == Blocks.NETHERRACK)
+			cursor.setPos(x, y, z);
+			Block current = world.getBlockState(cursor).getBlock();
+			boolean matches = current == target;
+			if (!matches && "nether_ruby_soul_ore".equals(id))
 			{
-				world.setBlockState(cursor, ore.getDefaultState(), 2);
+				matches = current == Blocks.SOUL_SAND || current == SOUL_SOIL;
 			}
-		}
-	}
-
-	private static void placeBones(World world, BlockPos floor, Random random, Block boneBlock)
-	{
-		int height = 1 + random.nextInt(3);
-		for (int i = 0; i < height; i++)
-		{
-			BlockPos pos = floor.up(1 + i);
-			if (!isAir(world, pos))
+			if (matches)
+			{
+				boolean skip = false;
+				if (discard > 0F && random.nextFloat() < discard)
+				{
+					for (EnumFacing dir : EnumFacing.values())
+					{
+						if (isAir(world, cursor.offset(dir)))
+						{
+							skip = true;
+							break;
+						}
+					}
+				}
+				if (!skip)
+				{
+					world.setBlockState(cursor, ore.getDefaultState(), 2);
+				}
+			}
+			x += random.nextInt(3) - 1;
+			y += random.nextInt(3) - 1;
+			z += random.nextInt(3) - 1;
+			if (y < MIN_Y || y > MAX_Y)
 			{
 				break;
 			}
-			world.setBlockState(pos, boneBlock.getDefaultState(), 2);
 		}
 	}
 
-	private static void placeSoulSandstonePatch(World world, BlockPos floor, Random random)
+	// ------------------------------------------------------------------
+	// Surface predicates and helpers
+	// ------------------------------------------------------------------
+
+	private static boolean isTerrain(Block b)
 	{
-		for (int dx = -2; dx <= 2; dx++)
-		{
-			for (int dz = -2; dz <= 2; dz++)
-			{
-				if (dx * dx + dz * dz > 5 || random.nextInt(3) == 0)
-				{
-					continue;
-				}
-				BlockPos pos = findFloorNear(world, floor.getX() + dx, floor.getY(), floor.getZ() + dz);
-				if (pos != null && world.getBlockState(pos).getBlock() == Blocks.SOUL_SAND)
-				{
-					world.setBlockState(pos, BuildingBlocksRegister.SOUL_SANDSTONE.getDefaultState(), 2);
-				}
-			}
-		}
+		return b == Blocks.NETHERRACK || b == Blocks.SOUL_SAND || b == SOUL_SOIL || b == Blocks.GRAVEL
+				|| b == Blocks.SAND || b == Blocks.MAGMA
+				|| b == BASALT || b == BLACKSTONE || b == DEEPSLATE
+				|| b == CRIMSON_NYLIUM || b == WARPED_NYLIUM
+				|| b == Blocks.MYCELIUM || b == BlocksRegister.BLOCK_NETHER_MYCELIUM
+				|| b == BlocksRegister.BLOCK_NETHERRACK_MOSS
+				|| b == PlantsBlocksRegister.JUNGLE_GRASS || b == PlantsBlocksRegister.MUSHROOM_GRASS
+				|| b == PlantsBlocksRegister.SEPIA_MUSHROOM_GRASS || b == PlantsBlocksRegister.SWAMPLAND_GRASS
+				|| b == FunctionalBlocksRegister.BLEACHED_GLOOMSCULK || b == FunctionalBlocksRegister.VEINED_GLOOMSCULK
+				|| b == FunctionalBlocksRegister.MOLTEN_GLOOMSCULK || b == SCULK
+				|| b == BuildingBlocksRegister.SOUL_SANDSTONE || b == FunctionalBlocksRegister.VEINED_SAND;
 	}
 
-	private static void placeStack(World world, BlockPos floor, Block block, int height, Random random)
+	private static boolean isSoulGround(Block b)
 	{
-		if (block == null || block == Blocks.AIR)
-		{
-			return;
-		}
-		for (int i = 0; i < height; i++)
-		{
-			BlockPos pos = floor.up(1 + i);
-			if (!isAir(world, pos))
-			{
-				break;
-			}
-			world.setBlockState(pos, block.getDefaultState(), 2);
-		}
+		return b == Blocks.SOUL_SAND || b == SOUL_SOIL || b == FunctionalBlocksRegister.VEINED_SAND
+				|| b == FunctionalBlocksRegister.FARMLAND;
 	}
 
-	private static void placePatch(World world, BlockPos floor, IBlockState state, Random random, int radius)
+	private static boolean isMycelium(Block b)
 	{
-		for (int dx = -radius; dx <= radius; dx++)
-		{
-			for (int dz = -radius; dz <= radius; dz++)
-			{
-				if (dx * dx + dz * dz > radius * radius || random.nextInt(3) == 0)
-				{
-					continue;
-				}
-				BlockPos pos = findFloorNear(world, floor.getX() + dx, floor.getY(), floor.getZ() + dz);
-				if (pos != null && isAir(world, pos.up()))
-				{
-					world.setBlockState(pos.up(), state, 2);
-				}
-			}
-		}
+		return b == BlocksRegister.BLOCK_NETHER_MYCELIUM || b == Blocks.MYCELIUM;
 	}
 
-	private static BlockPos findFloor(World world, int x, int y, int z)
+	private static boolean isNylium(Block b)
 	{
-		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-		int top = Math.min(123, y + 4);
-		int bottom = Math.max(6, y - 14);
-		for (int wy = top; wy >= bottom; wy--)
-		{
-			cursor.setPos(x, wy, z);
-			IBlockState state = world.getBlockState(cursor);
-			if (isSolid(state) && isAir(world, cursor.up()))
-			{
-				return cursor.toImmutable();
-			}
-		}
-		return null;
+		return b == CRIMSON_NYLIUM || b == WARPED_NYLIUM
+				|| b == PlantsBlocksRegister.JUNGLE_GRASS || b == PlantsBlocksRegister.MUSHROOM_GRASS
+				|| b == PlantsBlocksRegister.SEPIA_MUSHROOM_GRASS || b == PlantsBlocksRegister.SWAMPLAND_GRASS;
 	}
 
-	private static BlockPos findFloorNear(World world, int x, int y, int z)
+	private static boolean isSculkLike(Block b)
 	{
-		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-		int top = Math.min(123, y + 3);
-		int bottom = Math.max(6, y - 4);
-		for (int wy = top; wy >= bottom; wy--)
-		{
-			cursor.setPos(x, wy, z);
-			IBlockState state = world.getBlockState(cursor);
-			if (isSolid(state) && isAir(world, cursor.up()))
-			{
-				return cursor.toImmutable();
-			}
-		}
-		return null;
+		return b == SCULK || b == FunctionalBlocksRegister.BLEACHED_GLOOMSCULK
+				|| b == FunctionalBlocksRegister.VEINED_GLOOMSCULK || b == FunctionalBlocksRegister.MOLTEN_GLOOMSCULK
+				|| b == FunctionalBlocksRegister.GLOOMSCULK_GEODE;
 	}
 
-	private static BlockPos findCeiling(World world, int x, int y, int z)
+	private static boolean matchesSurface(World world, BlockPos pos, Surface surface)
 	{
-		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-		int bottom = Math.max(7, y - 4);
-		int top = Math.min(123, y + 16);
-		for (int wy = bottom; wy <= top; wy++)
+		IBlockState state = world.getBlockState(pos);
+		if (!state.getMaterial().isSolid())
 		{
-			cursor.setPos(x, wy, z);
-			IBlockState state = world.getBlockState(cursor);
-			if (isSolid(state) && isAir(world, cursor.down()))
-			{
-				return cursor.toImmutable();
-			}
+			return false;
 		}
-		return null;
-	}
-
-	private static BlockPos findWall(World world, int x, int y, int z)
-	{
-		BlockPos pos = new BlockPos(x, y, z);
-		if (!isAir(world, pos))
+		Block b = state.getBlock();
+		switch (surface)
 		{
-			return null;
+			case TERRAIN:
+				return isTerrain(b);
+			case SOUL:
+				return isSoulGround(b);
+			case MYCELIUM:
+				return isMycelium(b);
+			case NYLIUM:
+				return isNylium(b);
+			case SCULK_LIKE:
+				return isSculkLike(b);
+			case SCULK:
+				return b == SCULK;
+			default:
+				return true;
 		}
-		if (isSolid(world.getBlockState(pos.north())))
-		{
-			return pos.north().offset(net.minecraft.util.EnumFacing.SOUTH);
-		}
-		if (isSolid(world.getBlockState(pos.south())))
-		{
-			return pos;
-		}
-		if (isSolid(world.getBlockState(pos.east())))
-		{
-			return pos;
-		}
-		if (isSolid(world.getBlockState(pos.west())))
-		{
-			return pos;
-		}
-		return null;
 	}
 
 	private static boolean isSolid(IBlockState state)
 	{
-		return state.getMaterial().isSolid() && !state.getMaterial().isReplaceable();
+		return state.getMaterial().isSolid();
 	}
 
 	private static boolean isAir(World world, BlockPos pos)
 	{
-		return world.getBlockState(pos).getBlock() == Blocks.AIR;
+		return world.isAirBlock(pos);
 	}
 
 	private static void setIfAir(World world, BlockPos pos, IBlockState state)
 	{
-		if (isAir(world, pos))
+		if (world.isAirBlock(pos))
 		{
 			world.setBlockState(pos, state, 2);
 		}
+	}
+
+	private static boolean hasFeature(World world, BlockPos pos, String id)
+	{
+		NetherBiome biome = BNWorldGenerator.getBiome(world, pos);
+		return biome != null && biome.hasExtraFeature(id);
+	}
+
+	private static boolean isNextToLava(World world, BlockPos pos)
+	{
+		for (EnumFacing dir : EnumFacing.values())
+		{
+			Block b = world.getBlockState(pos.offset(dir)).getBlock();
+			if (b == Blocks.LAVA || b == Blocks.FLOWING_LAVA)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static BlockPos findFloorBelow(World world, BlockPos pos)
+	{
+		for (int y = pos.getY(); y >= MIN_Y; y--)
+		{
+			BlockPos p = new BlockPos(pos.getX(), y, pos.getZ());
+			if (isSolid(world.getBlockState(p)) && isAir(world, p.up()))
+			{
+				return p;
+			}
+		}
+		return null;
+	}
+
+	private static int biasedToBottom(Random random, int min, int max)
+	{
+		int range = max - min + 1;
+		if (range <= 1)
+		{
+			return min;
+		}
+		int a = random.nextInt(range);
+		int b = random.nextInt(range);
+		return min + Math.min(a, b);
+	}
+
+	private static int clampedNormal(Random random, float mean, float dev, int min, int max)
+	{
+		int value = Math.round((float) (random.nextGaussian() * dev + mean));
+		if (value < min)
+		{
+			value = min;
+		}
+		if (value > max)
+		{
+			value = max;
+		}
+		return value;
+	}
+
+	private static int trapezoid(Random random, int radius)
+	{
+		int range = radius * 2 + 1;
+		return -radius + (random.nextInt(range) + random.nextInt(range)) / 2;
+	}
+
+	private static boolean noiseAbove(World world, BlockPos pos, float threshold, float scaleXZ, float scaleY)
+	{
+		// Same frequency layout as the vanilla gravel noise (first octave 1/256) with the
+		// scale_xz / scale_y multipliers used by the placed feature noise_filter.
+		double value = NOISE.get(
+				pos.getX() * scaleXZ / 256.0D,
+				pos.getY() * scaleY / 256.0D,
+				pos.getZ() * scaleXZ / 256.0D);
+		return value > threshold;
 	}
 }

@@ -1,29 +1,69 @@
 {
-    "criteria":  {
-                     "completed":  {
-                                       "trigger":  "minecraft:inventory_changed",
-                                       "conditions":  {
-                                                          "items":  [
-                                                                        {
-                                                                            "item":  "betternether:blue_crying_obsidian"
-                                                                        }
-                                                                    ]
-                                                      }
-                                   }
-                 },
-    "parent":  "betternether:blue_obsidian",
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.make_crying.description"
-                                    },
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:blue_crying_obsidian"
-                             },
-                    "announce_to_chat":  false,
-                    "title":  {
-                                  "translate":  "advancements.betternether.make_crying.title"
-                              },
-                    "frame":  "goal"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:blue_weeping_obsidian"
+    },
+    "title": {
+      "translate": "advancements.betternether.make_crying.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.make_crying.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "betternether:blue_obsidian",
+  "criteria": {
+    "made_blue_crying": {
+      "trigger": "betternether:convert_by_lightning",
+      "conditions": {
+        "item": {
+          "item": "betternether:blue_crying_obsidian"
+        }
+      }
+    },
+    "made_crying": {
+      "trigger": "betternether:convert_by_lightning",
+      "conditions": {
+        "item": {
+          "item": "betternether:blue_weeping_obsidian"
+        }
+      }
+    },
+    "made_blue_weeping": {
+      "trigger": "betternether:convert_by_lightning",
+      "conditions": {
+        "item": {
+          "item": "retrofuturenetherupdate:crying_obsidian"
+        }
+      }
+    },
+    "made_weeping": {
+      "trigger": "betternether:convert_by_lightning",
+      "conditions": {
+        "item": {
+          "item": "betternether:weeping_obsidian"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "made_blue_crying"
+    ],
+    [
+      "made_crying"
+    ],
+    [
+      "made_blue_weeping"
+    ],
+    [
+      "made_weeping"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  }
 }

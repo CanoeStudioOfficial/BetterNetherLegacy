@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "particle": "betternether:blocks/willow_bark_mossy",
+        "down": "betternether:blocks/willow_log_top",
+        "up": "betternether:blocks/willow_log_top",
+        "north": "betternether:blocks/willow_bark_mossy",
+        "east": "betternether:blocks/willow_bark_mossy",
+        "south": "betternether:blocks/willow_bark_mossy",
+        "west": "betternether:blocks/willow_bark_mossy"
+    }
+}

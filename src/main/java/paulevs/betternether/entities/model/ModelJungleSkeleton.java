@@ -4,37 +4,30 @@ import java.util.Random;
 
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.MathHelper;
 
+/**
+ * 对应高版本 ModelJungleSkeleton：在原版骷髅模型头部添加 4 片固定角度的树叶。
+ */
 public class ModelJungleSkeleton extends ModelBiped
 {
-	private final ModelRenderer[] leaves = new ModelRenderer[8];
-	private final Random rand = new Random(1234L);
+	private static final float ANGLE45 = (float) Math.PI * 0.25F;
+	private static final float ANGLE90 = (float) Math.PI * 0.5F;
+	private static final float BOUND_MIN = ANGLE90 * 2F / 3F;
+	private static final float BOUND_MAX = ANGLE90 * 4F / 5F;
 
 	public ModelJungleSkeleton()
 	{
 		super();
-		for (int i = 0; i < 8; i++)
+		Random random = new Random(130520220100L);
+		for (int i = 0; i < 4; i++)
 		{
+			float angle = ANGLE45 + (i / 4F) * (float) (Math.PI * 2.0D);
 			ModelRenderer leaf = new ModelRenderer(this, 24, 0);
-			double angle = i * Math.PI * 2.0D / 8.0D;
 			leaf.setRotationPoint((float) -Math.sin(angle), -8.0F, (float) -Math.cos(angle));
 			leaf.addBox(-3.0F, -8.0F, 0.0F, 6, 8, 0);
-			leaf.rotateAngleX = -0.4F + rand.nextFloat() * 0.8F;
-			leaf.rotateAngleY = (float) angle;
+			leaf.rotateAngleX = BOUND_MIN + random.nextFloat() * (BOUND_MAX - BOUND_MIN);
+			leaf.rotateAngleY = angle;
 			this.bipedHead.addChild(leaf);
-			this.leaves[i] = leaf;
-		}
-	}
-
-	@Override
-	public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, Entity entityIn)
-	{
-		super.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor, entityIn);
-		for (int i = 0; i < 8; i++)
-		{
-			this.leaves[i].rotateAngleX = MathHelper.cos(ageInTicks * 0.08F + i) * 0.2F - 0.2F;
 		}
 	}
 }

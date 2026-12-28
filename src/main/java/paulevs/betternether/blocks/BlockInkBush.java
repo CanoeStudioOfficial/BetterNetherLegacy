@@ -8,6 +8,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import paulevs.betternether.config.ConfigLoader;
@@ -33,14 +35,19 @@ public class BlockInkBush extends BlockCommonPlant
 	}
 
 	@Override
-	public Item getItemDropped(IBlockState state, Random rand, int fortune)
+	protected void addPlantDrops(NonNullList<ItemStack> drops, IBlockState state, Random rand)
 	{
-		return Item.getItemFromBlock(BlocksRegister.BLOCK_INK_BUSH_SEED);
+		Item seed = Item.getItemFromBlock(BlocksRegister.BLOCK_INK_BUSH_SEED);
+		drops.add(new ItemStack(seed));
+		if (state.getValue(AGE) >= 3)
+		{
+			drops.add(new ItemStack(seed, 2 + rand.nextInt(3)));
+		}
 	}
 
 	@Override
-	public int quantityDropped(Random random)
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
 	{
-		return 1 + random.nextInt(5);
+		return false;
 	}
 }

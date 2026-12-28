@@ -2,6 +2,8 @@ package paulevs.betternether.proxy;
 
 import com.canoestudio.retrofuturecore.wood.client.WoodSignRenderer;
 
+import net.minecraft.world.World;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
@@ -18,6 +20,7 @@ import paulevs.betternether.blocks.StructuresBlocksRegister;
 import paulevs.betternether.blocks.StalagnateWartBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.blocks.WoodsBlocksRegister;
+import paulevs.betternether.client.particle.ObsidianParticleSprites;
 import paulevs.betternether.entities.render.EntityRenderRegister;
 import paulevs.betternether.items.ItemsRegister;
 import paulevs.betternether.items.BoatsRegister;
@@ -30,6 +33,7 @@ public class ClientProxy extends CommonProxy
 	public void preInit(FMLPreInitializationEvent event)
 	{
 		super.preInit(event);
+		MinecraftForge.EVENT_BUS.register(ObsidianParticleSprites.class);
 		EntityRenderRegister.register();
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHSign.class, new WoodSignRenderer());
 	}
@@ -60,5 +64,11 @@ public class ClientProxy extends CommonProxy
 	public void postInit(FMLPostInitializationEvent event)
 	{
 		super.postInit(event);
+	}
+
+	@Override
+	public void spawnObsidianDrip(World world, double x, double y, double z, int variant)
+	{
+		ObsidianParticleSprites.spawnHang(world, x, y, z, variant);
 	}
 }

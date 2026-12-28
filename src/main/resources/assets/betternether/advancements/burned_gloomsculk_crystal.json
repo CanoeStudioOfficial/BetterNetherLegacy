@@ -1,16 +1,23 @@
 {
   "display": {
-    "description": "Burn a Gloomsculk Crystal as fuel",
-    "frame": "goal",
     "icon": {
       "item": "betternether:gloomsculk_geode_crystal"
     },
-    "title": "Gem of a Fire"
+    "title": {
+      "translate": "advancements.betternether.burned_gloomsculk_crystal.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.burned_gloomsculk_crystal.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
   },
   "parent": "betternether:disturbed_wisp",
   "criteria": {
     "burned_crystal": {
-      "trigger": "minecraft:impossible"
+      "trigger": "betternether:burned_gloomsculk_crystal"
     }
   },
   "requirements": [

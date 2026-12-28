@@ -3,6 +3,7 @@ package paulevs.betternether.biomes;
 import java.util.Random;
 
 import net.minecraft.block.BlockNetherWart;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -31,27 +32,20 @@ public class NetherWartForest extends NetherBiome
 	}
 	
 	@Override
-	public void genSurfColumn(World world, BlockPos pos, Random random)
-	{
-		if (world.getBlockState(pos).getBlock() == Blocks.NETHERRACK)
-		{
-			switch(random.nextInt(3))
-			{
-			case 0:
-			case 1:
-				world.setBlockState(pos, Blocks.SOUL_SAND.getDefaultState());
-				break;
-			case 2:
-				if (BlocksRegister.BLOCK_NETHERRACK_MOSS != Blocks.AIR)
-					world.setBlockState(pos, BlocksRegister.BLOCK_NETHERRACK_MOSS.getDefaultState());
-				break;
-			}
-			for (int i = 1; i < 1 + random.nextInt(3); i++)
-			{
-				BlockPos p2 = pos.down(i);
-				if (p2.getY() > -1 && random.nextInt(3) == 0 && world.getBlockState(p2).getBlock() == Blocks.NETHERRACK)
-					world.setBlockState(p2, Blocks.SOUL_SAND.getDefaultState());
-			}
+	public void genSurfColumn(World world, BlockPos pos, Random random) {
+		IBlockState top = BiomeSurfaceRules.pickNoise(pos, 0.055D,
+				BiomeSurfaceRules.soulSoil(), net.minecraft.init.Blocks.SOUL_SAND.getDefaultState(),
+				BlocksRegister.BLOCK_NETHERRACK_MOSS.getDefaultState(), net.minecraft.init.Blocks.SOUL_SAND.getDefaultState(),
+				net.minecraft.init.Blocks.NETHERRACK.getDefaultState());
+		BiomeSurfaceRules.setFloor(world, pos, top);
+		for (int i = 1; i <= 4; i++) {
+			BlockPos below = pos.down(i);
+			IBlockState sub = BiomeSurfaceRules.pickNoise(below, 0.055D,
+					paulevs.betternether.blocks.BuildingBlocksRegister.SOUL_SANDSTONE.getDefaultState(),
+					net.minecraft.init.Blocks.SOUL_SAND.getDefaultState(),
+					net.minecraft.init.Blocks.NETHERRACK.getDefaultState());
+			BiomeSurfaceRules.setFloor(world, below, sub);
 		}
 	}
 }
+

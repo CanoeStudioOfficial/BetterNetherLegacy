@@ -70,6 +70,18 @@ public class BlockNetherGrass extends BlockBush implements net.minecraftforge.co
     {
         return 0;
     }
+
+	@Override
+	protected boolean canSilkHarvest()
+	{
+		return true;
+	}
+
+	@Override
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
+	{
+		return false;
+	}
 	
 	@Override
 	public Block.EnumOffsetType getOffsetType()

@@ -1,29 +1,35 @@
 {
-    "criteria":  {
-                     "completed":  {
-                                       "trigger":  "minecraft:inventory_changed",
-                                       "conditions":  {
-                                                          "items":  [
-                                                                        {
-                                                                            "item":  "betternether:cincinnasite_ingot"
-                                                                        }
-                                                                    ]
-                                                      }
-                                   }
-                 },
-    "parent":  "betternether:root",
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.cincinnasite_ore.description"
-                                    },
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:cincinnasite_ingot"
-                             },
-                    "announce_to_chat":  false,
-                    "title":  {
-                                  "translate":  "advancements.betternether.cincinnasite_ore.title"
-                              },
-                    "frame":  "task"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:cincinnasite_ingot"
+    },
+    "title": {
+      "translate": "advancements.betternether.cincinnasite_ore.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.cincinnasite_ore.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "betternether:enter_nether",
+  "criteria": {
+    "cincinnasite_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cincinnasite_ore"
+    ]
+  ]
 }

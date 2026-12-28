@@ -95,7 +95,7 @@ public class BlockStalagnateSeed extends Block implements IGrowable
 
 		super.updateTick(worldIn, pos, state, random);
 		if (!ConfigLoader.isTerrain(worldIn.getBlockState(pos.up()).getBlock()))
-			worldIn.destroyBlock(pos, true);
+			worldIn.setBlockToAir(pos);
 		else if (TerrainGen.saplingGrowTree(worldIn, random, pos) && random.nextInt(16) == 0 && canGrow(worldIn, pos, state, false))
 			grow(worldIn, random, pos, state);
     }
@@ -130,7 +130,7 @@ public class BlockStalagnateSeed extends Block implements IGrowable
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
     {
 		if (!canPlaceBlockAt(worldIn, pos))
-			worldIn.destroyBlock(pos, true);
+			worldIn.setBlockToAir(pos);
     }
 	
 	@Override

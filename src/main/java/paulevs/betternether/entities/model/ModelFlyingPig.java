@@ -94,15 +94,55 @@ public class ModelFlyingPig extends ModelBase
 	@Override
 	public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, Entity entityIn)
 	{
-		this.head.rotateAngleY = netHeadYaw * 0.017453292F;
-		this.head.rotateAngleX = headPitch * 0.017453292F;
-		float flap = MathHelper.cos(ageInTicks * 0.5F) * 0.5F;
-		this.rightWing.rotateAngleZ = flap;
-		this.leftWing.rotateAngleZ = -flap;
-		this.rightWingTip.rotateAngleZ = flap * 0.8F;
-		this.leftWingTip.rotateAngleZ = -flap * 0.8F;
-		this.tail.rotateAngleX = MathHelper.cos(ageInTicks * 0.3F) * 0.15F;
-		this.legA.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F) * limbSwingAmount * 0.5F;
-		this.legB.rotateAngleX = -MathHelper.cos(limbSwing * 0.6662F) * limbSwingAmount * 0.5F;
+		boolean roosting = entityIn instanceof paulevs.betternether.entities.EntityFlyingPig
+				&& ((paulevs.betternether.entities.EntityFlyingPig) entityIn).isRoosting();
+		if (roosting)
+		{
+			this.head.rotateAngleX = headPitch * 0.017453292F;
+			this.head.rotateAngleY = 3.1415927F - netHeadYaw * 0.017453292F;
+			this.head.rotateAngleZ = 3.1415927F;
+
+			this.body.rotateAngleX = 3.1415927F;
+			this.rightWing.rotateAngleX = 0.0F;
+			this.rightWing.rotateAngleY = -1.2566371F;
+			this.rightWingTip.rotateAngleY = 2.8F;
+			this.leftWing.rotateAngleX = this.rightWing.rotateAngleX;
+			this.leftWing.rotateAngleY = -this.rightWing.rotateAngleY;
+			this.leftWingTip.rotateAngleY = -this.rightWingTip.rotateAngleY;
+
+			this.head.setRotationPoint(0.0F, 25.0F, 0.0F);
+			this.body.setRotationPoint(0.0F, 24.0F, 0.0F);
+
+			this.legA.rotateAngleX = 0.0F;
+			this.legB.rotateAngleX = 0.0F;
+			this.tail.rotateAngleX = 0.1F;
+
+			this.legA.setRotationPoint(1.5F, 15.0F, -3.0F);
+			this.legB.setRotationPoint(-4.5F, 15.0F, -3.0F);
+		}
+		else
+		{
+			this.head.rotateAngleX = headPitch * 0.017453292F;
+			this.head.rotateAngleY = netHeadYaw * 0.017453292F;
+			this.head.rotateAngleZ = 0.0F;
+
+			this.body.rotateAngleX = 0.7853982F + MathHelper.cos(ageInTicks * 0.1F) * 0.15F;
+			this.body.rotateAngleY = 0.0F;
+			this.body.rotateAngleZ = 0.0F;
+			this.rightWing.rotateAngleY = MathHelper.cos(ageInTicks * 0.4F) * 3.1415927F * 0.25F;
+			this.leftWing.rotateAngleY = -this.rightWing.rotateAngleY;
+			this.rightWingTip.rotateAngleY = this.rightWing.rotateAngleY * 0.75F;
+			this.leftWingTip.rotateAngleY = -this.rightWing.rotateAngleY * 0.75F;
+			this.tail.rotateAngleX = MathHelper.cos(ageInTicks * 0.3F) * 0.25F;
+
+			this.legA.rotateAngleX = -this.body.rotateAngleX + MathHelper.sin(ageInTicks * 0.05F) * 0.1F;
+			this.legB.rotateAngleX = -this.body.rotateAngleX + MathHelper.cos(ageInTicks * 0.05F) * 0.1F;
+
+			this.head.setRotationPoint(0.0F, 8.0F, 0.0F);
+			this.body.setRotationPoint(0.0F, 8.0F, 0.0F);
+
+			this.legA.setRotationPoint(1.5F, 15.0F, -4.0F);
+			this.legB.setRotationPoint(-4.5F, 15.0F, -4.0F);
+		}
 	}
 }

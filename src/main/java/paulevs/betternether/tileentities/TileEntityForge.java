@@ -36,7 +36,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import paulevs.betternether.advancements.ForgeResultSlot;
 import paulevs.betternether.blocks.BlockCincinnasiteForge;
+import paulevs.betternether.blocks.BlocksRegister;
 
 public class TileEntityForge extends TileEntityFurnace
 {
@@ -547,7 +549,15 @@ public class TileEntityForge extends TileEntityFurnace
 
 	public Container createContainer(InventoryPlayer playerInventory, EntityPlayer playerIn)
 	{
-		return new ContainerFurnace(playerInventory, this);
+		ContainerFurnace container = new ContainerFurnace(playerInventory, this);
+		if (this.getBlockType() == BlocksRegister.BLOCK_CINCINNASITE_FORGE)
+		{
+			ForgeResultSlot slot = new ForgeResultSlot(playerInventory.player, this, 2, 116, 35);
+			slot.slotNumber = 2;
+			container.inventorySlots.set(2, slot);
+			container.inventoryItemStacks.set(2, ItemStack.EMPTY);
+		}
+		return container;
 	}
 
 	public int getField(int id)

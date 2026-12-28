@@ -1,7 +1,10 @@
 {
-    "variants":  {
-                     "normal":  {
-                                    "model":  "betternether:willow_branch_middle"
-                                }
-                 }
+    "variants": {
+        "shape=middle": {
+            "model": "betternether:willow_branch_middle"
+        },
+        "shape=end": {
+            "model": "betternether:willow_branch_end"
+        }
+    }
 }

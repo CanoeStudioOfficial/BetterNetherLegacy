@@ -39,44 +39,21 @@ public class BlockLucisMushroom extends Block
 	}
 
 	@Override
-	public Item getItemDropped(IBlockState state, Random rand, int fortune)
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
 	{
-		return Items.GLOWSTONE_DUST;
-	}
-
-	@Override
-	public int quantityDropped(Random random)
-	{
-		return random.nextInt(3);
+		Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		drops.add(new ItemStack(Item.getItemFromBlock(BlocksRegister.BLOCK_LUCIS_SPORE)));
+		Item pile = net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.getValue(new net.minecraft.util.ResourceLocation("betternether", "glowstone_pile"));
+		if (pile != null && pile != Items.AIR)
+		{
+			drops.add(new ItemStack(pile, 2 + rand.nextInt(3)));
+		}
 	}
 
 	@Override
 	public ItemStack getItem(World worldIn, BlockPos pos, IBlockState state)
 	{
 		return new ItemStack(BlocksRegister.BLOCK_LUCIS_SPORE);
-	}
-
-	@Override
-	public void onPlayerDestroy(World worldIn, BlockPos pos, IBlockState state)
-	{
-		if (!worldIn.isRemote && worldIn.rand.nextBoolean())
-			spawnSeeds(worldIn, pos);
-		worldIn.destroyBlock(pos, true);
-	}
-
-	@Override
-	public void onBlockExploded(World worldIn, BlockPos pos, Explosion explosionIn)
-	{
-		if (!worldIn.isRemote && worldIn.rand.nextInt(4) == 0)
-			spawnSeeds(worldIn, pos);
-		worldIn.destroyBlock(pos, true);
-	}
-
-	private void spawnSeeds(World world, BlockPos pos)
-	{
-		ItemStack drop = new ItemStack(BlocksRegister.BLOCK_LUCIS_SPORE, 1);
-		EntityItem itemEntity = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
-		world.spawnEntity(itemEntity);
 	}
 
 	public static enum EnumShape implements IStringSerializable

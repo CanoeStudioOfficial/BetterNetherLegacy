@@ -1,7 +1,18 @@
 {
-    "variants":  {
-                     "normal":  {
-                                    "model":  "betternether:lumabus_vine"
-                                }
-                 }
+    "variants": {
+        "shape=top": {
+            "model": "betternether:lumabus_roots"
+        },
+        "shape=middle": [
+            {
+                "model": "betternether:lumabus_vine"
+            },
+            {
+                "model": "betternether:lumabus_vine_mirrored"
+            }
+        ],
+        "shape=bottom": {
+            "model": "betternether:lumabus_bulb_1"
+        }
+    }
 }

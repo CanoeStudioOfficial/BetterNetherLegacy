@@ -131,8 +131,8 @@ public class PlantsBlocksRegister
 		SWAMP_GRASS = registerGrass("swamp_grass", MapColor.GREEN);
 		SWAMPLAND_GRASS = registerGrass("swampland_grass", MapColor.GREEN);
 		FEATHER_FERN = registerBlock(new BlockFeatherFern());
-		NEON_EQUISETUM = registerGrass("neon_equisetum", MapColor.CYAN);
-		WART_ROOTS = registerGrass("wart_roots", MapColor.RED);
+		NEON_EQUISETUM = registerBlock(new BlockNeonEquisetum());
+		WART_ROOTS = registerBlock(new BlockBHGrass("wart_roots", MapColor.RED, "wart_log"));
 		HOOK_MUSHROOM = registerBlock(new BlockHookMushroom());
 		LUMABUS_SEED = registerBlock(new BlockLumabusSeed("lumabus_seed", VinesPlantsBlocksRegister.LUMABUS_VINE));
 		GOLDEN_LUMABUS_SEED = registerBlock(new BlockLumabusSeed("golden_lumabus_seed", VinesPlantsBlocksRegister.GOLDEN_LUMABUS_VINE));
@@ -146,7 +146,7 @@ public class PlantsBlocksRegister
 	private static void registerCubes()
 	{
 		CEILING_MUSHROOMS = registerBlock(new BlockSimple("ceiling_mushrooms", Material.ROCK, MapColor.NETHERRACK, SoundType.STONE, 0.4F, 0.4F));
-		RUBEUS_CONE = registerBlock(new BlockSimple("rubeus_cone", Material.WOOD, MapColor.RED, SoundType.WOOD, 2.0F, 2.0F));
+		RUBEUS_CONE = registerBlock(new BlockRubeusCone());
 	}
 
 	@SideOnly(Side.CLIENT)

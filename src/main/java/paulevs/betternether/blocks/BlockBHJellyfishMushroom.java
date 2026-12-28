@@ -142,8 +142,43 @@ public class BlockBHJellyfishMushroom extends Block
 		}
 		if (!valid)
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
+		}
+	}
+
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		java.util.Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		TripleShape shape = state.getValue(SHAPE);
+		if (shape == TripleShape.TOP || shape == TripleShape.BOTTOM)
+		{
+			drops.add(new ItemStack(net.minecraft.item.Item.getItemFromBlock(PlantsBlocksRegister.JELLYFISH_MUSHROOM_SAPLING), 1 + rand.nextInt(2)));
+		}
+		if (shape == TripleShape.TOP)
+		{
+			net.minecraft.item.Item pile = net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.getValue(new net.minecraft.util.ResourceLocation("betternether", "glowstone_pile"));
+			if (pile != null && pile != Items.AIR)
+			{
+				int count = rand.nextInt(3);
+				if (count > 0)
+				{
+					drops.add(new ItemStack(pile, count));
+				}
+			}
+			int slime = rand.nextInt(2);
+			if (slime > 0)
+			{
+				drops.add(new ItemStack(Items.SLIME_BALL, slime));
+			}
+		}
+		if (shape == TripleShape.MIDDLE)
+		{
+			Block stem = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("betternether", "nether_mushroom_stem"));
+			if (stem != null && stem != net.minecraft.init.Blocks.AIR)
+			{
+				drops.add(new ItemStack(net.minecraft.item.Item.getItemFromBlock(stem)));
+			}
 		}
 	}
 

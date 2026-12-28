@@ -38,6 +38,11 @@ public class NetherBoneReef extends NetherGrasslands {
 	}
 
 	@Override
+	public void genSurfColumn(World world, BlockPos pos, Random random) {
+		BiomeSurfaceRules.setFloor(world, pos, paulevs.betternether.blocks.PlantsBlocksRegister.MUSHROOM_GRASS.getDefaultState());
+	}
+
+	@Override
 	public void genFloorObjects(World world, BlockPos pos, Random random) {
 		Block ground = world.getBlockState(pos).getBlock();
 		if (random.nextFloat() <= plantDensity) {

@@ -1,29 +1,28 @@
 {
-    "criteria":  {
-                     "completed":  {
-                                       "trigger":  "minecraft:inventory_changed",
-                                       "conditions":  {
-                                                          "items":  [
-                                                                        {
-                                                                            "item":  "betternether:blue_obsidian"
-                                                                        }
-                                                                    ]
-                                                      }
-                                   }
-                 },
-    "parent":  "betternether:obsidian_blocks",
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.blue_obsidian.description"
-                                    },
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:blue_obsidian"
-                             },
-                    "announce_to_chat":  false,
-                    "title":  {
-                                  "translate":  "advancements.betternether.blue_obsidian.title"
-                              },
-                    "frame":  "task"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:blue_obsidian"
+    },
+    "title": {
+      "translate": "advancements.betternether.blue_obsidian.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.blue_obsidian.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "betternether:root",
+  "criteria": {
+    "brew_blue": {
+      "trigger": "betternether:brew_blue"
+    }
+  },
+  "requirements": [
+    [
+      "brew_blue"
+    ]
+  ]
 }

@@ -121,7 +121,6 @@ public class BlockBHVine extends Block
 	{
 		if (!this.hasSupport(worldIn, pos))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
 		}
 	}
@@ -172,5 +171,47 @@ public class BlockBHVine extends Block
 			p = p.up();
 		}
 		return len;
+	}
+
+	/**
+	 * 高版本藤蔓掉落：剪刀、锄或精准采集掉落自身，其余情况无掉落。
+	 */
+	@Override
+	public void harvestBlock(World worldIn, net.minecraft.entity.player.EntityPlayer player, BlockPos pos, IBlockState state, net.minecraft.tileentity.TileEntity te, net.minecraft.item.ItemStack stack)
+	{
+		if (worldIn.isRemote)
+		{
+			return;
+		}
+		boolean validTool = false;
+		if (stack != null && stack.getItem() != null)
+		{
+			validTool = stack.getItem() instanceof net.minecraft.item.ItemShears
+					|| stack.getItem() == net.minecraft.init.Items.SHEARS
+					|| stack.getItem() instanceof net.minecraft.item.ItemHoe
+					|| stack.getItem().getToolClasses(stack).contains("hoe")
+					|| net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(net.minecraft.init.Enchantments.SILK_TOUCH, stack) > 0;
+		}
+		if (validTool)
+		{
+			spawnAsEntity(worldIn, pos, new net.minecraft.item.ItemStack(this));
+		}
+	}
+
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+	}
+
+	@Override
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
+	{
+		return false;
+	}
+
+	@Override
+	public net.minecraft.item.Item getItemDropped(IBlockState state, java.util.Random rand, int fortune)
+	{
+		return net.minecraft.item.Item.getItemFromBlock(this);
 	}
 }

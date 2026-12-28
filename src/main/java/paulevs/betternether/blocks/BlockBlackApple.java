@@ -8,6 +8,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -44,8 +46,18 @@ public class BlockBlackApple extends BlockCommonPlant
 	}
 
 	@Override
-	public Item getItemDropped(IBlockState state, Random rand, int fortune)
+	protected void addPlantDrops(NonNullList<ItemStack> drops, IBlockState state, Random rand)
 	{
-		return ItemsRegister.BLACK_APPLE;
+		drops.add(new ItemStack(Item.getItemFromBlock(BlocksRegister.BLOCK_BLACK_APPLE_SEED)));
+		if (state.getValue(AGE) >= 3)
+		{
+			drops.add(new ItemStack(ItemsRegister.BLACK_APPLE));
+		}
+	}
+
+	@Override
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
+	{
+		return false;
 	}
 }

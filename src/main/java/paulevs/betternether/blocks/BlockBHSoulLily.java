@@ -167,6 +167,38 @@ public class BlockBHSoulLily extends Block
 		return false;
 	}
 
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		Block stem = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("betternether", "nether_mushroom_stem"));
+		if (stem != null && stem != Blocks.AIR)
+		{
+			drops.add(new ItemStack(net.minecraft.item.Item.getItemFromBlock(stem)));
+		}
+		SoulLilyShape shape = state.getValue(SHAPE);
+		ItemStack sapling = new ItemStack(net.minecraft.item.Item.getItemFromBlock(PlantsBlocksRegister.SOUL_LILY_SAPLING));
+		switch (shape)
+		{
+			case SMALL:
+			case MEDIUM_TOP:
+			case BIG_TOP_CENTER:
+				drops.add(sapling);
+				break;
+			case BIG_TOP_SIDE_N:
+			case BIG_TOP_SIDE_S:
+			case BIG_TOP_SIDE_E:
+			case BIG_TOP_SIDE_W:
+				if (rand.nextBoolean())
+				{
+					drops.add(sapling);
+				}
+				break;
+			default:
+				break;
+		}
+	}
+
 	private boolean grow(World world, BlockPos pos, boolean force)
 	{
 		IBlockState state = world.getBlockState(pos);

@@ -71,8 +71,10 @@ public class BiomeRegister
 		BIOME_WART_FOREST.configureWeight(125);
 		BIOME_GRASSLANDS.configureWeight(125);
 		BIOME_MUSHROOM_FOREST.configureWeight(125);
+		BIOME_MUSHROOM_FOREST_EDGE.configureWeight(125);
+		BIOME_WART_FOREST_EDGE.configureWeight(125);
 		BIOME_BONE_REEF.configureWeight(125);
-		BIOME_POOR_GRASSLANDS.configureWeight(125);
+		BIOME_POOR_GRASSLANDS.configureWeight(38);
 
 		// Per-biome features from BetterNether 26.3 placed_feature data
 		BIOME_GRAVEL_DESERT.configureExtraFeatures("patch_stalactite", "cincinnasite_ore", "nether_ruby_rare_ore",
@@ -156,10 +158,10 @@ public class BiomeRegister
 			SPAWN_MAP.put(e.getValue(), list);
 		}
 		SPAWN_MAP.defaultReturnValue(everywhereBiomes);
-		useEdgeBiome(BIOME_MUSHROOM_FOREST_EDGE, BIOME_MUSHROOM_FOREST, 10);
+		registerPerBiomeSpawns();
+		useEdgeBiome(BIOME_MUSHROOM_FOREST_EDGE, BIOME_MUSHROOM_FOREST, 6);
 		useEdgeBiome(BIOME_WART_FOREST_EDGE, BIOME_WART_FOREST, 9);
 		useEdgeBiome(BIOME_NETHER_MUSHROOM_FOREST_EDGE, BIOME_NETHER_MUSHROOM_FOREST, 6);
-		useSubBiome(BIOME_BONE_REEF, BIOME_GRASSLANDS);
 		useSubBiome(BIOME_POOR_GRASSLANDS, BIOME_GRASSLANDS);
 		useSubBiome(BIOME_NETHER_SWAMPLAND_TERRACES, BIOME_NETHER_SWAMPLAND);
 		useSubBiome(BIOME_OLD_FUNGIWOODS, BIOME_NETHER_MUSHROOM_FOREST);
@@ -174,6 +176,174 @@ public class BiomeRegister
 			usedBiomes[i] = biomes.get(i);*/
 	}
 	
+	private static void registerPerBiomeSpawns()
+	{
+		for (Map.Entry<NetherBiome, Biome> entry : NetherAPIBiomes.getAllWrappers().entrySet())
+		{
+			Biome biome = entry.getValue();
+			if (biome == null)
+			{
+				continue;
+			}
+			NetherBiome legacy = entry.getKey();
+			// 高版本 NetherEntities.KnownSpawnTypes 默认权重
+			int firefly = 5;
+			int flyingPig = 20;
+			int jellyfish = 5;
+			int skeleton = 40;
+			int naga = 8;
+			int skull = 2;
+
+			if (legacy == BIOME_GLOOMWOOD || legacy == BIOME_NETHER_GRASSLANDS || legacy == BIOME_GRASSLANDS)
+			{
+				firefly = 15; // Gloomwood / NetherGrasslands: FIREFLY weight * 3
+			}
+			if (legacy == BIOME_GRAVEL_DESERT)
+			{
+				naga = 20; // GravelDesert: NAGA 20
+			}
+			if (legacy == BIOME_CRIMSON_GLOWING_WOODS || legacy == BIOME_CRIMSON_PINEWOOD
+					|| legacy == BIOME_WART_FOREST || legacy == BIOME_WART_FOREST_EDGE)
+			{
+				naga = 0; // Crimson / Wart forests: NAGA 0
+			}
+			if (legacy == BIOME_NETHER_JUNGLE)
+			{
+				skeleton = 40; // NetherJungle: JUNGLE_SKELETON 40
+			}
+
+			addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
+					paulevs.betternether.entities.EntityFirefly.class, firefly, 1, 3);
+			addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
+					paulevs.betternether.entities.EntityFlyingPig.class, flyingPig, 2, 4);
+			addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
+					paulevs.betternether.entities.EntityHydrogenJellyfish.class, jellyfish, 2, 6);
+			addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
+					paulevs.betternether.entities.EntityJungleSkeleton.class, skeleton, 2, 4);
+			if (naga > 0)
+			{
+				addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
+						paulevs.betternether.entities.EntityNaga.class, naga, 3, 5);
+			}
+			addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
+					paulevs.betternether.entities.EntitySkull.class, skull, 2, 4);
+		}
+		registerBiomeTags();
+	}
+
+	private static void registerBiomeTags()
+	{
+		List<String> all = new ArrayList<String>();
+		Map<String, List<String>> tags = new HashMap<String, List<String>>();
+		for (Map.Entry<NetherBiome, Biome> entry : NetherAPIBiomes.getAllWrappers().entrySet())
+		{
+			Biome biome = entry.getValue();
+			if (biome == null || biome.getRegistryName() == null)
+			{
+				continue;
+			}
+			String id = biome.getRegistryName().toString();
+			all.add(id);
+			NetherBiome legacy = entry.getKey();
+			if (legacy == BIOME_GLOOMWOOD)
+			{
+				addTag(tags, "betternether:gloomwood", id);
+			}
+			if (legacy == BIOME_NETHER_JUNGLE)
+			{
+				addTag(tags, "betternether:nether_jungle", id);
+				addTag(tags, "betternether:nether_forests", id);
+			}
+			if (legacy == BIOME_NETHER_SWAMPLAND || legacy == BIOME_NETHER_SWAMPLAND_TERRACES
+					|| legacy == BIOME_OLD_SWAMPLAND || legacy == BIOME_MUSHROOM_FOREST
+					|| legacy == BIOME_NETHER_MUSHROOM_FOREST || legacy == BIOME_NETHER_MUSHROOM_FOREST_EDGE
+					|| legacy == BIOME_OLD_FUNGIWOODS || legacy == BIOME_WART_FOREST || legacy == BIOME_WART_FOREST_EDGE)
+			{
+				addTag(tags, "betternether:nether_forests", id);
+			}
+			if (legacy == BIOME_NETHER_SWAMPLAND || legacy == BIOME_NETHER_SWAMPLAND_TERRACES || legacy == BIOME_OLD_SWAMPLAND)
+			{
+				addTag(tags, "betternether:nether_swamplands", id);
+			}
+			if (legacy == BIOME_SOUL_PLAIN)
+			{
+				addTag(tags, "betternether:soul_biomes", id);
+			}
+			if (legacy == BIOME_BONE_REEF || legacy == BIOME_SULFURIC_BONE_REEF)
+			{
+				addTag(tags, "betternether:bone_reefs", id);
+			}
+			if (legacy == BIOME_UPSIDE_DOWN_FOREST || legacy == BIOME_UPSIDE_DOWN_FOREST_CLEARED)
+			{
+				addTag(tags, "betternether:upside_down_forests", id);
+			}
+			if (legacy == BIOME_GRASSLANDS || legacy == BIOME_NETHER_GRASSLANDS
+					|| legacy == BIOME_POOR_GRASSLANDS || legacy == BIOME_POOR_NETHER_GRASSLANDS)
+			{
+				addTag(tags, "betternether:grasslands", id);
+			}
+			if (legacy == BIOME_GRAVEL_DESERT)
+			{
+				addTag(tags, "betternether:deserts", id);
+			}
+			if (legacy == BIOME_MAGMA_LAND)
+			{
+				addTag(tags, "betternether:magma_land", id);
+			}
+			if (legacy == BIOME_FLOODED_DELTAS)
+			{
+				addTag(tags, "betternether:flooded_deltas", id);
+			}
+			if (legacy == BIOME_OLD_FUNGIWOODS || legacy == BIOME_OLD_SWAMPLAND || legacy == BIOME_OLD_WARPED_WOODS)
+			{
+				addTag(tags, "betternether:old_biomes", id);
+			}
+		}
+		if (!all.isEmpty())
+		{
+			com.canoestudio.retrofuturecore.tag.Tags.add(
+					com.canoestudio.retrofuturecore.tag.TagRegistry.BIOME,
+					"minecraft:is_nether", all.toArray(new String[all.size()]));
+			com.canoestudio.retrofuturecore.tag.Tags.add(
+					com.canoestudio.retrofuturecore.tag.TagRegistry.BIOME,
+					"betternether:nether_biomes", all.toArray(new String[all.size()]));
+		}
+		for (Map.Entry<String, List<String>> tag : tags.entrySet())
+		{
+			com.canoestudio.retrofuturecore.tag.Tags.add(
+					com.canoestudio.retrofuturecore.tag.TagRegistry.BIOME,
+					tag.getKey(), tag.getValue().toArray(new String[tag.getValue().size()]));
+		}
+	}
+
+	private static void addTag(Map<String, List<String>> tags, String tag, String id)
+	{
+		List<String> list = tags.get(tag);
+		if (list == null)
+		{
+			list = new ArrayList<String>();
+			tags.put(tag, list);
+		}
+		if (!list.contains(id))
+		{
+			list.add(id);
+		}
+	}
+
+	private static void addSpawn(Biome biome, net.minecraft.entity.EnumCreatureType type,
+			Class<? extends net.minecraft.entity.EntityLiving> entityClass, int weight, int min, int max)
+	{
+		java.util.List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
+		for (Biome.SpawnListEntry entry : list)
+		{
+			if (entry.entityClass == entityClass)
+			{
+				return;
+			}
+		}
+		list.add(new Biome.SpawnListEntry(entityClass, weight, min, max));
+	}
+
 	private static NetherBiome register(String id, NetherBiome biome) {
 		BIOME_REGISTRY.put(id, biome);
 		return biome;

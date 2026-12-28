@@ -43,10 +43,12 @@ public class BlockEyeballSmall extends BlockEyeBase
     }
 	
 	@Override
-	public int quantityDropped(Random random)
-    {
-        return random.nextInt(3);
-    }
+	public void getDrops(net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		drops.add(new net.minecraft.item.ItemStack(net.minecraft.init.Items.SLIME_BALL, 1 + rand.nextInt(2)));
+		drops.add(new net.minecraft.item.ItemStack(net.minecraft.item.Item.getItemFromBlock(BlocksRegister.BLOCK_EYE_SEED)));
+	}
 	
 	@Override
 	public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)

@@ -57,7 +57,7 @@ public class BlockMagmaFlower extends Block implements IGrowable
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
     {
 		if (!canPlaceBlockAt(worldIn, pos))
-			worldIn.destroyBlock(pos, true);
+			worldIn.setBlockToAir(pos);
     }
 
 	public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
@@ -111,26 +111,24 @@ public class BlockMagmaFlower extends Block implements IGrowable
 		return Block.EnumOffsetType.XYZ;
     }
 	
-	private void spawnSeeds(World world, BlockPos pos, Random random)
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
 	{
-		if (!world.isRemote)
+		Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		drops.add(new ItemStack(this));
+		if (state.getValue(SIZE) >= 3)
 		{
-			ItemStack drop = new ItemStack(Items.MAGMA_CREAM, 1 + random.nextInt(3));
-			EntityItem itemEntity = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
-			world.spawnEntity(itemEntity);
-			drop = new ItemStack(this, 1 + random.nextInt(3));
-			itemEntity = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
-			world.spawnEntity(itemEntity);
+			drops.add(new ItemStack(this, 1 + rand.nextInt(2)));
+			drops.add(new ItemStack(Items.MAGMA_CREAM, 1 + rand.nextInt(4)));
 		}
 	}
-	
+
 	@Override
-	public void onPlayerDestroy(World worldIn, BlockPos pos, IBlockState state)
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
 	{
-		if (state.getValue(SIZE) == 3)
-			spawnSeeds(worldIn, pos, worldIn.rand);
-		worldIn.destroyBlock(pos, true);
+		return false;
 	}
+
 	@Override
 	public boolean canGrow(World worldIn, BlockPos pos, IBlockState state, boolean isClient) {
 		if (!canPlaceBlockAt(worldIn, pos))
@@ -151,7 +149,7 @@ public class BlockMagmaFlower extends Block implements IGrowable
 
 		int size = state.getValue(SIZE);
 		if (!canPlaceBlockAt(worldIn, pos))
-			worldIn.destroyBlock(pos, true);
+			worldIn.setBlockToAir(pos);
 		else if (canGrow(worldIn, pos, state, false))
 		{
 			worldIn.setBlockState(pos, state.withProperty(SIZE, size + 1));

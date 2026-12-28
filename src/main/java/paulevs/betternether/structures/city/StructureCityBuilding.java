@@ -132,8 +132,21 @@ public class StructureCityBuilding extends StructureNBT
 	
 	public void placeInChunk(World world, BlockPos pos, StructureBoundingBox boundingBox)
 	{
+		this.placeInChunk(world, pos, boundingBox, null);
+	}
+
+	public void placeInChunk(World world, BlockPos pos, StructureBoundingBox boundingBox, net.minecraft.world.gen.structure.template.ITemplateProcessor processor)
+	{
 		BlockPos p = pos.add(rotationOffset);
-		template.addBlocksToWorld(world, p, DEFAULT_SETTINGS.copy().setRotation(rotation).setBoundingBox(boundingBox));
+		net.minecraft.world.gen.structure.template.PlacementSettings settings = DEFAULT_SETTINGS.copy().setRotation(rotation).setBoundingBox(boundingBox);
+		if (processor != null)
+		{
+			template.addBlocksToWorld(world, p, processor, settings, 2);
+		}
+		else
+		{
+			template.addBlocksToWorld(world, p, settings);
+		}
 		for (BlockPos rep : ends)
 		{
 			BlockPos repPos = rep.add(pos);

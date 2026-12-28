@@ -19,10 +19,12 @@ public class BlockEyeball extends BlockEyeBase
 	}
 	
 	@Override
-	public int quantityDropped(Random random)
-    {
-        return 1 + random.nextInt(4);
-    }
+	public void getDrops(net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops, net.minecraft.world.IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		drops.add(new net.minecraft.item.ItemStack(net.minecraft.init.Items.SLIME_BALL, 2 + rand.nextInt(3)));
+		drops.add(new net.minecraft.item.ItemStack(net.minecraft.item.Item.getItemFromBlock(BlocksRegister.BLOCK_EYE_SEED), 1 + rand.nextInt(2)));
+	}
 	
 	@SideOnly(Side.CLIENT)
     public void randomDisplayTick(IBlockState stateIn, World worldIn, BlockPos pos, Random rand)

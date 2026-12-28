@@ -1,5 +1,6 @@
 package paulevs.betternether.proxy;
 
+import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
@@ -36,6 +37,7 @@ public class CommonProxy
 {
 	public void preInit(FMLPreInitializationEvent event)
 	{
+		paulevs.betternether.config.BNConfig.load(new java.io.File(event.getModConfigurationDirectory(), "betternether-client.cfg"));
 		ConfigLoader.load(event.getSuggestedConfigurationFile(), event.getModConfigurationDirectory());
 		EventsHandler.init();
 		BlocksRegister.register();
@@ -61,6 +63,11 @@ public class CommonProxy
 		BrewingRecipes.register();
 		ArmorTrimsRegister.register();
 		SoundRegister.register();
+		paulevs.betternether.tab.CreativeTabAssigner.assign();
+		paulevs.betternether.compat.RetroFutureTags.register();
+		paulevs.betternether.loot.BNLootTables.register();
+		MinecraftForge.EVENT_BUS.register(paulevs.betternether.world.NetherGameRules.class);
+		MinecraftForge.EVENT_BUS.register(paulevs.betternether.portals.PortalEventHandler.class);
 		EntityRegister.register();
 		TileEntityRegister.register();
 		MinecraftForge.EVENT_BUS.register(new EventsHandler());
@@ -76,5 +83,9 @@ public class CommonProxy
 	{
 		BNWorldGenerator.updateGenSettings();
 		ConfigLoader.dispose();
+	}
+
+	public void spawnObsidianDrip(World world, double x, double y, double z, int variant)
+	{
 	}
 }

@@ -1,29 +1,35 @@
 {
-    "criteria":  {
-                     "completed":  {
-                                       "trigger":  "minecraft:inventory_changed",
-                                       "conditions":  {
-                                                          "items":  [
-                                                                        {
-                                                                            "item":  "betternether:flaming_ruby_upgrade_smithing_template"
-                                                                        }
-                                                                    ]
-                                                      }
-                                   }
-                 },
-    "parent":  "betternether:ruby_ore",
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.flaming_ruby.description"
-                                    },
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:flaming_ruby_upgrade_smithing_template"
-                             },
-                    "announce_to_chat":  false,
-                    "title":  {
-                                  "translate":  "advancements.betternether.flaming_ruby.title"
-                              },
-                    "frame":  "task"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:flaming_ruby_upgrade_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.betternether.flaming_ruby.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.flaming_ruby.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "betternether:ruby_ore",
+  "criteria": {
+    "flaming_ruby": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:flaming_ruby_upgrade_smithing_template"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "flaming_ruby"
+    ]
+  ]
 }

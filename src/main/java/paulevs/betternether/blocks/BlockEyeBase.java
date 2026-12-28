@@ -32,31 +32,13 @@ public class BlockEyeBase extends Block
 		Block up = worldIn.getBlockState(pos.up()).getBlock();
 		if (up != BlocksRegister.BLOCK_EYE_VINE)
 		{
-			worldIn.destroyBlock(pos, true);
-			spawnSeeds(worldIn, pos, worldIn.rand);
+			worldIn.setBlockToAir(pos);
 		}
     }
-	
-	private void spawnSeeds(World world, BlockPos pos, Random random)
-	{
-		if (!world.isRemote)
-		{
-		ItemStack drop = new ItemStack(BlocksRegister.BLOCK_EYE_SEED, 1 + random.nextInt(3));
-		EntityItem itemEntity = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
-		world.spawnEntity(itemEntity);
-		}
-	}
-	
+
 	@Override
-	public void onPlayerDestroy(World worldIn, BlockPos pos, IBlockState state)
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
 	{
-		spawnSeeds(worldIn, pos, worldIn.rand);
-		worldIn.destroyBlock(pos, true);
+		return false;
 	}
-	
-	@Override
-	public Item getItemDropped(IBlockState state, Random rand, int fortune)
-    {
-        return Items.SLIME_BALL;
-    }
 }

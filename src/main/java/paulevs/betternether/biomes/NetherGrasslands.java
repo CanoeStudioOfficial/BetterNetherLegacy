@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDirectional;
 import net.minecraft.block.BlockNetherWart;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
@@ -55,25 +56,17 @@ public class NetherGrasslands extends NetherBiome
 	}
 
 	@Override
-	public void genSurfColumn(World world, BlockPos pos, Random random)
-	{
-		if (world.getBlockState(pos).getBlock() == Blocks.NETHERRACK)
-			if (BlocksRegister.BLOCK_NETHERRACK_MOSS != Blocks.AIR)
-			{
-				switch(random.nextInt(3))
-				{
-				case 0:
-					world.setBlockState(pos, Blocks.SOUL_SAND.getDefaultState());
-					break;
-				case 1:
-					world.setBlockState(pos, BlocksRegister.BLOCK_NETHERRACK_MOSS.getDefaultState());
-					break;
-				}
-			}
-			else
-			{
-				if(random.nextInt(3) == 0)
-					world.setBlockState(pos, Blocks.SOUL_SAND.getDefaultState());
-			}
+	public void genSurfColumn(World world, BlockPos pos, Random random) {
+		BiomeSurfaceRules.floorMix(world, pos, 0.055D,
+				BiomeSurfaceRules.soulSoil(), net.minecraft.init.Blocks.SOUL_SAND.getDefaultState(),
+				BlocksRegister.BLOCK_NETHERRACK_MOSS.getDefaultState(), net.minecraft.init.Blocks.NETHERRACK.getDefaultState());
+		for (int i = 1; i <= 2; i++) {
+			BlockPos below = pos.down(i);
+			IBlockState sub = BiomeSurfaceRules.pickNoise(below, 0.055D,
+					BiomeSurfaceRules.soulSoil(), net.minecraft.init.Blocks.SOUL_SAND.getDefaultState(),
+					net.minecraft.init.Blocks.NETHERRACK.getDefaultState());
+			BiomeSurfaceRules.setFloor(world, below, sub);
+		}
 	}
 }
+

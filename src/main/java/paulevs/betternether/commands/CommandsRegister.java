@@ -7,5 +7,6 @@ public class CommandsRegister
 	public static void register(ServerCommandManager manager)
 	{
 		manager.registerCommand(new CommandFindCity());
+		manager.registerCommand(new CommandBN());
 	}
 }

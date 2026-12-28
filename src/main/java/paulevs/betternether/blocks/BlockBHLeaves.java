@@ -91,4 +91,21 @@ public class BlockBHLeaves extends BlockLeaves
 	{
 		return this.sapling != null ? this.sapling : Item.getItemFromBlock(this);
 	}
+
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		super.getDrops(drops, world, pos, state, fortune);
+		Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		if (rand.nextFloat() < 0.02F)
+		{
+			drops.add(new ItemStack(net.minecraft.init.Items.STICK, 1 + rand.nextInt(2)));
+		}
+	}
+
+	@Override
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
+	{
+		return false;
+	}
 }

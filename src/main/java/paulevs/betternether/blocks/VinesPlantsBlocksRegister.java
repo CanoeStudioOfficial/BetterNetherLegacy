@@ -56,25 +56,25 @@ public class VinesPlantsBlocksRegister
 		GOLDEN_VINE = registerBlock(new BlockBHVine("golden_vine", MapColor.YELLOW, 0.2F, 8, true));
 
 		// shape-based / simple vines
-		ANCHOR_TREE_VINE = registerBlock(new BlockBHVine("anchor_tree_vine", MapColor.ADOBE, 0.2F, 0, false));
-		GLOOMWISP_VINE = registerBlock(new BlockBHVine("gloomwisp_vine", MapColor.PURPLE, 0.2F, 8, false));
-		GOLDEN_LUMABUS_VINE = registerBlock(new BlockBHVine("golden_lumabus_vine", MapColor.YELLOW, 0.2F, 10, false));
-		LUMABUS_VINE = registerBlock(new BlockBHVine("lumabus_vine", MapColor.YELLOW, 0.2F, 10, false));
-		SOUL_VEIN = registerBlock(new BlockBHVine("soul_vein", MapColor.BROWN, 0.2F, 0, false));
-		WHISPERING_GOURD_VINE = registerBlock(new BlockBHVine("whispering_gourd_vine", MapColor.GREEN, 0.2F, 4, false));
+		ANCHOR_TREE_VINE = registerBlock(new BlockAnchorTreeVine());
+		GLOOMWISP_VINE = registerBlock(new BlockGloomwispVine());
+		GOLDEN_LUMABUS_VINE = registerBlock(new BlockLumabusVine("golden_lumabus_vine", "golden_lumabus_seed", MapColor.YELLOW, 10));
+		LUMABUS_VINE = registerBlock(new BlockLumabusVine("lumabus_vine", "lumabus_seed", MapColor.YELLOW, 10));
+		SOUL_VEIN = registerBlock(new BlockSoulVein());
+		WHISPERING_GOURD_VINE = registerBlock(new BlockWhisperingGourdVine());
 
 		GIANT_LUCIS = registerBlock(new BlockBHGiantLucis("giant_lucis"));
 		GIANT_MOLD = registerBlock(new BlockBHGiantMold("giant_mold"));
 		JELLYFISH_MUSHROOM = registerBlock(new BlockBHJellyfishMushroom("jellyfish_mushroom"));
 		SOUL_LILY = registerBlock(new BlockBHSoulLily("soul_lily"));
-		WILLOW_BRANCH = registerGrass("willow_branch", MapColor.GREEN, 0);
-		GLOOMSCULK_CRYSTAL = registerGrass("gloomsculk_crystal", MapColor.CYAN, 10);
-		GLOOMSCULK_GEODE_CRYSTAL = registerGrass("gloomsculk_geode_crystal", MapColor.CYAN, 10);
+		WILLOW_BRANCH = registerBlock(new BlockWillowBranch());
+		GLOOMSCULK_CRYSTAL = registerBlock(new BlockGloomsculkCrystal("gloomsculk_crystal", 7, true));
+		GLOOMSCULK_GEODE_CRYSTAL = registerBlock(new BlockGloomsculkCrystal("gloomsculk_geode_crystal", 8, false));
 		JUNGLE_PLANT = registerGrass("jungle_plant", MapColor.GREEN, 0);
 
 		WALL_MUSHROOM_BROWN = registerBlock(new BlockBHHorizontal("wall_mushroom_brown", Material.PLANTS, MapColor.BROWN, SoundType.PLANT, 0.1F, 0.1F, 0));
 		WALL_MUSHROOM_RED = registerBlock(new BlockBHHorizontal("wall_mushroom_red", Material.PLANTS, MapColor.RED, SoundType.PLANT, 0.1F, 0.1F, 0));
-		WILLOW_TORCH = registerBlock(new BlockBHHorizontal("willow_torch", Material.WOOD, MapColor.WOOD, SoundType.WOOD, 0.1F, 0.1F, 14));
+		WILLOW_TORCH = registerBlock(new BlockWillowTorch());
 	}
 
 	private static Block registerGrass(String name, MapColor color, int light)

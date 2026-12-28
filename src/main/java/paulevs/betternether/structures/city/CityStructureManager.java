@@ -144,7 +144,8 @@ public class CityStructureManager extends StructureManager
 		int lavaH = 31 - centerY;
 		int height = Math.abs(minY) + radius;
 		int noiseBounds = Math.max(bounds * 2, height);
-		noise = new PregennedOpenSimplexNoise(noiseBounds, noiseBounds, new OpenSimplexNoise(random.nextLong()));
+		noise = new PregennedOpenSimplexNoise(noiseBounds, noiseBounds,
+				new com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex(new java.util.Random(random.nextLong())));
 		for (int x = -bounds; x < bounds; x++)
 		{
 			for (int y = minY; y < radius; y++)
@@ -187,7 +188,8 @@ public class CityStructureManager extends StructureManager
 		int lavaH = 31 - centerY;
 		int height = Math.abs(minY) + bounds;
 		int noiseBounds = Math.max(bounds * 2, height);
-		noise = new PregennedOpenSimplexNoise(noiseBounds, noiseBounds, new OpenSimplexNoise(random.nextLong()));
+		noise = new PregennedOpenSimplexNoise(noiseBounds, noiseBounds,
+				new com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex(new java.util.Random(random.nextLong())));
 		for (int x = -bounds; x < bounds; x++)
 		{
 			int wx = x + centerX;

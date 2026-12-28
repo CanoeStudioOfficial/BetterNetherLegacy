@@ -1,29 +1,79 @@
 {
-    "criteria":  {
-                     "completed":  {
-                                       "trigger":  "minecraft:inventory_changed",
-                                       "conditions":  {
-                                                          "items":  [
-                                                                        {
-                                                                            "item":  "betternether:nether_ruby_pickaxe"
-                                                                        }
-                                                                    ]
-                                                      }
-                                   }
-                 },
-    "parent":  "betternether:ruby_ore",
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.ruby_tools.description"
-                                    },
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:nether_ruby_pickaxe"
-                             },
-                    "announce_to_chat":  false,
-                    "title":  {
-                                  "translate":  "advancements.betternether.ruby_tools.title"
-                              },
-                    "frame":  "task"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:nether_ruby_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.betternether.ruby_tools.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.ruby_tools.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "betternether:ruby_ore",
+  "criteria": {
+    "nether_ruby_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:nether_ruby_pickaxe"
+          }
+        ]
+      }
+    },
+    "nether_ruby_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:nether_ruby_axe"
+          }
+        ]
+      }
+    },
+    "nether_ruby_shovel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:nether_ruby_shovel"
+          }
+        ]
+      }
+    },
+    "nether_ruby_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:nether_ruby_sword"
+          }
+        ]
+      }
+    },
+    "nether_ruby_hoe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:nether_ruby_hoe"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "nether_ruby_pickaxe",
+      "nether_ruby_axe",
+      "nether_ruby_shovel",
+      "nether_ruby_sword",
+      "nether_ruby_hoe"
+    ]
+  ]
 }

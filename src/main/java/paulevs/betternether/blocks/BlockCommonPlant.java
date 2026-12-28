@@ -108,7 +108,7 @@ public abstract class BlockCommonPlant extends Block implements IGrowable
 	{
 		if (!this.canSurvive(worldIn, pos))
 		{
-			worldIn.destroyBlock(pos, true);
+			worldIn.setBlockToAir(pos);
 		}
 	}
 
@@ -127,7 +127,7 @@ public abstract class BlockCommonPlant extends Block implements IGrowable
 		}
 		if (!this.canSurvive(worldIn, pos))
 		{
-			worldIn.destroyBlock(pos, true);
+			worldIn.setBlockToAir(pos);
 			return;
 		}
 		int age = state.getValue(AGE);
@@ -167,13 +167,59 @@ public abstract class BlockCommonPlant extends Block implements IGrowable
 		}
 		if (!this.canSurvive(worldIn, pos))
 		{
-			worldIn.destroyBlock(pos, true);
+			worldIn.setBlockToAir(pos);
 			return;
 		}
 		int age = state.getValue(AGE);
 		if (age < 3)
 		{
 			worldIn.setBlockState(pos, state.withProperty(AGE, age + 1), 2);
+		}
+	}
+
+	/**
+	 * 高版本 ripePlant：始终掉落 1 个自身；成熟(age=3)时额外掉落 1-2 个自身及作物专属掉落。
+	 */
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		this.addPlantDrops(drops, state, rand);
+	}
+
+	protected void addPlantDrops(net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops, IBlockState state, Random rand)
+	{
+		net.minecraft.item.Item item = net.minecraft.item.Item.getItemFromBlock(this);
+		if (item != net.minecraft.init.Items.AIR)
+		{
+			drops.add(new net.minecraft.item.ItemStack(item));
+		}
+		if (state.getValue(AGE) >= 3)
+		{
+			if (item != net.minecraft.init.Items.AIR)
+			{
+				drops.add(new net.minecraft.item.ItemStack(item, 1 + rand.nextInt(2)));
+			}
+			this.addRipeDrops(drops, rand);
+		}
+	}
+
+	protected void addRipeDrops(net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops, Random rand)
+	{
+	}
+
+	@Override
+	public void harvestBlock(World worldIn, net.minecraft.entity.player.EntityPlayer player, BlockPos pos, IBlockState state, net.minecraft.tileentity.TileEntity te, net.minecraft.item.ItemStack stack)
+	{
+		if (worldIn.isRemote)
+		{
+			return;
+		}
+		net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops = net.minecraft.util.NonNullList.create();
+		this.getDrops(drops, worldIn, pos, state, net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(net.minecraft.init.Enchantments.FORTUNE, stack));
+		for (net.minecraft.item.ItemStack drop : drops)
+		{
+			spawnAsEntity(worldIn, pos, drop);
 		}
 	}
 }

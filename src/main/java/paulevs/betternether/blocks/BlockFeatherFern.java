@@ -38,4 +38,16 @@ public class BlockFeatherFern extends BlockCommonPlant
 	{
 		return EnumOffsetType.XZ;
 	}
+
+	@Override
+	protected void addRipeDrops(net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops, java.util.Random rand)
+	{
+		drops.add(new net.minecraft.item.ItemStack(net.minecraft.init.Items.FEATHER, 1 + rand.nextInt(4)));
+	}
+
+	@Override
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
+	{
+		return false;
+	}
 }

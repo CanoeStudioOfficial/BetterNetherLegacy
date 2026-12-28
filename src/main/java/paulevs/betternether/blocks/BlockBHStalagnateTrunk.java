@@ -7,6 +7,16 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Explosion;
+import net.minecraft.world.IBlockAccess;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.BetterNether;
 
 public class BlockBHStalagnateTrunk extends Block
@@ -40,5 +50,30 @@ public class BlockBHStalagnateTrunk extends Block
 	public int getMetaFromState(IBlockState state)
 	{
 		return state.getValue(SHAPE).ordinal();
+	}
+
+	@Override
+	public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		java.util.Random rand = world instanceof net.minecraft.world.World ? ((net.minecraft.world.World) world).rand : RANDOM;
+		Block stem = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", "stalagnate_stem"));
+		if (stem != null && stem != Blocks.AIR)
+		{
+			drops.add(new ItemStack(Item.getItemFromBlock(stem)));
+		}
+		if (rand.nextFloat() < 0.25F)
+		{
+			Block seed = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", "stalagnate_seed"));
+			if (seed != null && seed != Blocks.AIR)
+			{
+				drops.add(new ItemStack(Item.getItemFromBlock(seed)));
+			}
+		}
+	}
+
+	@Override
+	public boolean canDropFromExplosion(Explosion explosionIn)
+	{
+		return false;
 	}
 }

@@ -49,17 +49,19 @@ public class StructuresBlocksRegister
 		registerBlock(new BlockBHPillar("gloomwood_transition_log", Material.WOOD, MapColor.PURPLE, SoundType.WOOD, 2.0F, 2.0F, 0));
 		registerBlock(new BlockSimple("gloomwood_transition_planks", Material.WOOD, MapColor.PURPLE, SoundType.WOOD, 2.0F, 3.0F));
 		registerBlock(new BlockBHPillar("gloomwood_transition_stripped_log", Material.WOOD, MapColor.PURPLE, SoundType.WOOD, 2.0F, 2.0F, 0));
-		registerBlock(new BlockBHPillar("gloomwood_dark_molten_log", Material.WOOD, MapColor.BLACK, SoundType.WOOD, 2.0F, 2.0F, 8));
+		registerBlock(new BlockMoltenGloomwoodLog());
 		registerBlock(new BlockBHPillar("mushroom_fir_stem", Material.WOOD, MapColor.BROWN, SoundType.WOOD, 2.0F, 2.0F, 0));
 		registerBlock(new BlockBHPillar("nether_mushroom_stem", Material.WOOD, MapColor.BROWN, SoundType.WOOD, 2.0F, 2.0F, 0));
-		registerBlock(new BlockSimple("mushroom_fir_trunk", Material.WOOD, MapColor.BROWN, SoundType.WOOD, 2.0F, 2.0F));
-		registerBlock(new BlockSimple("willow_trunk", Material.WOOD, MapColor.GREEN, SoundType.WOOD, 2.0F, 2.0F));
+		registerBlock(new BlockMushroomFir());
+		WoodsBlocksRegister.WoodBundle willow = WoodsBlocksRegister.WOODS.get("willow");
+		Block willowLog = willow != null ? willow.log : net.minecraft.init.Blocks.AIR;
+		registerBlock(new BlockSimple("willow_trunk", Material.WOOD, MapColor.GREEN, SoundType.WOOD, 2.0F, 2.0F, willowLog, false));
 		registerBlock(new BlockSimple("nether_reed_stem", Material.WOOD, MapColor.GREEN, SoundType.WOOD, 2.0F, 2.0F));
 
 		CINCINNASITE_CHAIN = registerBlock(new BlockBHPillar("cincinnasite_chain", Material.IRON, MapColor.YELLOW, SoundType.METAL, 1.0F, 2.0F, 0));
 		NETHER_BREWING_STAND = registerBlock(new BlockBHNetherBrewingStand("nether_brewing_stand"));
 		PIG_STATUE_RESPAWNER = registerBlock(new BlockBHStatueRespawner("pig_statue_respawner"));
-		POTTED_PLANT = registerBlock(new BlockBHGrass("potted_plant", MapColor.BROWN));
+		POTTED_PLANT = BlocksRegister.BLOCK_POTTED_PLANT;
 		WALL_MOSS = registerBlock(new BlockBHHorizontal("wall_moss", Material.PLANTS, MapColor.GREEN, SoundType.PLANT, 0.1F, 0.1F, 0));
 	}
 

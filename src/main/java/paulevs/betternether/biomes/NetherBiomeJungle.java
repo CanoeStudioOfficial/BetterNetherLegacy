@@ -3,6 +3,7 @@ package paulevs.betternether.biomes;
 import java.util.Random;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -56,25 +57,8 @@ public class NetherBiomeJungle extends NetherBiome
 	}
 
 	@Override
-	public void genSurfColumn(World world, BlockPos pos, Random random)
-	{
-		if (random.nextFloat() <= plantDensity && world.getBlockState(pos).getBlock() == Blocks.NETHERRACK)
-			if (BlocksRegister.BLOCK_NETHERRACK_MOSS != Blocks.AIR)
-			{
-				switch(random.nextInt(3))
-				{
-				case 0:
-					world.setBlockState(pos, Blocks.SOUL_SAND.getDefaultState());
-					break;
-				case 1:
-					world.setBlockState(pos, BlocksRegister.BLOCK_NETHERRACK_MOSS.getDefaultState());
-					break;
-				}
-			}
-			else
-			{
-				if(random.nextInt(3) == 0)
-					world.setBlockState(pos, Blocks.SOUL_SAND.getDefaultState());
-			}
+	public void genSurfColumn(World world, BlockPos pos, Random random) {
+		BiomeSurfaceRules.setFloor(world, pos, paulevs.betternether.blocks.PlantsBlocksRegister.JUNGLE_GRASS.getDefaultState());
 	}
 }
+

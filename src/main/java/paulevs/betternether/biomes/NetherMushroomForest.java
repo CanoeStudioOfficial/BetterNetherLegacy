@@ -3,6 +3,7 @@ package paulevs.betternether.biomes;
 import java.util.Random;
 
 import net.minecraft.block.BlockNetherWart;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -18,33 +19,12 @@ public class NetherMushroomForest extends NetherBiome
 	}
 
 	@Override
-	public void genSurfColumn(World world, BlockPos pos, Random random)
-	{
-		if (world.getBlockState(pos).getBlock() == Blocks.NETHERRACK)
-		{
-			switch(random.nextInt(10))
-			{
-			case 0:
-				world.setBlockState(pos, Blocks.SOUL_SAND.getDefaultState());
-				if (BNWorldGenerator.hasWartsGen)
-					world.setBlockState(pos.up(), Blocks.NETHER_WART
-						.getDefaultState()
-						.withProperty(BlockNetherWart.AGE, Integer.valueOf(random.nextInt(4))));
-				break;
-			default:
-				if (BlocksRegister.BLOCK_NETHER_MYCELIUM != Blocks.AIR)
-					world.setBlockState(pos, BlocksRegister.BLOCK_NETHER_MYCELIUM.getDefaultState());
-				else
-					world.setBlockState(pos, Blocks.MYCELIUM.getDefaultState());
-				break;
-			}
-			for (int i = 1; i < 1 + random.nextInt(3); i++)
-			{
-				BlockPos p2 = pos.down(i);
-				if (p2.getY() > -1 && random.nextInt(3) == 0 && world.getBlockState(p2).getBlock() == Blocks.NETHERRACK)
-					world.setBlockState(p2, Blocks.SOUL_SAND.getDefaultState());
-			}
-		}
+	public void genSurfColumn(World world, BlockPos pos, Random random) {
+		IBlockState top = BiomeSurfaceRules.noise(pos, 0.06D) < -0.35D
+				? net.minecraft.init.Blocks.SOUL_SAND.getDefaultState()
+				: BlocksRegister.BLOCK_NETHER_MYCELIUM.getDefaultState();
+		BiomeSurfaceRules.setFloor(world, pos, top);
+		BiomeSurfaceRules.setBelow(world, pos, 2, net.minecraft.init.Blocks.NETHERRACK.getDefaultState());
 	}
 
 	@Override
@@ -77,3 +57,4 @@ public class NetherMushroomForest extends NetherBiome
 			BNWorldGenerator.lucisGen.generate(world, pos, random);
 	}
 }
+

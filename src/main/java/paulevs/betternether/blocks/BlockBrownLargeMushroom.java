@@ -135,15 +135,28 @@ public class BlockBrownLargeMushroom extends Block
 	}
 
 	@Override
-	public Item getItemDropped(IBlockState state, Random rand, int fortune)
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
 	{
-		return Item.getItemFromBlock(Blocks.BROWN_MUSHROOM);
+		Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		EnumShape shape = state.getValue(SHAPE);
+		if (shape == EnumShape.MIDDLE || shape == EnumShape.BOTTOM)
+		{
+			Block stem = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("betternether", "nether_mushroom_stem"));
+			if (stem != null && stem != Blocks.AIR)
+			{
+				drops.add(new ItemStack(Item.getItemFromBlock(stem)));
+			}
+		}
+		else
+		{
+			drops.add(new ItemStack(Blocks.BROWN_MUSHROOM, 1 + rand.nextInt(3)));
+		}
 	}
 
 	@Override
-	public int quantityDropped(Random random)
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
 	{
-		return random.nextInt(3);
+		return false;
 	}
 
 	@Override

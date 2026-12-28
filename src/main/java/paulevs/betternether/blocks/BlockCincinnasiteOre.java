@@ -28,4 +28,29 @@ public class BlockCincinnasiteOre extends BlockOre
     {
 		return ItemsRegister.CINCINNASITE;
     }
+
+	/**
+	 * 高版本 NetherOreBlocks.CINCINNASITE_ORE：ore(cincinnasite, 1, 3) + 时运加成。
+	 */
+	@Override
+	public int quantityDropped(Random random)
+	{
+		return 1 + random.nextInt(3);
+	}
+
+	@Override
+	public int quantityDroppedWithBonus(int fortune, Random random)
+	{
+		int count = this.quantityDropped(random);
+		if (fortune > 0)
+		{
+			int bonus = random.nextInt(fortune + 2) - 1;
+			if (bonus < 0)
+			{
+				bonus = 0;
+			}
+			count *= (bonus + 1);
+		}
+		return count;
+	}
 }

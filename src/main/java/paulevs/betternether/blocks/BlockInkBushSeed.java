@@ -79,7 +79,6 @@ public class BlockInkBushSeed extends Block implements IGrowable
     {
         if (!this.canStay(worldIn, pos))
         {
-            this.dropBlockAsItem(worldIn, pos, state, 0);
             worldIn.setBlockToAir(pos);
         }
     }
@@ -120,7 +119,6 @@ public class BlockInkBushSeed extends Block implements IGrowable
 
 		if (!canStay(worldIn, pos))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
             worldIn.setBlockToAir(pos);
 		}
 		else if (ForgeHooks.onCropsGrowPre(worldIn, pos, state, rand.nextInt(16) == 0))

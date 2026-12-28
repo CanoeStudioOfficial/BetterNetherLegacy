@@ -25,7 +25,7 @@ public class EntityNaga extends EntityMob implements IRangedAttackMob
 		super(worldIn);
 		this.setSize(1.2F, 2.4F);
 		this.isImmuneToFire = true;
-		this.experienceValue = 12;
+		this.experienceValue = 10;
 	}
 
 	@Override
@@ -94,6 +94,12 @@ public class EntityNaga extends EntityMob implements IRangedAttackMob
 	protected SoundEvent getDeathSound()
 	{
 		return SoundEvents.ENTITY_SKELETON_DEATH;
+	}
+
+	@Override
+	protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, net.minecraft.util.DamageSource source)
+	{
+		paulevs.betternether.loot.BNLootTables.drop(this, paulevs.betternether.loot.BNLootTables.NAGA, lootingModifier, source);
 	}
 
 	@Override

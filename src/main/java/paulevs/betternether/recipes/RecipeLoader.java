@@ -137,7 +137,149 @@ public class RecipeLoader
 			{
 				OreDictionary.registerOre("stickWood", item);
 			}
+			if (path.endsWith("_fence"))
+			{
+				OreDictionary.registerOre("fenceWood", item);
+			}
+			if (path.endsWith("_fence_gate"))
+			{
+				OreDictionary.registerOre("fenceGateWood", item);
+			}
+			if (path.endsWith("_door"))
+			{
+				OreDictionary.registerOre("doorWood", item);
+			}
+			if (path.endsWith("_trapdoor"))
+			{
+				OreDictionary.registerOre("trapdoorWood", item);
+			}
+			if (path.endsWith("_button"))
+			{
+				OreDictionary.registerOre("buttonWood", item);
+			}
+			if (path.endsWith("_pressure_plate"))
+			{
+				OreDictionary.registerOre("pressurePlateWood", item);
+			}
+			if (path.endsWith("_sign"))
+			{
+				OreDictionary.registerOre("signWood", item);
+			}
+			if (path.endsWith("_boat") || path.endsWith("_chest_boat"))
+			{
+				OreDictionary.registerOre("boatWood", item);
+			}
+			if (path.endsWith("_sapling"))
+			{
+				OreDictionary.registerOre("treeSapling", item);
+				OreDictionary.registerOre("saplingTree", item);
+			}
+			if (path.endsWith("_leaves"))
+			{
+				OreDictionary.registerOre("treeLeaves", item);
+				OreDictionary.registerOre("leavesTree", item);
+			}
+			if (path.endsWith("_vine"))
+			{
+				OreDictionary.registerOre("vine", item);
+			}
+			if (path.equals("nether_mycelium") || path.equals("netherrack_moss"))
+			{
+				OreDictionary.registerOre("nether_nylium", item);
+				OreDictionary.registerOre("netherNylium", item);
+			}
+			if (path.contains("farmland"))
+			{
+				OreDictionary.registerOre("nether_farmland", item);
+				OreDictionary.registerOre("netherFarmland", item);
+			}
+			if (path.equals("veined_sand") || path.equals("soul_sand"))
+			{
+				OreDictionary.registerOre("nether_sand", item);
+				OreDictionary.registerOre("netherSand", item);
+			}
+			if (path.contains("obsidian"))
+			{
+				OreDictionary.registerOre("obsidian_breaker_mineable", item);
+				OreDictionary.registerOre("obsidianBreakerMineable", item);
+			}
+			if (path.equals("nether_grass") || path.equals("soul_grass") || path.equals("swamp_grass")
+					|| path.equals("black_apple") || path.equals("magma_flower") || path.equals("soul_vein")
+					|| path.equals("ink_bush") || path.equals("ink_bush_seed") || path.equals("potted_plant")
+					|| path.equals("nether_wart"))
+			{
+				OreDictionary.registerOre("firefly_flowers", item);
+			}
+			if (path.equals("lumabus_seed"))
+			{
+				OreDictionary.registerOre("seedLumabus", item);
+				OreDictionary.registerOre("seed_golden_lumabus", item);
+			}
+			if (path.equals("golden_lumabus_seed"))
+			{
+				OreDictionary.registerOre("seedGoldenLumabus", item);
+			}
+			if (path.equals("lumabus_bulb"))
+			{
+				OreDictionary.registerOre("cropLumabus", item);
+			}
+			if (path.equals("golden_lumabus_bulb"))
+			{
+				OreDictionary.registerOre("cropGoldenLumabus", item);
+			}
+			if (path.equals("whispering_gourd"))
+			{
+				OreDictionary.registerOre("cropWhisperingGourd", item);
+			}
+			if (path.equals("black_apple"))
+			{
+				OreDictionary.registerOre("cropBlackApple", item);
+			}
+			if (path.equals("cincinnasite_block"))
+			{
+				OreDictionary.registerOre("blockCincinnasite", item);
+			}
+			if (path.equals("nether_ruby_block"))
+			{
+				OreDictionary.registerOre("blockNetherRuby", item);
+			}
+			registerToolAndArmorTags(path, item);
 		}
+	}
+
+	private static void registerToolAndArmorTags(String path, Item item)
+	{
+		String material = null;
+		String suffix = null;
+		String[] materials = new String[] { "cincinnasite", "nether_ruby", "flaming_ruby", "adamantium" };
+		for (String mat : materials)
+		{
+			if (path.startsWith(mat + "_"))
+			{
+				material = mat;
+				suffix = path.substring(mat.length() + 1);
+				break;
+			}
+		}
+		if (material == null || suffix == null)
+		{
+			return;
+		}
+		if (suffix.equals("sword") || suffix.equals("pickaxe") || suffix.equals("axe") || suffix.equals("shovel") || suffix.equals("hoe"))
+		{
+			OreDictionary.registerOre(material + "_tools", item);
+			OreDictionary.registerOre("tool" + capitalize(suffix), item);
+		}
+		if (suffix.equals("helmet") || suffix.equals("chestplate") || suffix.equals("leggings") || suffix.equals("boots"))
+		{
+			OreDictionary.registerOre(material + "_armor", item);
+			OreDictionary.registerOre("armor" + capitalize(suffix), item);
+		}
+	}
+
+	private static String capitalize(String s)
+	{
+		return s.substring(0, 1).toUpperCase() + s.substring(1);
 	}
 
 	private static boolean isWoodStair(String path)

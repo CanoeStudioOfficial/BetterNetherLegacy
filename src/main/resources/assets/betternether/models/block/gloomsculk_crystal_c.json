@@ -1,0 +1,7 @@
+{
+    "parent": "block/cross",
+    "textures": {
+        "particle": "betternether:blocks/gloomsculk_crystal_c",
+        "cross": "betternether:blocks/gloomsculk_crystal_c"
+    }
+}

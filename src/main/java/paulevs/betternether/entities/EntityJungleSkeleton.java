@@ -71,6 +71,12 @@ public class EntityJungleSkeleton extends EntityMob
 	}
 
 	@Override
+	protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, net.minecraft.util.DamageSource source)
+	{
+		paulevs.betternether.loot.BNLootTables.drop(this, paulevs.betternether.loot.BNLootTables.JUNGLE_SKELETON, lootingModifier, source);
+	}
+
+	@Override
 	protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier)
 	{
 		int arrows = this.rand.nextInt(3) + this.rand.nextInt(1 + lootingModifier);

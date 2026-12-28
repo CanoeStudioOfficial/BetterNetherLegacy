@@ -76,7 +76,6 @@ public class BlockMold extends Block
 	{
 		if (!this.canStay(worldIn, pos))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
 		}
 	}
@@ -86,7 +85,6 @@ public class BlockMold extends Block
 	{
 		if (!this.canStay(worldIn, pos))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
 		}
 		else if (rand.nextInt(16) == 0)
@@ -140,4 +138,35 @@ public class BlockMold extends Block
     {
         return BlockRenderLayer.CUTOUT;
     }
+
+	/**
+	 * 高版本 NetherLoot.netherGrass：仅剪刀或精准采集掉落自身。
+	 */
+	@Override
+	public void harvestBlock(World worldIn, net.minecraft.entity.player.EntityPlayer player, BlockPos pos, IBlockState state, net.minecraft.tileentity.TileEntity te, net.minecraft.item.ItemStack stack)
+	{
+		if (worldIn.isRemote)
+		{
+			return;
+		}
+		boolean validTool = stack != null && stack.getItem() != null
+				&& (stack.getItem() instanceof net.minecraft.item.ItemShears
+						|| stack.getItem() == net.minecraft.init.Items.SHEARS
+						|| net.minecraft.enchantment.EnchantmentHelper.getEnchantmentLevel(net.minecraft.init.Enchantments.SILK_TOUCH, stack) > 0);
+		if (validTool)
+		{
+			spawnAsEntity(worldIn, pos, new net.minecraft.item.ItemStack(this));
+		}
+	}
+
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+	}
+
+	@Override
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
+	{
+		return false;
+	}
 }

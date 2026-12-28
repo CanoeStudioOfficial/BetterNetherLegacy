@@ -177,6 +177,10 @@ public class EntityFirefly extends EntityAmbientCreature implements ILightProvid
 		{
 			return false;
 		}
+		if (com.canoestudio.retrofuturecore.tag.Tags.block("betternether:firefly_flowers").contains(state))
+		{
+			return true;
+		}
 		net.minecraft.block.Block block = state.getBlock();
 		return block == Blocks.NETHER_WART
 				|| block == paulevs.betternether.blocks.BlocksRegister.BLOCK_NETHER_GRASS
@@ -394,6 +398,24 @@ public class EntityFirefly extends EntityAmbientCreature implements ILightProvid
     }
 
     @SideOnly(Side.CLIENT)
+    public int getRed()
+    {
+    	return this.dataManager.get(R) & 255;
+    }
+
+    @SideOnly(Side.CLIENT)
+    public int getGreen()
+    {
+    	return this.dataManager.get(G) & 255;
+    }
+
+    @SideOnly(Side.CLIENT)
+    public int getBlue()
+    {
+    	return this.dataManager.get(B) & 255;
+    }
+
+    @SideOnly(Side.CLIENT)
     public void transform()
     {
     	GlStateManager.translate(0, (Float) this.dataManager.get(OFFSET), 0);
@@ -494,6 +516,12 @@ public class EntityFirefly extends EntityAmbientCreature implements ILightProvid
     	//offset = 1.3F - (Float) this.dataManager.get(SIZE) * 1.06F;
     	this.dataManager.set(OFFSET, 1.3F - (Float) this.dataManager.get(SIZE) * 1.06F);
     }
+
+	@Override
+	protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, net.minecraft.util.DamageSource source)
+	{
+		paulevs.betternether.loot.BNLootTables.drop(this, paulevs.betternether.loot.BNLootTables.FIREFLY, lootingModifier, source);
+	}
 
 	@Override
 	protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier)

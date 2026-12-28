@@ -1,29 +1,126 @@
 {
-    "criteria":  {
-                     "completed":  {
-                                       "trigger":  "minecraft:inventory_changed",
-                                       "conditions":  {
-                                                          "items":  [
-                                                                        {
-                                                                            "item":  "betternether:obsidian_bricks"
-                                                                        }
-                                                                    ]
-                                                      }
-                                   }
-                 },
-    "parent":  "betternether:root",
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.obsidian_blocks.description"
-                                    },
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:obsidian_bricks"
-                             },
-                    "announce_to_chat":  false,
-                    "title":  {
-                                  "translate":  "advancements.betternether.obsidian_blocks.title"
-                              },
-                    "frame":  "goal"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:blue_obsidian_bricks"
+    },
+    "title": {
+      "translate": "advancements.betternether.obsidian_blocks.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.obsidian_blocks.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "betternether:blue_obsidian",
+  "criteria": {
+    "made_brick": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:obsidian_bricks"
+          }
+        ]
+      }
+    },
+    "made_tile": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:obsidian_tile"
+          }
+        ]
+      }
+    },
+    "made_small_tile": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:obsidian_tile_small"
+          }
+        ]
+      }
+    },
+    "made_rods": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:obsidian_rod_tiles"
+          }
+        ]
+      }
+    },
+    "made_blue_brick": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:blue_obsidian_bricks"
+          }
+        ]
+      }
+    },
+    "made_blue_tile": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:blue_obsidian_tile"
+          }
+        ]
+      }
+    },
+    "made_small_blue_tile": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:blue_obsidian_tile_small"
+          }
+        ]
+      }
+    },
+    "made_blue_rods": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:blue_obsidian_rod_tiles"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "made_brick"
+    ],
+    [
+      "made_tile"
+    ],
+    [
+      "made_small_tile"
+    ],
+    [
+      "made_rods"
+    ],
+    [
+      "made_blue_brick"
+    ],
+    [
+      "made_blue_tile"
+    ],
+    [
+      "made_small_blue_tile"
+    ],
+    [
+      "made_blue_rods"
+    ]
+  ]
 }

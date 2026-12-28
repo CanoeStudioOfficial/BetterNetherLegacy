@@ -108,7 +108,6 @@ public class BlockAnchorTreeSapling extends BlockBHSapling
 	{
 		if (!this.canSurviveState(worldIn, pos, state))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
 		}
 	}
@@ -122,7 +121,6 @@ public class BlockAnchorTreeSapling extends BlockBHSapling
 		}
 		if (!this.canSurviveState(worldIn, pos, state))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
 			return;
 		}
@@ -158,7 +156,11 @@ public class BlockAnchorTreeSapling extends BlockBHSapling
 			return;
 		}
 
-		// Floor saplings only grow as a 2x2.
+		// 地面树苗只在 2x2 且 gamerule grow_large_anchor_trees 开启时生成巨型锚树。
+		if (!paulevs.betternether.world.NetherGameRules.growLargeAnchorTrees(worldIn))
+		{
+			return;
+		}
 		BlockPos corner = this.findStandingQuadCorner(worldIn, pos, state);
 		if (corner == null)
 		{

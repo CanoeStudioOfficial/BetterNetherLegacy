@@ -118,7 +118,6 @@ public class BlockOrangeMushroom extends Block implements IGrowable
 	{
 		if (!this.canStay(worldIn, pos))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
 		}
 	}
@@ -128,7 +127,6 @@ public class BlockOrangeMushroom extends Block implements IGrowable
 	{
 		if (!this.canStay(worldIn, pos))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
 		}
 		else if (state.getValue(SIZE) + 1 < 4 && ForgeHooks.onCropsGrowPre(worldIn, pos, state, rand.nextInt(8) == 0))
@@ -138,28 +136,22 @@ public class BlockOrangeMushroom extends Block implements IGrowable
 		}
 	}
 	
-	private void spawnSeeds(World world, BlockPos pos, Random random)
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
 	{
-		if (!world.isRemote)
+		Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		drops.add(new ItemStack(this));
+		if (state.getValue(SIZE) >= 3)
 		{
-			ItemStack drop = new ItemStack(this, 1 + random.nextInt(3));
-			EntityItem itemEntity = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
-			world.spawnEntity(itemEntity);
-			drop = new ItemStack(Items.DYE, 1 + random.nextInt(2), 5);
-			itemEntity = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
-			world.spawnEntity(itemEntity);
-			drop = new ItemStack(Items.DYE, 1 + random.nextInt(2), 14);
-			itemEntity = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
-			world.spawnEntity(itemEntity);
+			drops.add(new ItemStack(this, 1 + rand.nextInt(2)));
+			drops.add(new ItemStack(Items.DYE, 1 + rand.nextInt(3), 14));
 		}
 	}
-	
+
 	@Override
-	public void onPlayerDestroy(World worldIn, BlockPos pos, IBlockState state)
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
 	{
-		if (state.getValue(SIZE) > 2)
-			spawnSeeds(worldIn, pos, worldIn.rand);
-		worldIn.destroyBlock(pos, true);
+		return false;
 	}
 	
 	@Override

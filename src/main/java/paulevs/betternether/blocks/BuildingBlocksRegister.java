@@ -210,9 +210,9 @@ public class BuildingBlocksRegister
 		Material mat = Material.ROCK;
 		SoundType sound = SoundType.STONE;
 
-		NETHER_RUBY_ORE = registerBlock(new BlockNetherOre("nether_ruby_ore", MapColor.RED, ItemsRegister.NETHER_RUBY, 0, 1, 1, 2, 5));
-		NETHER_LAPIS_ORE = registerBlock(new BlockNetherOre("nether_lapis_ore", MapColor.LAPIS, Items.DYE, 4, 4, 9, 2, 5));
-		NETHER_REDSTONE_ORE = registerBlock(new BlockNetherOre("nether_redstone_ore", MapColor.RED, Items.REDSTONE, 0, 4, 5, 1, 5));
+		NETHER_RUBY_ORE = registerBlock(new BlockNetherOre("nether_ruby_ore", MapColor.RED, ItemsRegister.NETHER_RUBY, 0, 1, 2, 2, 5));
+		NETHER_LAPIS_ORE = registerBlock(new BlockNetherOre("nether_lapis_ore", MapColor.LAPIS, "betternether:lapis_pile", 0, 3, 6, 2, 5));
+		NETHER_REDSTONE_ORE = registerBlock(new BlockNetherOre("nether_redstone_ore", MapColor.RED, Items.REDSTONE, 0, 1, 3, 1, 5));
 
 		NETHER_RUBY_BLOCK = registerCube("nether_ruby_block", Material.IRON, MapColor.RED, SoundType.METAL, 5.0F, 10.0F);
 		NETHER_RUBY_STAIRS = registerStairs("nether_ruby_stairs", NETHER_RUBY_BLOCK, SoundType.METAL, 5.0F, 10.0F);

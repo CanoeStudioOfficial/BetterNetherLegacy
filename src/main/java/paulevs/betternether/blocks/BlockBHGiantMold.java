@@ -95,15 +95,38 @@ public class BlockBHGiantMold extends Block
 		{
 			if (worldIn.getBlockState(pos.down()).getBlock() != this)
 			{
-				this.dropBlockAsItem(worldIn, pos, state, 0);
 				worldIn.setBlockToAir(pos);
 			}
 		}
 		else if (!worldIn.getBlockState(pos.down()).isSideSolid(worldIn, pos.down(), EnumFacing.UP))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
 		}
+	}
+
+	@Override
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
+	{
+		java.util.Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		if (state.getValue(SHAPE) == TripleShape.TOP)
+		{
+			drops.add(new ItemStack(net.minecraft.item.Item.getItemFromBlock(PlantsBlocksRegister.GIANT_MOLD_SAPLING), 1 + rand.nextInt(3)));
+			drops.add(new ItemStack(net.minecraft.init.Items.STRING, 2 + rand.nextInt(7)));
+		}
+		else
+		{
+			Block stem = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("betternether", "nether_mushroom_stem"));
+			if (stem != null && stem != Blocks.AIR)
+			{
+				drops.add(new ItemStack(net.minecraft.item.Item.getItemFromBlock(stem)));
+			}
+		}
+	}
+
+	@Override
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
+	{
+		return false;
 	}
 
 	@Override

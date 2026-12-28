@@ -1,22 +1,28 @@
 {
-    "criteria":  {
-                     "tick":  {
-                                  "trigger":  "minecraft:tick"
-                              }
-                 },
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.root.description"
-                                    },
-                    "background":  "betternether:textures/blocks/netherrack.png",
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:nether_ruby"
-                             },
-                    "announce_to_chat":  true,
-                    "title":  {
-                                  "translate":  "advancements.betternether.root.title"
-                              },
-                    "frame":  "task"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:cincinnasite_lantern"
+    },
+    "title": {
+      "translate": "advancements.betternether.root.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.root.description"
+    },
+    "background": "minecraft:textures/gui/advancements/backgrounds/nether.png",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "welcome": {
+      "trigger": "minecraft:location"
+    }
+  },
+  "requirements": [
+    [
+      "welcome"
+    ]
+  ]
 }

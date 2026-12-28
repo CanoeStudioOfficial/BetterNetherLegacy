@@ -96,7 +96,6 @@ public class BlockLumabusSeed extends Block implements IGrowable
 	{
 		if (!this.canSurvive(worldIn, pos))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
 		}
 	}
@@ -110,7 +109,6 @@ public class BlockLumabusSeed extends Block implements IGrowable
 		}
 		if (!this.canSurvive(worldIn, pos))
 		{
-			this.dropBlockAsItem(worldIn, pos, state, 0);
 			worldIn.setBlockToAir(pos);
 			return;
 		}

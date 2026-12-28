@@ -320,6 +320,12 @@ public class EntityFlyingPig extends EntityAnimal
 	}
 
 	@Override
+	protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, net.minecraft.util.DamageSource source)
+	{
+		paulevs.betternether.loot.BNLootTables.drop(this, paulevs.betternether.loot.BNLootTables.FLYING_PIG, lootingModifier, source);
+	}
+
+	@Override
 	protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier)
 	{
 		int count = this.rand.nextInt(3) + this.rand.nextInt(1 + lootingModifier);

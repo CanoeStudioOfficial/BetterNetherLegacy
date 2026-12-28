@@ -101,8 +101,8 @@ public class BlockPottedPlant extends Block
 		this.setHardness(0.5F);
 		this.setResistance(0.5F);
 		this.setSoundType(SoundType.PLANT);
-		this.setTranslationKey("potted_plant_1");
-		this.setRegistryName("potted_plant_1");
+		this.setTranslationKey("potted_plant");
+		this.setRegistryName("potted_plant");
 		plants = new HashMap<String, EnumPlant>();
 		for (EnumPlant plant: EnumPlant.values())
 			if (plant.block != null)
@@ -161,15 +161,32 @@ public class BlockPottedPlant extends Block
 	@Override
 	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
 	{
-		return AABB;
+		Block plant = ((EnumPlant) state.getValue(PLANT)).block;
+		AxisAlignedBB plantBox = plant.getBoundingBox(plant.getDefaultState(), source, pos);
+		return FULL_BLOCK_AABB.union(plantBox.offset(0.0D, -0.5D, 0.0D));
 	}
 	
 	@Override
 	@Nullable
     public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos)
     {
-        return NULL_AABB;
+        return FULL_BLOCK_AABB;
     }
+
+	@Override
+	public int getLightValue(IBlockState state, IBlockAccess world, BlockPos pos)
+	{
+		EnumPlant plant = (EnumPlant) state.getValue(PLANT);
+		if (plant == EnumPlant.WILLOW)
+		{
+			return 12;
+		}
+		if (plant == EnumPlant.JELLYFISH_MUSHROOM)
+		{
+			return 13;
+		}
+		return 0;
+	}
 	
 	@Override
 	@SideOnly(Side.CLIENT)

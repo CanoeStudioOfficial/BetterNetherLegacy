@@ -2,6 +2,7 @@ package paulevs.betternether.biomes;
 
 import java.util.Random;
 
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -15,22 +16,10 @@ public class NetherBiomeGravelDesert extends NetherBiome {
 
 	@Override
 	public void genSurfColumn(World world, BlockPos pos, Random random) {
-		// Only generate gravel sparingly (20% of the time)
-		if (random.nextFloat() < 0.2f) {
-			int clusterSize = random.nextInt(5) + 5;
-			for (int i = 0; i < clusterSize; i++) {
-				// Only generate the gravel after a certain Y height (Y > 25)
-				if (pos.getY() > 25) {
-					BlockPos p2 = pos.down(i);
-					if (p2.getY() > -1 && world.getBlockState(p2).getBlock() == Blocks.NETHERRACK) {
-						if (world.getBlockState(p2.down()).getBlock() == Blocks.AIR) {
-							world.setBlockState(p2, Blocks.NETHERRACK.getDefaultState());
-						} else {
-							// Generate gravel in clusters
-							world.setBlockState(p2, Blocks.GRAVEL.getDefaultState());
-						}
-					}
-				}
+		BiomeSurfaceRules.setFloor(world, pos, net.minecraft.init.Blocks.GRAVEL.getDefaultState());
+		for (int i = 1; i <= 4; i++) {
+			if (BiomeSurfaceRules.volumeNoise(pos.down(i)) > -0.15D) {
+				BiomeSurfaceRules.setFloor(world, pos.down(i), net.minecraft.init.Blocks.GRAVEL.getDefaultState());
 			}
 		}
 	}
@@ -60,3 +49,4 @@ public class NetherBiomeGravelDesert extends NetherBiome {
 		}
 	}
 }
+

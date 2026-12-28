@@ -1,7 +1,18 @@
 {
-    "variants":  {
-                     "normal":  {
-                                    "model":  "betternether:anchor_tree_vine_middle_0"
-                                }
-                 }
+    "variants": {
+        "shape=top": {
+            "model": "betternether:anchor_tree_vine_middle_0"
+        },
+        "shape=middle": {
+            "model": "betternether:anchor_tree_vine_middle_0"
+        },
+        "shape=bottom": [
+            {
+                "model": "betternether:anchor_tree_vine_end_0"
+            },
+            {
+                "model": "betternether:anchor_tree_vine_end_1"
+            }
+        ]
+    }
 }

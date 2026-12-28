@@ -14,6 +14,7 @@ import paulevs.betternether.BetterNether;
 public class BlockNetherOre extends BlockOre
 {
 	private final Item drop;
+	private String dropName;
 	private final int dropMeta;
 	private final int minCount;
 	private final int maxCount;
@@ -37,9 +38,23 @@ public class BlockNetherOre extends BlockOre
 		this.setResistance(3.0F);
 	}
 
+	public BlockNetherOre(String name, MapColor color, String dropName, int dropMeta, int minCount, int maxCount, int minXp, int maxXp)
+	{
+		this(name, color, net.minecraft.init.Items.AIR, dropMeta, minCount, maxCount, minXp, maxXp);
+		this.dropName = dropName;
+	}
+
 	@Override
 	public Item getItemDropped(IBlockState state, Random rand, int fortune)
 	{
+		if (this.dropName != null)
+		{
+			Item item = net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.getValue(new net.minecraft.util.ResourceLocation(this.dropName));
+			if (item != null)
+			{
+				return item;
+			}
+		}
 		return this.drop;
 	}
 

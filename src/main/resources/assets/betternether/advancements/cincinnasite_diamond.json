@@ -1,29 +1,35 @@
 {
-    "criteria":  {
-                     "completed":  {
-                                       "trigger":  "minecraft:inventory_changed",
-                                       "conditions":  {
-                                                          "items":  [
-                                                                        {
-                                                                            "item":  "betternether:cincinnasite_diamond_upgrade_smithing_template"
-                                                                        }
-                                                                    ]
-                                                      }
-                                   }
-                 },
-    "parent":  "betternether:cincinnasite_ore",
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.cincinnasite_diamond.description"
-                                    },
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:cincinnasite_diamond_upgrade_smithing_template"
-                             },
-                    "announce_to_chat":  false,
-                    "title":  {
-                                  "translate":  "advancements.betternether.cincinnasite_diamond.title"
-                              },
-                    "frame":  "task"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:cincinnasite_diamond_upgrade_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.betternether.cincinnasite_diamond.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.cincinnasite_diamond.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "betternether:cincinnasite_tools",
+  "criteria": {
+    "cincinnasite_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_diamond_upgrade_smithing_template"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cincinnasite_diamond"
+    ]
+  ]
 }

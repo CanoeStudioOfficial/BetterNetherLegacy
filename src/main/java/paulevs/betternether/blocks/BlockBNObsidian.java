@@ -10,13 +10,14 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import paulevs.betternether.BetterNether;
-import paulevs.betternether.advancements.AdvancementHelper;
+import paulevs.betternether.advancements.BNCriterion;
 
 /**
  * Obsidian variants ported from BetterNether 26.3:
@@ -85,9 +86,13 @@ public class BlockBNObsidian extends Block
 		}
 		world.setBlockState(pos, target.getDefaultState(), 2);
 		AxisAlignedBB box = new AxisAlignedBB(pos).grow(10.0D, 5.0D, 10.0D);
+		ItemStack converted = new ItemStack(target, 1);
 		for (EntityPlayer player : world.getEntitiesWithinAABB(EntityPlayer.class, box))
 		{
-			AdvancementHelper.grant(player, "make_crying", "completed");
+			if (player instanceof EntityPlayerMP)
+			{
+				BNCriterion.CONVERT_BY_LIGHTNING.trigger((EntityPlayerMP) player, converted);
+			}
 		}
 	}
 
@@ -125,8 +130,23 @@ public class BlockBNObsidian extends Block
 			double d = direction.getXOffset() == 0 ? rand.nextDouble() : 0.5D + direction.getXOffset() * 0.6D;
 			double e = direction.getYOffset() == 0 ? rand.nextDouble() : 0.5D + direction.getYOffset() * 0.6D;
 			double f = direction.getZOffset() == 0 ? rand.nextDouble() : 0.5D + direction.getZOffset() * 0.6D;
-			EnumParticleTypes particle = this.blueTears ? EnumParticleTypes.DRIP_WATER : EnumParticleTypes.DRIP_LAVA;
-			world.spawnParticle(particle, pos.getX() + d, pos.getY() + e, pos.getZ() + f, 0.0D, 0.0D, 0.0D);
+			if (world.isRemote)
+			{
+				int variant;
+				if (this.particleMode == PARTICLES_CRYING)
+				{
+					variant = 0; // blue tear
+				}
+				else if (this.blueTears)
+				{
+					variant = 1; // blue weep
+				}
+				else
+				{
+					variant = 2; // vanilla weeping
+				}
+				BetterNether.proxy.spawnObsidianDrip(world, pos.getX() + d, pos.getY() + e, pos.getZ() + f, variant);
+			}
 		}
 	}
 }

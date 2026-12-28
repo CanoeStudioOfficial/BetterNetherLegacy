@@ -4,6 +4,7 @@ import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBush;
+import net.minecraft.block.BlockFarmland;
 import net.minecraft.block.IGrowable;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
@@ -19,11 +20,13 @@ import net.minecraft.world.World;
 import net.minecraftforge.event.terraingen.TerrainGen;
 import paulevs.betternether.BetterNether;
 import paulevs.betternether.world.TreeGenerator;
+import paulevs.betternether.world.NetherGameRules;
 
 public class BlockBHSapling extends BlockBush implements IGrowable
 {
 	public static final PropertyInteger STAGE = PropertyInteger.create("stage", 0, 1);
-	private static final AxisAlignedBB AABB = new AxisAlignedBB(0.1D, 0.0D, 0.1D, 0.9D, 0.8D, 0.9D);
+	private static final AxisAlignedBB AABB = new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 0.875D, 0.75D);
+	private static final AxisAlignedBB JELLYFISH_AABB = new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 0.375D, 0.75D);
 
 	protected final Block log;
 	protected final Block leaves;
@@ -67,7 +70,7 @@ public class BlockBHSapling extends BlockBush implements IGrowable
 	@Override
 	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
 	{
-		return AABB;
+		return this.specialName().equals("jellyfish_mushroom_sapling") ? JELLYFISH_AABB : AABB;
 	}
 
 	@Override
@@ -94,9 +97,28 @@ public class BlockBHSapling extends BlockBush implements IGrowable
 		{
 			return;
 		}
-		if (worldIn.getLightFromNeighbors(pos.up()) >= 9 && rand.nextInt(7) == 0)
+		boolean fertile = worldIn.getBlockState(pos.down()).getBlock() instanceof BlockFarmland;
+		int chance = fertile ? 8 : 16;
+		if (rand.nextInt(chance) == 0)
 		{
-			this.grow(worldIn, rand, pos, state);
+			String special = this.specialName();
+			float bonemealChance;
+			if (special.equals("giant_mold_sapling") || special.equals("jellyfish_mushroom_sapling"))
+			{
+				bonemealChance = 0.4F;
+			}
+			else if (special.equals("soul_lily_sapling"))
+			{
+				bonemealChance = fertile ? 0.5F : 0.25F;
+			}
+			else
+			{
+				bonemealChance = 0.45F;
+			}
+			if (rand.nextFloat() < bonemealChance)
+			{
+				this.grow(worldIn, rand, pos, state);
+			}
 		}
 	}
 
@@ -126,13 +148,48 @@ public class BlockBHSapling extends BlockBush implements IGrowable
 	@Override
 	public boolean canGrow(World worldIn, BlockPos pos, IBlockState state, boolean isClient)
 	{
+		if (this.specialName().equals("gloomwood_sapling") && !this.hasRoomToGrow(worldIn, pos))
+		{
+			return false;
+		}
 		return this.log != null || this.isSpecialSapling() || this.getTreeId() != null;
+	}
+
+	private boolean hasRoomToGrow(World world, BlockPos pos)
+	{
+		int free = 0;
+		BlockPos cursor = pos.up();
+		while (free < 40)
+		{
+			IBlockState state = world.getBlockState(cursor);
+			if (!state.getBlock().isAir(state, world, cursor) && !state.getMaterial().isReplaceable())
+			{
+				break;
+			}
+			free++;
+			cursor = cursor.up();
+		}
+		return 1 + free >= 12;
 	}
 
 	@Override
 	public boolean canUseBonemeal(World worldIn, Random rand, BlockPos pos, IBlockState state)
 	{
-		return this.canGrow(worldIn, pos, state, false) && worldIn.rand.nextFloat() < 0.45F;
+		if (!this.canGrow(worldIn, pos, state, false))
+		{
+			return false;
+		}
+		String special = this.specialName();
+		if (special.equals("giant_mold_sapling") || special.equals("jellyfish_mushroom_sapling"))
+		{
+			return worldIn.rand.nextFloat() < 0.4F;
+		}
+		if (special.equals("soul_lily_sapling"))
+		{
+			boolean fertile = worldIn.getBlockState(pos.down()).getBlock() instanceof BlockFarmland;
+			return fertile ? worldIn.rand.nextBoolean() : worldIn.rand.nextInt(4) == 0;
+		}
+		return worldIn.rand.nextFloat() < 0.45F;
 	}
 
 	protected boolean isQuad(World world, BlockPos pos, int dx, int dz, IBlockState state)
@@ -171,6 +228,10 @@ public class BlockBHSapling extends BlockBush implements IGrowable
 	public void grow(World worldIn, Random rand, BlockPos pos, IBlockState state)
 	{
 		String special = this.specialName();
+		if (special.equals("gloomwood_sapling") && !this.hasRoomToGrow(worldIn, pos))
+		{
+			return;
+		}
 		if (special.equals("giant_mold_sapling"))
 		{
 			if (worldIn.isAirBlock(pos.up()) && worldIn.isAirBlock(pos.up(2)))
@@ -214,7 +275,7 @@ public class BlockBHSapling extends BlockBush implements IGrowable
 		}
 
 		// 2x2 mega saplings: old willow and giant anchor tree.
-		if (special.equals("willow_sapling"))
+		if (special.equals("willow_sapling") && NetherGameRules.growLargeWillows(worldIn))
 		{
 			BlockPos corner = this.findQuadCorner(worldIn, pos, state);
 			if (corner != null)

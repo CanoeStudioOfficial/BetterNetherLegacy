@@ -199,7 +199,6 @@ public class BlockBoneMushroom extends Block implements IGrowable
     	Block block = worldIn.getBlockState(p).getBlock();
     	if (!(block instanceof BNBlockBone || block instanceof BlockBone))
         {
-            this.dropBlockAsItem(worldIn, pos, state, 0);
             worldIn.setBlockToAir(pos);
         }
     }
@@ -216,25 +215,22 @@ public class BlockBoneMushroom extends Block implements IGrowable
         }
 	}
     
-    private void spawnSeeds(World world, BlockPos pos, Random random)
+    @Override
+	public void getDrops(net.minecraft.util.NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
 	{
-		if (!world.isRemote)
+		Random rand = world instanceof World ? ((World) world).rand : RANDOM;
+		drops.add(new ItemStack(this));
+		if (state.getValue(AGE) >= 2)
 		{
-			ItemStack drop = new ItemStack(this, 2 + random.nextInt(3));
-			EntityItem itemEntity = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
-			world.spawnEntity(itemEntity);
-			drop = new ItemStack(Items.DYE, 1 + random.nextInt(2), 15);
-			itemEntity = new EntityItem(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
-			world.spawnEntity(itemEntity);
+			drops.add(new ItemStack(this, 1 + rand.nextInt(2)));
+			drops.add(new ItemStack(Items.DYE, 1 + rand.nextInt(3), 15));
 		}
 	}
-	
+
 	@Override
-	public void onPlayerDestroy(World worldIn, BlockPos pos, IBlockState state)
+	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
 	{
-		if (state.getValue(AGE) > 1)
-			spawnSeeds(worldIn, pos, worldIn.rand);
-		worldIn.destroyBlock(pos, true);
+		return false;
 	}
 
     @Override

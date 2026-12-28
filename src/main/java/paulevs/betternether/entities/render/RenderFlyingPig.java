@@ -9,15 +9,16 @@ import paulevs.betternether.entities.model.ModelFlyingPig;
 public class RenderFlyingPig extends RenderLiving<EntityFlyingPig>
 {
 	private static final ResourceLocation TEXTURE = new ResourceLocation("betternether", "textures/entity/flying_pig.png");
+	private static final ResourceLocation TEXTURE_WARTED = new ResourceLocation("betternether", "textures/entity/flying_pig_warted.png");
 
 	public RenderFlyingPig(RenderManager rendermanagerIn)
 	{
-		super(rendermanagerIn, new ModelFlyingPig(), 0.5F);
+		super(rendermanagerIn, new ModelFlyingPig(), 0.6F);
 	}
 
 	@Override
 	protected ResourceLocation getEntityTexture(EntityFlyingPig entity)
 	{
-		return TEXTURE;
+		return entity.isWarted() ? TEXTURE_WARTED : TEXTURE;
 	}
 }

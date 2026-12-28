@@ -1,0 +1,7 @@
+{
+    "parent": "block/cross",
+    "textures": {
+        "cross": "betternether:blocks/anchor_tree_vine_end_1",
+        "particle": "betternether:blocks/anchor_tree_vine_end_1"
+    }
+}

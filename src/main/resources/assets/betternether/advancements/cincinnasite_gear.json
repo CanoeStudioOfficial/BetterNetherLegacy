@@ -1,29 +1,74 @@
 {
-    "criteria":  {
-                     "completed":  {
-                                       "trigger":  "minecraft:inventory_changed",
-                                       "conditions":  {
-                                                          "items":  [
-                                                                        {
-                                                                            "item":  "betternether:cincinnasite_helmet"
-                                                                        }
-                                                                    ]
-                                                      }
-                                   }
-                 },
-    "parent":  "betternether:cincinnasite_ore",
-    "display":  {
-                    "description":  {
-                                        "translate":  "advancements.betternether.cincinnasite_gear.description"
-                                    },
-                    "show_toast":  true,
-                    "icon":  {
-                                 "item":  "betternether:cincinnasite_helmet"
-                             },
-                    "announce_to_chat":  false,
-                    "title":  {
-                                  "translate":  "advancements.betternether.cincinnasite_gear.title"
-                              },
-                    "frame":  "goal"
-                }
+  "display": {
+    "icon": {
+      "item": "betternether:cincinnasite_chestplate"
+    },
+    "title": {
+      "translate": "advancements.betternether.cincinnasite_gear.title"
+    },
+    "description": {
+      "translate": "advancements.betternether.cincinnasite_gear.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "betternether:cincinnasite_tools",
+  "criteria": {
+    "cincinnasite_helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_helmet"
+          }
+        ]
+      }
+    },
+    "cincinnasite_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_chestplate"
+          }
+        ]
+      }
+    },
+    "cincinnasite_leggings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_leggings"
+          }
+        ]
+      }
+    },
+    "cincinnasite_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "betternether:cincinnasite_boots"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cincinnasite_helmet"
+    ],
+    [
+      "cincinnasite_chestplate"
+    ],
+    [
+      "cincinnasite_leggings"
+    ],
+    [
+      "cincinnasite_boots"
+    ]
+  ]
 }

@@ -23,7 +23,7 @@ public class ModelFirefly extends ModelBase implements IModelTechne
 	public ModelFirefly()
 	{
 		textureWidth = 32;
-		textureHeight = 32;
+		textureHeight = 64;
 
 		leg1 = new ModelRenderer(this, 20, 0);
 		leg1.addBox(-0.5F, 0F, -0.5F, 1, 2, 1);
@@ -87,15 +87,17 @@ public class ModelFirefly extends ModelBase implements IModelTechne
 		leg4.render(f5);
 		leg5.render(f5);
 		leg6.render(f5);
-		((EntityFirefly) entity).bindColor();
-		GlStateManager.enableBlend();
-		GlStateManager.disableLighting();
-		GlStateManager.disableAlpha();
 		body.render(f5);
-		glow.render(f5);
-		GlStateManager.enableAlpha();
-		GlStateManager.enableLighting();
-		GlStateManager.disableBlend();
 		GL11.glPopMatrix();
+	}
+
+	/**
+	 * Renders the emissive glow cube separately in the glow layer.
+	 * The layer is responsible for entity transform, color and lighting state.
+	 */
+	public void renderGlow(float f5)
+	{
+		glow.render(f5);
+		glow.render(f5);
 	}
 }
