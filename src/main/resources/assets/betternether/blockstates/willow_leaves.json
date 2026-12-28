@@ -1,7 +1,16 @@
 {
-    "variants":  {
-                     "normal":  {
-                                    "model":  "betternether:willow_leaves_side"
-                                }
-                 }
+    "variants": {
+        "check_decay=false,decayable=false": {
+            "model": "betternether:willow_leaves"
+        },
+        "check_decay=false,decayable=true": {
+            "model": "betternether:willow_leaves"
+        },
+        "check_decay=true,decayable=false": {
+            "model": "betternether:willow_leaves"
+        },
+        "check_decay=true,decayable=true": {
+            "model": "betternether:willow_leaves"
+        }
+    }
 }

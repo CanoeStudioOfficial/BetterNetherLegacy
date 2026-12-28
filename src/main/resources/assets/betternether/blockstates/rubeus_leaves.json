@@ -1,7 +1,16 @@
 {
-    "variants":  {
-                     "normal":  {
-                                    "model":  "betternether:rubeus_leaves"
-                                }
-                 }
+    "variants": {
+        "check_decay=false,decayable=false": {
+            "model": "betternether:rubeus_leaves"
+        },
+        "check_decay=false,decayable=true": {
+            "model": "betternether:rubeus_leaves"
+        },
+        "check_decay=true,decayable=false": {
+            "model": "betternether:rubeus_leaves"
+        },
+        "check_decay=true,decayable=true": {
+            "model": "betternether:rubeus_leaves"
+        }
+    }
 }

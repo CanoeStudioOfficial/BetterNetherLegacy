@@ -1,7 +1,10 @@
 {
-    "variants":  {
-                     "normal":  {
-                                    "model":  "betternether:gloomwood_sapling"
-                                }
-                 }
+    "variants": {
+        "stage=0": {
+            "model": "betternether:gloomwood_sapling"
+        },
+        "stage=1": {
+            "model": "betternether:gloomwood_sapling"
+        }
+    }
 }

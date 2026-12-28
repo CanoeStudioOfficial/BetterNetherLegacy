@@ -1,7 +1,10 @@
 {
-    "variants":  {
-                     "normal":  {
-                                    "model":  "betternether:nether_reed_roof_slab_double"
-                                }
-                 }
+    "variants": {
+        "half=bottom": {
+            "model": "betternether:nether_reed_roof_slab_double"
+        },
+        "half=top": {
+            "model": "betternether:nether_reed_roof_slab_double"
+        }
+    }
 }

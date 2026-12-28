@@ -1,7 +1,10 @@
 {
-    "variants":  {
-                     "normal":  {
-                                    "model":  "betternether:willow_roof_slab_double"
-                                }
-                 }
+    "variants": {
+        "half=bottom": {
+            "model": "betternether:willow_roof_slab_double"
+        },
+        "half=top": {
+            "model": "betternether:willow_roof_slab_double"
+        }
+    }
 }

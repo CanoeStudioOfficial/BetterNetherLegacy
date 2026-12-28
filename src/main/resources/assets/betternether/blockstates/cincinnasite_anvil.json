@@ -1,16 +1,49 @@
 {
-  "variants": {
-    "facing=east,damage=0": { "model": "betternether:cincinnasite_anvil", "y": 270 },
-    "facing=north,damage=0": { "model": "betternether:cincinnasite_anvil", "y": 180 },
-    "facing=south,damage=0": { "model": "betternether:cincinnasite_anvil" },
-    "facing=west,damage=0": { "model": "betternether:cincinnasite_anvil", "y": 90 },
-    "facing=east,damage=1": { "model": "betternether:cincinnasite_anvil", "y": 270 },
-    "facing=north,damage=1": { "model": "betternether:cincinnasite_anvil", "y": 180 },
-    "facing=south,damage=1": { "model": "betternether:cincinnasite_anvil" },
-    "facing=west,damage=1": { "model": "betternether:cincinnasite_anvil", "y": 90 },
-    "facing=east,damage=2": { "model": "betternether:cincinnasite_anvil", "y": 270 },
-    "facing=north,damage=2": { "model": "betternether:cincinnasite_anvil", "y": 180 },
-    "facing=south,damage=2": { "model": "betternether:cincinnasite_anvil" },
-    "facing=west,damage=2": { "model": "betternether:cincinnasite_anvil", "y": 90 }
-  }
+    "variants": {
+        "damage=0,facing=east": {
+            "model": "betternether:cincinnasite_anvil",
+            "y": 270
+        },
+        "damage=0,facing=north": {
+            "model": "betternether:cincinnasite_anvil",
+            "y": 180
+        },
+        "damage=0,facing=south": {
+            "model": "betternether:cincinnasite_anvil"
+        },
+        "damage=0,facing=west": {
+            "model": "betternether:cincinnasite_anvil",
+            "y": 90
+        },
+        "damage=1,facing=east": {
+            "model": "betternether:cincinnasite_anvil",
+            "y": 270
+        },
+        "damage=1,facing=north": {
+            "model": "betternether:cincinnasite_anvil",
+            "y": 180
+        },
+        "damage=1,facing=south": {
+            "model": "betternether:cincinnasite_anvil"
+        },
+        "damage=1,facing=west": {
+            "model": "betternether:cincinnasite_anvil",
+            "y": 90
+        },
+        "damage=2,facing=east": {
+            "model": "betternether:cincinnasite_anvil",
+            "y": 270
+        },
+        "damage=2,facing=north": {
+            "model": "betternether:cincinnasite_anvil",
+            "y": 180
+        },
+        "damage=2,facing=south": {
+            "model": "betternether:cincinnasite_anvil"
+        },
+        "damage=2,facing=west": {
+            "model": "betternether:cincinnasite_anvil",
+            "y": 90
+        }
+    }
 }
