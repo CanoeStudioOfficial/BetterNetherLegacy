@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -31,7 +33,7 @@ public class StructureGrayMold implements IStructure {
 					if (npos.getY() > MAX_HEIGHT) {
 						Block underBlock = world.getBlockState(npos.down()).getBlock();
 						if (underBlock == BlocksRegister.BLOCK_NETHER_MYCELIUM && world.isAirBlock(npos)) {
-							world.setBlockState(npos, grayMoldState);
+							WorldUtils.setBlockState(world, npos, grayMoldState);
 						}
 					} else {
 						break;

@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -44,7 +46,7 @@ public class StructureInkBush implements IStructure {
 								(world.getBlockState(airPos).getBlock() == Blocks.AIR ||
 										world.getBlockState(airPos).getMaterial() != lavaMaterial)) {
 							if (world.getBlockState(npos).getMaterial().isReplaceable()) {
-								world.setBlockState(npos, state);
+								WorldUtils.setBlockState(world, npos, state);
 							}
 							break;
 						}

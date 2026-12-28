@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                              "model":  "betternether:obsidian_bricks"
+                              "model":  "betternether:block/obsidian_bricks"
                           }
                  }
 }

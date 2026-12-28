@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:rubeus_planks"
+                                    "model":  "betternether:block/rubeus_planks"
                                 }
                  }
 }

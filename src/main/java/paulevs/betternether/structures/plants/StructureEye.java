@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -59,10 +61,10 @@ public class StructureEye implements IStructure {
 			BlockPos.MutableBlockPos stalkPos = new BlockPos.MutableBlockPos(pos);
 			for (int y = 0; y < height; y++) {
 				stalkPos.setY(pos.getY() - y);
-				world.setBlockState(stalkPos, vineState);
+				WorldUtils.setBlockState(world, stalkPos, vineState);
 			}
 			stalkPos.setY(pos.getY() - height);
-			world.setBlockState(stalkPos, eyeState);
+			WorldUtils.setBlockState(world, stalkPos, eyeState);
 			}
 		}
 	}

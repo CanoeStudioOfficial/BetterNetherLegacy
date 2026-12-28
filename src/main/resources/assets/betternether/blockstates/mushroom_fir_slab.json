@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top,variant=default":  {
-                                                      "model":  "betternether:mushroom_fir_slab_top"
+                                                      "model":  "betternether:block/mushroom_fir_slab_top"
                                                   },
                      "half=bottom,variant=default":  {
-                                                         "model":  "betternether:mushroom_fir_slab"
+                                                         "model":  "betternether:block/mushroom_fir_slab"
                                                      }
                  }
 }

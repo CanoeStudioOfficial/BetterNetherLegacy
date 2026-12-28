@@ -2,11 +2,11 @@
     "variants":  {
                      "half=top":  {
                                       "uvlock":  true,
-                                      "model":  "betternether:stalagnate_roof_slab_half",
+                                      "model":  "betternether:block/stalagnate_roof_slab_half",
                                       "x":  180
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:stalagnate_roof_slab_half"
+                                         "model":  "betternether:block/stalagnate_roof_slab_half"
                                      }
                  }
 }

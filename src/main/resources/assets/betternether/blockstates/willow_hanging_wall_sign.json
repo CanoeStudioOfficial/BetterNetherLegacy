@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=east": {
-      "model": "betternether:willow_hanging_wall_sign",
+      "model": "betternether:block/willow_hanging_wall_sign",
       "y": 270
     },
     "facing=north": {
-      "model": "betternether:willow_hanging_wall_sign",
+      "model": "betternether:block/willow_hanging_wall_sign",
       "y": 180
     },
     "facing=south": {
-      "model": "betternether:willow_hanging_wall_sign"
+      "model": "betternether:block/willow_hanging_wall_sign"
     },
     "facing=west": {
-      "model": "betternether:willow_hanging_wall_sign",
+      "model": "betternether:block/willow_hanging_wall_sign",
       "y": 90
     }
   }

@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -54,7 +56,7 @@ public class StructureOrangeMushroom implements IStructure {
 					BlockPos npos = positions[i];
 					int size = random.nextInt(4);
 
-					world.setBlockState(npos, mushroomState.withProperty(BlockOrangeMushroom.SIZE, size));
+					WorldUtils.setBlockState(world, npos, mushroomState.withProperty(BlockOrangeMushroom.SIZE, size));
 				}
 
 				world.captureBlockSnapshots = false;

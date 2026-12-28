@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:jellyfish_mushroom_sapling"
+                                    "model":  "betternether:block/jellyfish_mushroom_sapling"
                                 }
                  }
 }

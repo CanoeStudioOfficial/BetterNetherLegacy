@@ -1,18 +1,18 @@
 {
     "variants": {
         "shape=top": {
-            "model": "betternether:lumabus_roots"
+            "model": "betternether:block/lumabus_roots"
         },
         "shape=middle": [
             {
-                "model": "betternether:lumabus_vine"
+                "model": "betternether:block/lumabus_vine"
             },
             {
-                "model": "betternether:lumabus_vine_mirrored"
+                "model": "betternether:block/lumabus_vine_mirrored"
             }
         ],
         "shape=bottom": {
-            "model": "betternether:lumabus_bulb_1"
+            "model": "betternether:block/lumabus_bulb_1"
         }
     }
 }

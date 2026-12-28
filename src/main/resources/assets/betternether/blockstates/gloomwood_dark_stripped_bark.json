@@ -1,15 +1,15 @@
 {
     "variants":  {
                      "axis=x":  {
-                                    "model":  "betternether:gloomwood_dark_stripped_bark",
+                                    "model":  "betternether:block/gloomwood_dark_stripped_bark",
                                     "x":  90,
                                     "y":  90
                                 },
                      "axis=y":  {
-                                    "model":  "betternether:gloomwood_dark_stripped_bark"
+                                    "model":  "betternether:block/gloomwood_dark_stripped_bark"
                                 },
                      "axis=z":  {
-                                    "model":  "betternether:gloomwood_dark_stripped_bark",
+                                    "model":  "betternether:block/gloomwood_dark_stripped_bark",
                                     "x":  90
                                 }
                  }

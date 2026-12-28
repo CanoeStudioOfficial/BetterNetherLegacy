@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -33,9 +35,9 @@ public class StructureMagmaFlower implements IStructure {
 							Block blockBelow = world.getBlockState(npos.down()).getBlock();
 
 							if (blockState.isFullBlock()) {
-								world.setBlockState(npos, Blocks.MAGMA.getDefaultState());
+								WorldUtils.setBlockState(world, npos, Blocks.MAGMA.getDefaultState());
 							} else if (blockState.getBlock() == Blocks.AIR && blockBelow instanceof BlockMagma) {
-								if (world.setBlockState(npos, state)) {
+								if (WorldUtils.setBlockState(world, npos, state)) {
 									world.notifyBlockUpdate(npos, Blocks.AIR.getDefaultState(), state, 3);
 									world.notifyNeighborsOfStateChange(npos, state.getBlock(), false);
 								}

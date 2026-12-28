@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:rubeus_sapling"
+                                    "model":  "betternether:block/rubeus_sapling"
                                 }
                  }
 }

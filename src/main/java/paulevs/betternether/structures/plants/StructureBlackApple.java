@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -53,7 +55,7 @@ public class StructureBlackApple implements IStructure {
 					}
 					for (int j = 0; j < INNER_LOOP_ITERATIONS; j++) {
 						if (states[j].getMaterial().isReplaceable()) {
-							world.setBlockState(airPos.add(0, -j, 0), state);
+							WorldUtils.setBlockState(world, airPos.add(0, -j, 0), state);
 						}
 					}
 					break;

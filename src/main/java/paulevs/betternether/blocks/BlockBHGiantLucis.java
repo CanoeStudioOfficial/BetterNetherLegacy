@@ -8,6 +8,7 @@ import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
 import paulevs.betternether.BetterNether;
 
 public class BlockBHGiantLucis extends Block
@@ -42,26 +43,32 @@ public class BlockBHGiantLucis extends Block
 	@Override
 	public IBlockState getStateFromMeta(int meta)
 	{
-		return this.getDefaultState()
-				.withProperty(DOWN, (meta & 1) > 0)
-				.withProperty(UP, (meta & 2) > 0)
-				.withProperty(NORTH, (meta & 4) > 0)
-				.withProperty(SOUTH, (meta & 8) > 0)
-				.withProperty(WEST, (meta & 16) > 0)
-				.withProperty(EAST, (meta & 32) > 0);
+		// 1.12 only has 4 metadata bits; the six face properties are derived in getActualState().
+		return this.getDefaultState();
 	}
 
 	@Override
 	public int getMetaFromState(IBlockState state)
 	{
-		int meta = 0;
-		if (state.getValue(DOWN)) meta |= 1;
-		if (state.getValue(UP)) meta |= 2;
-		if (state.getValue(NORTH)) meta |= 4;
-		if (state.getValue(SOUTH)) meta |= 8;
-		if (state.getValue(WEST)) meta |= 16;
-		if (state.getValue(EAST)) meta |= 32;
-		return meta;
+		return 0;
+	}
+
+	@Override
+	public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos)
+	{
+		Block down = worldIn.getBlockState(pos.down()).getBlock();
+		Block up = worldIn.getBlockState(pos.up()).getBlock();
+		Block north = worldIn.getBlockState(pos.north()).getBlock();
+		Block east = worldIn.getBlockState(pos.east()).getBlock();
+		Block south = worldIn.getBlockState(pos.south()).getBlock();
+		Block west = worldIn.getBlockState(pos.west()).getBlock();
+		return state
+				.withProperty(DOWN, down != this)
+				.withProperty(UP, up != this)
+				.withProperty(NORTH, north != this)
+				.withProperty(EAST, east != this)
+				.withProperty(SOUTH, south != this)
+				.withProperty(WEST, west != this);
 	}
 
 	@Override

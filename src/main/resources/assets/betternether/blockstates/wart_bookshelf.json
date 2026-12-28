@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "betternether:wart_bookshelf"
+      "model": "betternether:block/wart_bookshelf"
     }
   }
 }

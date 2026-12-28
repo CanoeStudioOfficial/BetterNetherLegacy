@@ -1,5 +1,7 @@
 package paulevs.betternether.biomes;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -208,7 +210,7 @@ public class ConfigurableNetherBiome extends NetherBiome
 
 		if (top != null)
 		{
-			world.setBlockState(pos, top, 2);
+			WorldUtils.setBlockState(world, pos, top, 2);
 		}
 		if (this.subsurface != null && this.surfaceDepth > 1)
 		{
@@ -217,7 +219,7 @@ public class ConfigurableNetherBiome extends NetherBiome
 				BlockPos below = pos.down(i);
 				if (below.getY() > 0 && canReplaceSurface(world.getBlockState(below).getBlock()))
 				{
-					world.setBlockState(below, this.subsurface, 2);
+					WorldUtils.setBlockState(world, below, this.subsurface, 2);
 				}
 			}
 		}
@@ -239,7 +241,7 @@ public class ConfigurableNetherBiome extends NetherBiome
 		{
 			top = this.ceilingSecondarySurface;
 		}
-		world.setBlockState(pos, top, 2);
+		WorldUtils.setBlockState(world, pos, top, 2);
 	}
 
 	@Override

@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top":  {
-                                      "model":  "betternether:stalagnate_slab_top"
+                                      "model":  "betternether:block/stalagnate_slab_top"
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:stalagnate_slab"
+                                         "model":  "betternether:block/stalagnate_slab"
                                      }
                  }
 }

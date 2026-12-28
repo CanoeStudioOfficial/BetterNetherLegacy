@@ -1,6 +1,6 @@
 {
     "variants":
 	{
-        "normal": { "model": "betternether:cincinnasite_tile_large" }
+        "normal": { "model": "betternether:block/cincinnasite_tile_large" }
     }
 }

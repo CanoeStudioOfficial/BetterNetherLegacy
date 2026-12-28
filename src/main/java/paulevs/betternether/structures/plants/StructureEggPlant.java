@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -35,7 +37,7 @@ public class StructureEggPlant implements IStructure
 						if ((ConfigLoader.isTerrain(under) || under == Blocks.SOUL_SAND) && (world.getBlockState(pos).getBlock() == Blocks.AIR || world.getBlockState(pos).getMaterial() != Material.LAVA))
 						{
 							if (world.getBlockState(npos).getMaterial().isReplaceable())
-								world.setBlockState(npos, state);
+								WorldUtils.setBlockState(world, npos, state);
 							break;
 						}
 					}

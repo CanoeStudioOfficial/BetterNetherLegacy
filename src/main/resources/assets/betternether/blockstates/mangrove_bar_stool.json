@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=east": {
-      "model": "betternether:mangrove_bar_stool"
+      "model": "betternether:block/mangrove_bar_stool"
     },
     "facing=north": {
-      "model": "betternether:mangrove_bar_stool",
+      "model": "betternether:block/mangrove_bar_stool",
       "y": 270
     },
     "facing=south": {
-      "model": "betternether:mangrove_bar_stool",
+      "model": "betternether:block/mangrove_bar_stool",
       "y": 90
     },
     "facing=west": {
-      "model": "betternether:mangrove_bar_stool",
+      "model": "betternether:block/mangrove_bar_stool",
       "y": 180
     }
   }

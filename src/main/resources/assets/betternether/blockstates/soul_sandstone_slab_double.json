@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top":  {
-                                      "model":  "betternether:soul_sandstone_slab_double"
+                                      "model":  "betternether:block/soul_sandstone_slab_double"
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:soul_sandstone_slab_double"
+                                         "model":  "betternether:block/soul_sandstone_slab_double"
                                      }
                  }
 }

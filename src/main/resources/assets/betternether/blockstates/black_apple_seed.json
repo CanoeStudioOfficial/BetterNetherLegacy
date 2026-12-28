@@ -1,6 +1,6 @@
 {
     "variants":
 	{
-        "normal": { "model": "betternether:black_apple_seed" }
+        "normal": { "model": "betternether:block/black_apple_seed" }
     }
 }

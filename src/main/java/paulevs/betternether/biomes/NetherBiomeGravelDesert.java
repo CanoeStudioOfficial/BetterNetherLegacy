@@ -1,5 +1,7 @@
 package paulevs.betternether.biomes;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.state.IBlockState;
@@ -36,14 +38,14 @@ public class NetherBiomeGravelDesert extends NetherBiome {
 					}
 				}
 				for (int i = 1; i < h; i++) {
-					world.setBlockState(pos.up(i), BlocksRegister.BLOCK_NETHER_CACTUS.getDefaultState().withProperty(BlockNetherCactus.SHAPE, BlockNetherCactus.EnumShape.SIDE));
+					WorldUtils.setBlockState(world, pos.up(i), BlocksRegister.BLOCK_NETHER_CACTUS.getDefaultState().withProperty(BlockNetherCactus.SHAPE, BlockNetherCactus.EnumShape.SIDE));
 				}
-				world.setBlockState(pos.up(h), BlocksRegister.BLOCK_NETHER_CACTUS.getDefaultState());
+				WorldUtils.setBlockState(world, pos.up(h), BlocksRegister.BLOCK_NETHER_CACTUS.getDefaultState());
 			} else if (random.nextInt(7) == 0) {
 				if (BlocksRegister.BLOCK_BARREL_CACTUS != Blocks.AIR && random.nextBoolean()) {
-					world.setBlockState(pos.up(), BlocksRegister.BLOCK_BARREL_CACTUS.getDefaultState());
+					WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_BARREL_CACTUS.getDefaultState());
 				} else if (BlocksRegister.BLOCK_AGAVE != Blocks.AIR) {
-					world.setBlockState(pos.up(), BlocksRegister.BLOCK_AGAVE.getDefaultState());
+					WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_AGAVE.getDefaultState());
 				}
 			}
 		}

@@ -1,5 +1,7 @@
 package paulevs.betternether.biomes;
 
+
+import paulevs.betternether.world.WorldUtils;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -79,7 +81,7 @@ public final class BiomeSurfaceRules
 	{
 		if (state != null && canReplace(world.getBlockState(pos).getBlock()))
 		{
-			world.setBlockState(pos, state, 2);
+			WorldUtils.setBlockState(world, pos, state, 2);
 		}
 	}
 
@@ -94,7 +96,7 @@ public final class BiomeSurfaceRules
 			BlockPos below = pos.down(i);
 			if (below.getY() > 0 && canReplace(world.getBlockState(below).getBlock()))
 			{
-				world.setBlockState(below, state, 2);
+				WorldUtils.setBlockState(world, below, state, 2);
 			}
 		}
 	}
@@ -103,7 +105,7 @@ public final class BiomeSurfaceRules
 	{
 		if (state != null && canReplace(world.getBlockState(pos).getBlock()))
 		{
-			world.setBlockState(pos, state, 2);
+			WorldUtils.setBlockState(world, pos, state, 2);
 		}
 	}
 
@@ -135,7 +137,7 @@ public final class BiomeSurfaceRules
 		IBlockState state = pickNoise(pos, scale, states);
 		if (state != null)
 		{
-			world.setBlockState(pos, state, 2);
+			WorldUtils.setBlockState(world, pos, state, 2);
 		}
 	}
 }

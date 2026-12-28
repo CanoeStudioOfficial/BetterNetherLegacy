@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:rubeus_leaves"
+                                    "model":  "betternether:block/rubeus_leaves"
                                 }
                  }
 }

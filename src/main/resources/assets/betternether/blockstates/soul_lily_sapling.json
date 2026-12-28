@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:soul_lily_sapling"
+                                    "model":  "betternether:block/soul_lily_sapling"
                                 }
                  }
 }

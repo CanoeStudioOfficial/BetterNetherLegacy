@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:wart_roof_slab_double"
+                                    "model":  "betternether:block/wart_roof_slab_double"
                                 }
                  }
 }

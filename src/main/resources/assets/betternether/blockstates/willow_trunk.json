@@ -1,13 +1,13 @@
 {
     "variants": {
         "shape=bottom": {
-            "model": "betternether:willow_trunk_bottom"
+            "model": "betternether:block/willow_trunk_bottom"
         },
         "shape=middle": {
-            "model": "betternether:willow_trunk_middle"
+            "model": "betternether:block/willow_trunk_middle"
         },
         "shape=top": {
-            "model": "betternether:willow_trunk_top"
+            "model": "betternether:block/willow_trunk_top"
         }
     }
 }

@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:gloomwood_leaves"
+                                    "model":  "betternether:block/gloomwood_leaves"
                                 }
                  }
 }

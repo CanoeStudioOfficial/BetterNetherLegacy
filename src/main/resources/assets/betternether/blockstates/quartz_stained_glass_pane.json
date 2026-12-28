@@ -5,7 +5,7 @@
 			"edge": "betternether:blocks/quartz_glass",
 			"pane": "betternether:blocks/quartz_glass"
 		},
-		"model": "betternether:quartz_glass_pane_post",
+		"model": "betternether:block/quartz_glass_pane_post",
 		"uvlock": true
 	},
   "variants": {
@@ -13,14 +13,14 @@
       "true": {
         "submodel": {
           "nside": {
-            "model": "betternether:quartz_glass_pane_side"
+            "model": "betternether:block/quartz_glass_pane_side"
           }
         }
       },
       "false": {
         "submodel": {
           "nsidens": {
-            "model": "betternether:quartz_glass_pane_noside"
+            "model": "betternether:block/quartz_glass_pane_noside"
           }
         }
       }
@@ -29,14 +29,14 @@
       "true": {
         "submodel": {
           "sside": {
-            "model": "betternether:quartz_glass_pane_side_alt"
+            "model": "betternether:block/quartz_glass_pane_side_alt"
           }
         }
       },
       "false": {
         "submodel": {
           "ssidens": {
-            "model": "betternether:quartz_glass_pane_noside_alt",
+            "model": "betternether:block/quartz_glass_pane_noside_alt",
             "y": 90
           }
         }
@@ -46,7 +46,7 @@
       "true": {
         "submodel": {
           "eside": {
-            "model": "betternether:quartz_glass_pane_side",
+            "model": "betternether:block/quartz_glass_pane_side",
             "y": 90
           }
         }
@@ -54,7 +54,7 @@
       "false": {
         "submodel": {
           "esidens": {
-            "model": "betternether:quartz_glass_pane_noside_alt"
+            "model": "betternether:block/quartz_glass_pane_noside_alt"
           }
         }
       }
@@ -63,7 +63,7 @@
       "true": {
         "submodel": {
           "wside": {
-            "model": "betternether:quartz_glass_pane_side_alt",
+            "model": "betternether:block/quartz_glass_pane_side_alt",
             "y": 90
           }
         }
@@ -71,7 +71,7 @@
       "false": {
         "submodel": {
           "wsidens": {
-            "model": "betternether:quartz_glass_pane_noside",
+            "model": "betternether:block/quartz_glass_pane_noside",
             "y": 270
           }
         }

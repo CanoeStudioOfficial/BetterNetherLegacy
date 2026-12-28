@@ -1,17 +1,17 @@
 {
     "variants": {
         "shape=top": {
-            "model": "betternether:anchor_tree_vine_middle_0"
+            "model": "betternether:block/anchor_tree_vine_middle_0"
         },
         "shape=middle": {
-            "model": "betternether:anchor_tree_vine_middle_0"
+            "model": "betternether:block/anchor_tree_vine_middle_0"
         },
         "shape=bottom": [
             {
-                "model": "betternether:anchor_tree_vine_end_0"
+                "model": "betternether:block/anchor_tree_vine_end_0"
             },
             {
-                "model": "betternether:anchor_tree_vine_end_1"
+                "model": "betternether:block/anchor_tree_vine_end_1"
             }
         ]
     }

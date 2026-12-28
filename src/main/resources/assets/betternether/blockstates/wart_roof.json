@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:wart_roof"
+                                    "model":  "betternether:block/wart_roof"
                                 }
                  }
 }

@@ -1,41 +1,41 @@
 {
     "variants": {
         "shape=top": {
-            "model": "betternether:whispering_gourd_vine"
+            "model": "betternether:block/whispering_gourd_vine"
         },
         "shape=middle": [
             {
-                "model": "betternether:whispering_gourd_vine_fruits",
+                "model": "betternether:block/whispering_gourd_vine_fruits",
                 "y": 0
             },
             {
-                "model": "betternether:whispering_gourd_vine_fruits",
+                "model": "betternether:block/whispering_gourd_vine_fruits",
                 "y": 90
             },
             {
-                "model": "betternether:whispering_gourd_vine_fruits",
+                "model": "betternether:block/whispering_gourd_vine_fruits",
                 "y": 180
             },
             {
-                "model": "betternether:whispering_gourd_vine_fruits",
+                "model": "betternether:block/whispering_gourd_vine_fruits",
                 "y": 270
             }
         ],
         "shape=bottom": [
             {
-                "model": "betternether:whispering_gourd_vine_end",
+                "model": "betternether:block/whispering_gourd_vine_end",
                 "y": 0
             },
             {
-                "model": "betternether:whispering_gourd_vine_end",
+                "model": "betternether:block/whispering_gourd_vine_end",
                 "y": 90
             },
             {
-                "model": "betternether:whispering_gourd_vine_end",
+                "model": "betternether:block/whispering_gourd_vine_end",
                 "y": 180
             },
             {
-                "model": "betternether:whispering_gourd_vine_end",
+                "model": "betternether:block/whispering_gourd_vine_end",
                 "y": 270
             }
         ]

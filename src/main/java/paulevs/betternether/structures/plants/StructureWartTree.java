@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -53,7 +55,7 @@ public class StructureWartTree implements IStructure {
 			world.captureBlockSnapshots = true;
 
 			for (BlockPos position : positions) {
-				world.setBlockState(position, WART);
+				WorldUtils.setBlockState(world, position, WART);
 			}
 
 			world.captureBlockSnapshots = false;
@@ -71,7 +73,7 @@ public class StructureWartTree implements IStructure {
 							int py = y + height;
 							BlockPos position = new BlockPos(px, py, pz);
 							if (world.getBlockState(position) != WART) {
-								world.setBlockState(position, WART);
+								WorldUtils.setBlockState(world, position, WART);
 							}
 						}
 					}
@@ -101,7 +103,7 @@ public class StructureWartTree implements IStructure {
 			} else if (world.getBlockState(pos.up()).isFullBlock()) {
 				seed = seed.withProperty(BlockDirectional.FACING, EnumFacing.DOWN);
 			}
-			world.setBlockState(pos, seed);
+			WorldUtils.setBlockState(world, pos, seed);
 		}
 	}
 }

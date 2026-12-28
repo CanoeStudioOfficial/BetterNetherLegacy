@@ -1,5 +1,7 @@
 package paulevs.betternether.biomes;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -37,7 +39,7 @@ public class NetherBiomeJungle extends NetherBiome
 				else if (BNWorldGenerator.hasEggPlantGen && random.nextInt(16) == 0)
 					BNWorldGenerator.eggPlantGen.generate(world, pos, random);
 				else if (BlocksRegister.BLOCK_NETHER_GRASS != Blocks.AIR && random.nextInt(3) != 0)
-					world.setBlockState(pos.up(), BlocksRegister.BLOCK_NETHER_GRASS.getDefaultState());
+					WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_NETHER_GRASS.getDefaultState());
 			}
 		}
 	}

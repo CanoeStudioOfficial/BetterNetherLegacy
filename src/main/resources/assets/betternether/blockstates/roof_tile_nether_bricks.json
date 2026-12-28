@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:roof_tile_nether_bricks"
+                                    "model":  "betternether:block/roof_tile_nether_bricks"
                                 }
                  }
 }

@@ -1,5 +1,5 @@
 {
-	"parent": "betternether:potted_reeds",
+	"parent": "betternether:block/potted_reeds",
 	"textures": {
 		"particle": "betternether:blocks/soul_grass_1",
 		"texture": "betternether:blocks/soul_grass_1"

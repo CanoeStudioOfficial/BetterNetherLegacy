@@ -2,7 +2,7 @@
 	"variants":
 	{
         "normal":  [
-			{ "model": "betternether:bone_tile" }
+			{ "model": "betternether:block/bone_tile" }
 		]
     }
 }

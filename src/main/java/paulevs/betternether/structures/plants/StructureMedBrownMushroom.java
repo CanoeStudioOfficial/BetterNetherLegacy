@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -82,20 +84,20 @@ public class StructureMedBrownMushroom implements IStructure {
 					}
 
 					if (hasAir && size > 2) {
-						world.setBlockState(npos, mushroomState);
+						WorldUtils.setBlockState(world, npos, mushroomState);
 						for (int y = 1; y < size; y++) {
-							world.setBlockState(npos.up(y), middleState);
+							WorldUtils.setBlockState(world, npos.up(y), middleState);
 						}
 						BlockPos topPos = npos.up(size);
-						world.setBlockState(topPos, topState);
-						world.setBlockState(topPos.north(), sideNState);
-						world.setBlockState(topPos.south(), sideSState);
-						world.setBlockState(topPos.east(), sideEState);
-						world.setBlockState(topPos.west(), sideWState);
-						world.setBlockState(topPos.north().east(), cornerNState);
-						world.setBlockState(topPos.north().west(), cornerWState);
-						world.setBlockState(topPos.south().east(), cornerEState);
-						world.setBlockState(topPos.south().west(), cornerSState);
+						WorldUtils.setBlockState(world, topPos, topState);
+						WorldUtils.setBlockState(world, topPos.north(), sideNState);
+						WorldUtils.setBlockState(world, topPos.south(), sideSState);
+						WorldUtils.setBlockState(world, topPos.east(), sideEState);
+						WorldUtils.setBlockState(world, topPos.west(), sideWState);
+						WorldUtils.setBlockState(world, topPos.north().east(), cornerNState);
+						WorldUtils.setBlockState(world, topPos.north().west(), cornerWState);
+						WorldUtils.setBlockState(world, topPos.south().east(), cornerEState);
+						WorldUtils.setBlockState(world, topPos.south().west(), cornerSState);
 					}
 				}
 

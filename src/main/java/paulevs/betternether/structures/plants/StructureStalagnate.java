@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.state.IBlockState;
@@ -21,10 +23,10 @@ public class StructureStalagnate implements IStructure
 			IBlockState bottom = BlocksRegister.BLOCK_STALAGNATE_BOTTOM.getDefaultState();
 			IBlockState middle = BlocksRegister.BLOCK_STALAGNATE_MIDDLE.getDefaultState();
 			IBlockState top = BlocksRegister.BLOCK_STALAGNATE_TOP.getDefaultState();
-			chunk.setBlockState(pos.up(), bottom);
+			WorldUtils.setBlockState(chunk, pos.up(), bottom);
 			for (int y = 2; y < up.getY() - pos.getY() - 1; y++)
-				chunk.setBlockState(pos.up(y), middle);
-			chunk.setBlockState(up.down(), top);
+				WorldUtils.setBlockState(chunk, pos.up(y), middle);
+			WorldUtils.setBlockState(chunk, up.down(), top);
 		}
 	}
 

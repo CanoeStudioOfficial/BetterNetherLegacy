@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=east": {
-      "model": "betternether:wart_taburet"
+      "model": "betternether:block/wart_taburet"
     },
     "facing=north": {
-      "model": "betternether:wart_taburet",
+      "model": "betternether:block/wart_taburet",
       "y": 270
     },
     "facing=south": {
-      "model": "betternether:wart_taburet",
+      "model": "betternether:block/wart_taburet",
       "y": 90
     },
     "facing=west": {
-      "model": "betternether:wart_taburet",
+      "model": "betternether:block/wart_taburet",
       "y": 180
     }
   }

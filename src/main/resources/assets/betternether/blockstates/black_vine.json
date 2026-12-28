@@ -2,18 +2,18 @@
   "variants": {
     "bottom=false": [
       {
-        "model": "betternether:black_vine_false_0"
+        "model": "betternether:block/black_vine_false_0"
       },
       {
-        "model": "betternether:black_vine_false_1"
+        "model": "betternether:block/black_vine_false_1"
       }
     ],
     "bottom=true": [
       {
-        "model": "betternether:black_vine_true_0"
+        "model": "betternether:block/black_vine_true_0"
       },
       {
-        "model": "betternether:black_vine_true_1"
+        "model": "betternether:block/black_vine_true_1"
       }
     ]
   }

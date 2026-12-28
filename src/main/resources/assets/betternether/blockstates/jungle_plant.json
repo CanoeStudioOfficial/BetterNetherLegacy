@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:jungle_plant"
+                                    "model":  "betternether:block/jungle_plant"
                                 }
                  }
 }

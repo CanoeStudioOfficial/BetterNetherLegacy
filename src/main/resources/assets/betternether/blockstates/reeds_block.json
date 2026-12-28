@@ -1,7 +1,7 @@
 {
     "variants": {
-        "axis=y": { "model": "betternether:reeds_block" },
-        "axis=z": { "model": "betternether:reeds_block", "x": 90 },
-        "axis=x": { "model": "betternether:reeds_block", "x": 90, "y": 90 }
+        "axis=y": { "model": "betternether:block/reeds_block" },
+        "axis=z": { "model": "betternether:block/reeds_block", "x": 90 },
+        "axis=x": { "model": "betternether:block/reeds_block", "x": 90, "y": 90 }
     }
 }

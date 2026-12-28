@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top,variant=default":  {
-                                                      "model":  "betternether:nether_sakura_slab_top"
+                                                      "model":  "betternether:block/nether_sakura_slab_top"
                                                   },
                      "half=bottom,variant=default":  {
-                                                         "model":  "betternether:nether_sakura_slab"
+                                                         "model":  "betternether:block/nether_sakura_slab"
                                                      }
                  }
 }

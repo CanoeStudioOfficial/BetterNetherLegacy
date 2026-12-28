@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=east": {
-      "model": "betternether:willow_taburet"
+      "model": "betternether:block/willow_taburet"
     },
     "facing=north": {
-      "model": "betternether:willow_taburet",
+      "model": "betternether:block/willow_taburet",
       "y": 270
     },
     "facing=south": {
-      "model": "betternether:willow_taburet",
+      "model": "betternether:block/willow_taburet",
       "y": 90
     },
     "facing=west": {
-      "model": "betternether:willow_taburet",
+      "model": "betternether:block/willow_taburet",
       "y": 180
     }
   }

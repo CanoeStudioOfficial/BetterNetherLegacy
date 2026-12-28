@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top,variant=default":  {
-                                                      "model":  "betternether:willow_slab_top"
+                                                      "model":  "betternether:block/willow_slab_top"
                                                   },
                      "half=bottom,variant=default":  {
-                                                         "model":  "betternether:willow_slab"
+                                                         "model":  "betternether:block/willow_slab"
                                                      }
                  }
 }

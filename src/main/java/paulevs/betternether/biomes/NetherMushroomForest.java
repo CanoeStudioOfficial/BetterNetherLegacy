@@ -1,5 +1,7 @@
 package paulevs.betternether.biomes;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.BlockNetherWart;
@@ -44,9 +46,9 @@ public class NetherMushroomForest extends NetherBiome
 				BNWorldGenerator.grayMoldGen.generate(world, pos, random);
 			else if (random.nextInt(3) == 0)
 				if (random.nextBoolean())
-					world.setBlockState(pos.up(), Blocks.RED_MUSHROOM.getDefaultState());
+					WorldUtils.setBlockState(world, pos.up(), Blocks.RED_MUSHROOM.getDefaultState());
 				else
-					world.setBlockState(pos.up(), Blocks.BROWN_MUSHROOM.getDefaultState());
+					WorldUtils.setBlockState(world, pos.up(), Blocks.BROWN_MUSHROOM.getDefaultState());
 		}
 	}
 	

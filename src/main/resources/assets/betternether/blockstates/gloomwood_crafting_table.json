@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:gloomwood_crafting_table"
+                                    "model":  "betternether:block/gloomwood_crafting_table"
                                 }
                  }
 }

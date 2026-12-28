@@ -1,6 +1,6 @@
 {
     "variants":
 	{
-        "normal": { "model": "betternether:block_eyeball_small" }
+        "normal": { "model": "betternether:block/block_eyeball_small" }
     }
 }

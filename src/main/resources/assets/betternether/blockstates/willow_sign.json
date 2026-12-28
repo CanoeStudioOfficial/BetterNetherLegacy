@@ -1,52 +1,52 @@
 {
     "variants":  {
                      "rotation=0":  {
-                                        "model":  "betternether:willow_sign"
+                                        "model":  "betternether:block/willow_sign"
                                     },
                      "rotation=1":  {
-                                        "model":  "betternether:willow_sign"
+                                        "model":  "betternether:block/willow_sign"
                                     },
                      "rotation=2":  {
-                                        "model":  "betternether:willow_sign"
+                                        "model":  "betternether:block/willow_sign"
                                     },
                      "rotation=3":  {
-                                        "model":  "betternether:willow_sign"
+                                        "model":  "betternether:block/willow_sign"
                                     },
                      "rotation=4":  {
-                                        "model":  "betternether:willow_sign"
+                                        "model":  "betternether:block/willow_sign"
                                     },
                      "rotation=5":  {
-                                        "model":  "betternether:willow_sign"
+                                        "model":  "betternether:block/willow_sign"
                                     },
                      "rotation=6":  {
-                                        "model":  "betternether:willow_sign"
+                                        "model":  "betternether:block/willow_sign"
                                     },
                      "rotation=7":  {
-                                        "model":  "betternether:willow_sign"
+                                        "model":  "betternether:block/willow_sign"
                                     },
                      "rotation=8":  {
-                                        "model":  "betternether:willow_sign"
+                                        "model":  "betternether:block/willow_sign"
                                     },
                      "rotation=9":  {
-                                        "model":  "betternether:willow_sign"
+                                        "model":  "betternether:block/willow_sign"
                                     },
                      "rotation=10":  {
-                                         "model":  "betternether:willow_sign"
+                                         "model":  "betternether:block/willow_sign"
                                      },
                      "rotation=11":  {
-                                         "model":  "betternether:willow_sign"
+                                         "model":  "betternether:block/willow_sign"
                                      },
                      "rotation=12":  {
-                                         "model":  "betternether:willow_sign"
+                                         "model":  "betternether:block/willow_sign"
                                      },
                      "rotation=13":  {
-                                         "model":  "betternether:willow_sign"
+                                         "model":  "betternether:block/willow_sign"
                                      },
                      "rotation=14":  {
-                                         "model":  "betternether:willow_sign"
+                                         "model":  "betternether:block/willow_sign"
                                      },
                      "rotation=15":  {
-                                         "model":  "betternether:willow_sign"
+                                         "model":  "betternether:block/willow_sign"
                                      }
                  }
 }

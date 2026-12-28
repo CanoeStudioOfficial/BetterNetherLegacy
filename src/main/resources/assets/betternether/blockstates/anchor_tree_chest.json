@@ -1,19 +1,19 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:anchor_tree_chest",
+                                          "model":  "betternether:block/anchor_tree_chest",
                                           "y":  0
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:anchor_tree_chest",
+                                         "model":  "betternether:block/anchor_tree_chest",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:anchor_tree_chest",
+                                          "model":  "betternether:block/anchor_tree_chest",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:anchor_tree_chest",
+                                         "model":  "betternether:block/anchor_tree_chest",
                                          "y":  270
                                      }
                  }

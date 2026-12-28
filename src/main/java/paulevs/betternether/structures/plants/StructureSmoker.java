@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -59,7 +61,7 @@ public class StructureSmoker implements IStructure {
 
 				for (int i = 0; i < count; i++) {
 					BlockPos cp = positions[i];
-					world.setBlockState(cp, smokerState);
+					WorldUtils.setBlockState(world, cp, smokerState);
 				}
 
 				world.captureBlockSnapshots = false;

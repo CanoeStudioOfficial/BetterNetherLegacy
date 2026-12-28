@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -37,17 +39,17 @@ public class StructureWartCap implements IStructure {
 
 		// Batch setBlockState calls
 		for (BlockPos blockPos : blockUpdates) {
-			world.setBlockState(blockPos, inside);
+			WorldUtils.setBlockState(world, blockPos, inside);
 			if (world.getBlockState(blockPos.up()).getBlock() == Blocks.AIR)
-				world.setBlockState(blockPos.up(), skin);
+				WorldUtils.setBlockState(world, blockPos.up(), skin);
 			if (world.getBlockState(blockPos.north()).getBlock() == Blocks.AIR)
-				world.setBlockState(blockPos.north(), skin);
+				WorldUtils.setBlockState(world, blockPos.north(), skin);
 			if (world.getBlockState(blockPos.south()).getBlock() == Blocks.AIR)
-				world.setBlockState(blockPos.south(), skin);
+				WorldUtils.setBlockState(world, blockPos.south(), skin);
 			if (world.getBlockState(blockPos.east()).getBlock() == Blocks.AIR)
-				world.setBlockState(blockPos.east(), skin);
+				WorldUtils.setBlockState(world, blockPos.east(), skin);
 			if (world.getBlockState(blockPos.west()).getBlock() == Blocks.AIR)
-				world.setBlockState(blockPos.west(), skin);
+				WorldUtils.setBlockState(world, blockPos.west(), skin);
 		}
 	}
 

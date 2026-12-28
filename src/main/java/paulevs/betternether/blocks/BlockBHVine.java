@@ -54,7 +54,8 @@ public class BlockBHVine extends Block implements IGrowable
 	@Override
 	protected BlockStateContainer createBlockState()
 	{
-		return this.useBottom ? new BlockStateContainer(this, BOTTOM) : new BlockStateContainer(this);
+		// Called from Block's constructor before this.useBottom is assigned.
+		return new BlockStateContainer(this, BOTTOM);
 	}
 
 	@Override

@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "up=false":  {
-                                      "model":  "betternether:soul_sandstone_smooth"
+                                      "model":  "betternether:block/soul_sandstone_smooth"
                                   },
                      "up=true":  {
-                                     "model":  "betternether:soul_sandstone_cut"
+                                     "model":  "betternether:block/soul_sandstone_cut"
                                  }
                  }
 }

@@ -1,39 +1,39 @@
 {
     "variants": {
         "axis=y,shape=bottom": {
-            "model": "betternether:rubeus_log_bottom"
+            "model": "betternether:block/rubeus_log_bottom"
         },
         "axis=x,shape=bottom": {
-            "model": "betternether:rubeus_log_bottom",
+            "model": "betternether:block/rubeus_log_bottom",
             "x": 90,
             "y": 90
         },
         "axis=z,shape=bottom": {
-            "model": "betternether:rubeus_log_bottom",
+            "model": "betternether:block/rubeus_log_bottom",
             "x": 90
         },
         "axis=y,shape=middle": {
-            "model": "betternether:rubeus_log_middle"
+            "model": "betternether:block/rubeus_log_middle"
         },
         "axis=x,shape=middle": {
-            "model": "betternether:rubeus_log_middle",
+            "model": "betternether:block/rubeus_log_middle",
             "x": 90,
             "y": 90
         },
         "axis=z,shape=middle": {
-            "model": "betternether:rubeus_log_middle",
+            "model": "betternether:block/rubeus_log_middle",
             "x": 90
         },
         "axis=y,shape=top": {
-            "model": "betternether:rubeus_log_top"
+            "model": "betternether:block/rubeus_log_top"
         },
         "axis=x,shape=top": {
-            "model": "betternether:rubeus_log_top",
+            "model": "betternether:block/rubeus_log_top",
             "x": 90,
             "y": 90
         },
         "axis=z,shape=top": {
-            "model": "betternether:rubeus_log_top",
+            "model": "betternether:block/rubeus_log_top",
             "x": 90
         }
     }

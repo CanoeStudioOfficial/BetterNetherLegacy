@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=east": {
-      "model": "betternether:taburet_cincinnasite"
+      "model": "betternether:block/taburet_cincinnasite"
     },
     "facing=north": {
-      "model": "betternether:taburet_cincinnasite",
+      "model": "betternether:block/taburet_cincinnasite",
       "y": 270
     },
     "facing=south": {
-      "model": "betternether:taburet_cincinnasite",
+      "model": "betternether:block/taburet_cincinnasite",
       "y": 90
     },
     "facing=west": {
-      "model": "betternether:taburet_cincinnasite",
+      "model": "betternether:block/taburet_cincinnasite",
       "y": 180
     }
   }

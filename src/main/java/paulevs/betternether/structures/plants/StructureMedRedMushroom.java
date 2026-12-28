@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -65,10 +67,10 @@ public class StructureMedRedMushroom implements IStructure {
 
 					if (size > 2) {
 						for (int y = 2; y < size; y++) {
-							world.setBlockState(npos.up(y), middleState);
+							WorldUtils.setBlockState(world, npos.up(y), middleState);
 						}
-						world.setBlockState(npos.up(size), topState);
-						world.setBlockState(npos.up(), mushroomState);
+						WorldUtils.setBlockState(world, npos.up(size), topState);
+						WorldUtils.setBlockState(world, npos.up(), mushroomState);
 					}
 				}
 

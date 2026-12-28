@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                              "model":  "betternether:nether_redstone_ore"
+                              "model":  "betternether:block/nether_redstone_ore"
                           }
                  }
 }

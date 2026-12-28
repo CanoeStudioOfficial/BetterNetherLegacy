@@ -1,15 +1,15 @@
 {
     "variants":  {
                      "axis=x":  {
-                                    "model":  "betternether:rubeus_stripped_log_horizontal",
+                                    "model":  "betternether:block/rubeus_stripped_log_horizontal",
                                     "x":  90,
                                     "y":  90
                                 },
                      "axis=y":  {
-                                    "model":  "betternether:rubeus_stripped_log"
+                                    "model":  "betternether:block/rubeus_stripped_log"
                                 },
                      "axis=z":  {
-                                    "model":  "betternether:rubeus_stripped_log_horizontal",
+                                    "model":  "betternether:block/rubeus_stripped_log_horizontal",
                                     "x":  90
                                 }
                  }

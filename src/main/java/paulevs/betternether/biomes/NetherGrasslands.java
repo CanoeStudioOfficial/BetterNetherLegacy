@@ -1,5 +1,7 @@
 package paulevs.betternether.biomes;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -34,7 +36,7 @@ public class NetherGrasslands extends NetherBiome
 			if (!reeds)
 			{
 				if (BNWorldGenerator.hasWartsGen && ground == Blocks.SOUL_SAND && random.nextInt(2) == 0)
-					world.setBlockState(pos.up(), Blocks.NETHER_WART.getDefaultState().withProperty(BlockNetherWart.AGE, Integer.valueOf(random.nextInt(4))));
+					WorldUtils.setBlockState(world, pos.up(), Blocks.NETHER_WART.getDefaultState().withProperty(BlockNetherWart.AGE, Integer.valueOf(random.nextInt(4))));
 				else if (BNWorldGenerator.hasMagmaFlowerGen && pos.getY() < 37 && pos.getY() > 23 && random.nextInt(32) == 0)
 					BNWorldGenerator.magmaFlowerGen.generate(world, pos, random);
 				else if (BNWorldGenerator.hasSmokerGen && random.nextInt(16) == 0)
@@ -46,11 +48,11 @@ public class NetherGrasslands extends NetherBiome
 				else if (BNWorldGenerator.hasBlackAppleGen && random.nextInt(16) == 0)
 					BNWorldGenerator.blackAppleGen.generate(world, pos, random);
 				else if (BlocksRegister.BLOCK_BLACK_BUSH != Blocks.AIR && random.nextInt(6) == 0 && getFeatureNoise(pos) > 0.3)
-					world.setBlockState(pos.up(), BlocksRegister.BLOCK_BLACK_BUSH.getDefaultState());
+					WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_BLACK_BUSH.getDefaultState());
 				else if (BlocksRegister.BLOCK_WART_SEED != Blocks.AIR && random.nextInt(5) == 0)
-					world.setBlockState(pos.up(), BlocksRegister.BLOCK_WART_SEED.getDefaultState().withProperty(BlockDirectional.FACING, EnumFacing.UP));
+					WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_WART_SEED.getDefaultState().withProperty(BlockDirectional.FACING, EnumFacing.UP));
 				else if (BlocksRegister.BLOCK_NETHER_GRASS != Blocks.AIR && random.nextInt(4) != 0)
-					world.setBlockState(pos.up(), BlocksRegister.BLOCK_NETHER_GRASS.getDefaultState());
+					WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_NETHER_GRASS.getDefaultState());
 			}
 		}
 	}

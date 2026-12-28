@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -51,7 +53,7 @@ public class StructureRedMold implements IStructure {
 
 				for (int i = 0; i < count; i++) {
 					BlockPos npos = positions[i];
-					world.setBlockState(npos, moldState);
+					WorldUtils.setBlockState(world, npos, moldState);
 				}
 
 				world.captureBlockSnapshots = false;

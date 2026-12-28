@@ -2,11 +2,11 @@
     "variants":  {
                      "half=top":  {
                                       "uvlock":  true,
-                                      "model":  "betternether:wart_roof_slab_half",
+                                      "model":  "betternether:block/wart_roof_slab_half",
                                       "x":  180
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:wart_roof_slab_half"
+                                         "model":  "betternether:block/wart_roof_slab_half"
                                      }
                  }
 }

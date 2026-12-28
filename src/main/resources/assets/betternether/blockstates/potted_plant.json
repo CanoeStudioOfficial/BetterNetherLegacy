@@ -1,164 +1,164 @@
 {
     "variants": {
         "plant=agave": {
-            "model": "betternether:potted_agave"
+            "model": "betternether:block/potted_agave"
         },
         "plant=barrel_cactus": {
-            "model": "betternether:potted_cactus_barrel"
+            "model": "betternether:block/potted_cactus_barrel"
         },
         "plant=black_apple": [
             {
-                "model": "betternether:potted_black_apple"
+                "model": "betternether:block/potted_black_apple"
             },
             {
-                "model": "betternether:potted_black_apple",
+                "model": "betternether:block/potted_black_apple",
                 "y": 90
             },
             {
-                "model": "betternether:potted_black_apple",
+                "model": "betternether:block/potted_black_apple",
                 "y": 180
             },
             {
-                "model": "betternether:potted_black_apple",
+                "model": "betternether:block/potted_black_apple",
                 "y": 270
             }
         ],
         "plant=black_bush": {
-            "model": "betternether:potted_black_bush"
+            "model": "betternether:block/potted_black_bush"
         },
         "plant=egg_plant": {
-            "model": "betternether:potted_egg_plant"
+            "model": "betternether:block/potted_egg_plant"
         },
         "plant=ink_bush": [
             {
-                "model": "betternether:potted_ink_bush"
+                "model": "betternether:block/potted_ink_bush"
             },
             {
-                "model": "betternether:potted_ink_bush",
+                "model": "betternether:block/potted_ink_bush",
                 "y": 90
             },
             {
-                "model": "betternether:potted_ink_bush",
+                "model": "betternether:block/potted_ink_bush",
                 "y": 180
             },
             {
-                "model": "betternether:potted_ink_bush",
+                "model": "betternether:block/potted_ink_bush",
                 "y": 270
             }
         ],
         "plant=reeds": {
-            "model": "betternether:potted_reeds"
+            "model": "betternether:block/potted_reeds"
         },
         "plant=nether_cactus": {
-            "model": "betternether:potted_nether_cactus"
+            "model": "betternether:block/potted_nether_cactus"
         },
         "plant=nether_grass": [
             {
-                "model": "betternether:potted_nether_grass_1"
+                "model": "betternether:block/potted_nether_grass_1"
             },
             {
-                "model": "betternether:potted_nether_grass_2"
+                "model": "betternether:block/potted_nether_grass_2"
             },
             {
-                "model": "betternether:potted_nether_grass_3"
+                "model": "betternether:block/potted_nether_grass_3"
             }
         ],
         "plant=orange_mushroom": [
             {
-                "model": "betternether:potted_orange_mushroom_01"
+                "model": "betternether:block/potted_orange_mushroom_01"
             },
             {
-                "model": "betternether:potted_orange_mushroom_02"
+                "model": "betternether:block/potted_orange_mushroom_02"
             },
             {
-                "model": "betternether:potted_orange_mushroom_03"
+                "model": "betternether:block/potted_orange_mushroom_03"
             }
         ],
         "plant=red_mold": [
             {
-                "model": "betternether:potted_red_mold"
+                "model": "betternether:block/potted_red_mold"
             },
             {
-                "model": "betternether:potted_red_mold",
+                "model": "betternether:block/potted_red_mold",
                 "y": 90
             },
             {
-                "model": "betternether:potted_red_mold",
+                "model": "betternether:block/potted_red_mold",
                 "y": 180
             },
             {
-                "model": "betternether:potted_red_mold",
+                "model": "betternether:block/potted_red_mold",
                 "y": 270
             }
         ],
         "plant=gray_mold": [
             {
-                "model": "betternether:potted_gray_mold"
+                "model": "betternether:block/potted_gray_mold"
             },
             {
-                "model": "betternether:potted_gray_mold",
+                "model": "betternether:block/potted_gray_mold",
                 "y": 90
             },
             {
-                "model": "betternether:potted_gray_mold",
+                "model": "betternether:block/potted_gray_mold",
                 "y": 180
             },
             {
-                "model": "betternether:potted_gray_mold",
+                "model": "betternether:block/potted_gray_mold",
                 "y": 270
             }
         ],
         "plant=magma_flower": [
             {
-                "model": "betternether:potted_magma_flower"
+                "model": "betternether:block/potted_magma_flower"
             },
             {
-                "model": "betternether:potted_magma_flower",
+                "model": "betternether:block/potted_magma_flower",
                 "y": 90
             },
             {
-                "model": "betternether:potted_magma_flower",
+                "model": "betternether:block/potted_magma_flower",
                 "y": 180
             },
             {
-                "model": "betternether:potted_magma_flower",
+                "model": "betternether:block/potted_magma_flower",
                 "y": 270
             }
         ],
         "plant=nether_wart": {
-            "model": "betternether:potted_wart"
+            "model": "betternether:block/potted_wart"
         },
         "plant=bone_grass": [
             {
-                "model": "betternether:potted_bone_grass"
+                "model": "betternether:block/potted_bone_grass"
             },
             {
-                "model": "betternether:potted_bone_grass",
+                "model": "betternether:block/potted_bone_grass",
                 "y": 90
             },
             {
-                "model": "betternether:potted_bone_grass",
+                "model": "betternether:block/potted_bone_grass",
                 "y": 180
             },
             {
-                "model": "betternether:potted_bone_grass",
+                "model": "betternether:block/potted_bone_grass",
                 "y": 270
             }
         ],
         "plant=bone_mushroom": [
             {
-                "model": "betternether:potted_bone_mushroom"
+                "model": "betternether:block/potted_bone_mushroom"
             },
             {
-                "model": "betternether:potted_bone_mushroom",
+                "model": "betternether:block/potted_bone_mushroom",
                 "y": 90
             },
             {
-                "model": "betternether:potted_bone_mushroom",
+                "model": "betternether:block/potted_bone_mushroom",
                 "y": 180
             },
             {
-                "model": "betternether:potted_bone_mushroom",
+                "model": "betternether:block/potted_bone_mushroom",
                 "y": 270
             }
         ]

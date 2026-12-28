@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=east": {
-      "model": "betternether:anchor_tree_hanging_wall_sign",
+      "model": "betternether:block/anchor_tree_hanging_wall_sign",
       "y": 270
     },
     "facing=north": {
-      "model": "betternether:anchor_tree_hanging_wall_sign",
+      "model": "betternether:block/anchor_tree_hanging_wall_sign",
       "y": 180
     },
     "facing=south": {
-      "model": "betternether:anchor_tree_hanging_wall_sign"
+      "model": "betternether:block/anchor_tree_hanging_wall_sign"
     },
     "facing=west": {
-      "model": "betternether:anchor_tree_hanging_wall_sign",
+      "model": "betternether:block/anchor_tree_hanging_wall_sign",
       "y": 90
     }
   }

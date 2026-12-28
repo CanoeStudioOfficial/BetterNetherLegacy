@@ -1,5 +1,7 @@
 package paulevs.betternether.biomes;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -51,12 +53,12 @@ public class NetherBoneReef extends NetherGrasslands {
 					StructureNBT structure = bones.get(random.nextInt(bones.size()));
 					structure.generateCentered(world, pos.down(random.nextInt(4)), random);
 				} else if (BlocksRegister.BLOCK_NETHER_GRASS != Blocks.AIR && random.nextInt(4) != 0 && ConfigLoader.isTerrain(ground)) {
-					world.setBlockState(pos.up(), BlocksRegister.BLOCK_NETHER_GRASS.getDefaultState());
+					WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_NETHER_GRASS.getDefaultState());
 				}
 			} else if (ground instanceof BlockBone || ground instanceof BNBlockBone) {
 				if (BlocksRegister.BLOCK_BONE_MUSHROOM != Blocks.AIR && random.nextBoolean()) {
 					int age = random.nextInt(3);
-					world.setBlockState(pos.up(), BlocksRegister.BLOCK_BONE_MUSHROOM.getDefaultState().withProperty(BlockBoneMushroom.AGE, age));
+					WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_BONE_MUSHROOM.getDefaultState().withProperty(BlockBoneMushroom.AGE, age));
 				}
 			}
 		}
@@ -69,7 +71,7 @@ public class NetherBoneReef extends NetherGrasslands {
 			BlockPos dir = pos.subtract(origin);
 			EnumFacing facing = EnumFacing.getFacingFromVector(dir.getX(), dir.getY(), dir.getZ());
 			int age = random.nextInt(3);
-			world.setBlockState(pos, BlocksRegister.BLOCK_BONE_MUSHROOM.getDefaultState().withProperty(BlockBoneMushroom.FACING, facing).withProperty(BlockBoneMushroom.AGE, age));
+			WorldUtils.setBlockState(world, pos, BlocksRegister.BLOCK_BONE_MUSHROOM.getDefaultState().withProperty(BlockBoneMushroom.FACING, facing).withProperty(BlockBoneMushroom.AGE, age));
 		}
 	}
 }

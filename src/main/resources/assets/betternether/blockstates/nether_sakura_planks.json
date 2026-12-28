@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:nether_sakura_planks"
+                                    "model":  "betternether:block/nether_sakura_planks"
                                 }
                  }
 }

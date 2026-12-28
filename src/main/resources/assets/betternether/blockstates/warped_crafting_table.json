@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:warped_crafting_table"
+                                          "model":  "betternether:block/warped_crafting_table"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:warped_crafting_table",
+                                         "model":  "betternether:block/warped_crafting_table",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:warped_crafting_table",
+                                          "model":  "betternether:block/warped_crafting_table",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:warped_crafting_table",
+                                         "model":  "betternether:block/warped_crafting_table",
                                          "y":  270
                                      }
                  }

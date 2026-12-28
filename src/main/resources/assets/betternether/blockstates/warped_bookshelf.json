@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:warped_bookshelf"
+                                          "model":  "betternether:block/warped_bookshelf"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:warped_bookshelf",
+                                         "model":  "betternether:block/warped_bookshelf",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:warped_bookshelf",
+                                          "model":  "betternether:block/warped_bookshelf",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:warped_bookshelf",
+                                         "model":  "betternether:block/warped_bookshelf",
                                          "y":  270
                                      }
                  }

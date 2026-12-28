@@ -1,5 +1,7 @@
 package paulevs.betternether.biomes;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.block.BlockNetherWart;
@@ -30,9 +32,9 @@ public class NetherWartForestEdge extends NetherWartForest
 				BNWorldGenerator.wartTreeGen.generate(world, pos, random);
 			}
 			else if (BNWorldGenerator.hasWartsGen && random.nextInt(3) == 0 && world.getBlockState(pos).getBlock() == Blocks.SOUL_SAND && world.getBlockState(pos.up()).getBlock() == Blocks.AIR)
-				world.setBlockState(pos.up(), Blocks.NETHER_WART.getDefaultState().withProperty(BlockNetherWart.AGE, Integer.valueOf(random.nextInt(4))));
+				WorldUtils.setBlockState(world, pos.up(), Blocks.NETHER_WART.getDefaultState().withProperty(BlockNetherWart.AGE, Integer.valueOf(random.nextInt(4))));
 			else if (BlocksRegister.BLOCK_BLACK_BUSH != Blocks.AIR && random.nextInt(3) == 0)
-				world.setBlockState(pos.up(), BlocksRegister.BLOCK_BLACK_BUSH.getDefaultState());
+				WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_BLACK_BUSH.getDefaultState());
 		}
 	}
 }

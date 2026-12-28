@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:rubeus_chair"
+                                          "model":  "betternether:block/rubeus_chair"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:rubeus_chair",
+                                         "model":  "betternether:block/rubeus_chair",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:rubeus_chair",
+                                          "model":  "betternether:block/rubeus_chair",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:rubeus_chair",
+                                         "model":  "betternether:block/rubeus_chair",
                                          "y":  270
                                      }
                  }

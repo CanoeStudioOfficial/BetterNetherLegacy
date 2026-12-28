@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:gloomwood_dark_shelf"
+                                          "model":  "betternether:block/gloomwood_dark_shelf"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:gloomwood_dark_shelf",
+                                         "model":  "betternether:block/gloomwood_dark_shelf",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:gloomwood_dark_shelf",
+                                          "model":  "betternether:block/gloomwood_dark_shelf",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:gloomwood_dark_shelf",
+                                         "model":  "betternether:block/gloomwood_dark_shelf",
                                          "y":  270
                                      }
                  }

@@ -2,11 +2,11 @@
     "variants":  {
                      "half=top":  {
                                       "uvlock":  true,
-                                      "model":  "betternether:netherrack_slab_half",
+                                      "model":  "betternether:block/netherrack_slab_half",
                                       "x":  180
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:netherrack_slab_half"
+                                         "model":  "betternether:block/netherrack_slab_half"
                                      }
                  }
 }

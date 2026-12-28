@@ -1,5 +1,7 @@
 package paulevs.betternether.structures.plants;
 
+
+import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
 import net.minecraft.init.Blocks;
@@ -15,7 +17,7 @@ public class StructureReeds
 		{
 			int h = 1 + random.nextInt(4);
 			for (int i = 1; i < h; i++)
-				world.setBlockState(pos.up(i), BlocksRegister.BLOCK_NETHER_REED.getDefaultState());
+				WorldUtils.setBlockState(world, pos.up(i), BlocksRegister.BLOCK_NETHER_REED.getDefaultState());
 			return true;
 		}
 		return false;

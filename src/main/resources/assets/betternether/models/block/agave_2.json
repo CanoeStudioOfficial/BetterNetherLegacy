@@ -1,5 +1,5 @@
 {
-	"parent": "betternether:agave",
+	"parent": "betternether:block/agave",
 	"textures": {
 		"texture": "betternether:blocks/agave_leaf_04",
 		"texture2": "betternether:blocks/agave_leaf_04"

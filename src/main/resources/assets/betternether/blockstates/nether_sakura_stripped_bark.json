@@ -1,15 +1,15 @@
 {
     "variants":  {
                      "axis=x":  {
-                                    "model":  "betternether:nether_sakura_stripped_bark",
+                                    "model":  "betternether:block/nether_sakura_stripped_bark",
                                     "x":  90,
                                     "y":  90
                                 },
                      "axis=y":  {
-                                    "model":  "betternether:nether_sakura_stripped_bark"
+                                    "model":  "betternether:block/nether_sakura_stripped_bark"
                                 },
                      "axis=z":  {
-                                    "model":  "betternether:nether_sakura_stripped_bark",
+                                    "model":  "betternether:block/nether_sakura_stripped_bark",
                                     "x":  90
                                 }
                  }

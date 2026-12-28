@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:brick_pot"
+                                    "model":  "betternether:block/brick_pot"
                                 }
                  }
 }

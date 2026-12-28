@@ -1,7 +1,7 @@
 {
     "variants":  {
                      "normal":  {
-                                    "model":  "betternether:gloomsculk_lamp"
+                                    "model":  "betternether:block/gloomsculk_lamp"
                                 }
                  }
 }

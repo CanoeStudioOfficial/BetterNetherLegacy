@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:stalagnate_shelf"
+                                          "model":  "betternether:block/stalagnate_shelf"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:stalagnate_shelf",
+                                         "model":  "betternether:block/stalagnate_shelf",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:stalagnate_shelf",
+                                          "model":  "betternether:block/stalagnate_shelf",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:stalagnate_shelf",
+                                         "model":  "betternether:block/stalagnate_shelf",
                                          "y":  270
                                      }
                  }

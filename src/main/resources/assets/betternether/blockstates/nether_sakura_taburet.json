@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=east": {
-      "model": "betternether:nether_sakura_taburet"
+      "model": "betternether:block/nether_sakura_taburet"
     },
     "facing=north": {
-      "model": "betternether:nether_sakura_taburet",
+      "model": "betternether:block/nether_sakura_taburet",
       "y": 270
     },
     "facing=south": {
-      "model": "betternether:nether_sakura_taburet",
+      "model": "betternether:block/nether_sakura_taburet",
       "y": 90
     },
     "facing=west": {
-      "model": "betternether:nether_sakura_taburet",
+      "model": "betternether:block/nether_sakura_taburet",
       "y": 180
     }
   }

@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=east": {
-      "model": "betternether:wart_bar_stool"
+      "model": "betternether:block/wart_bar_stool"
     },
     "facing=north": {
-      "model": "betternether:wart_bar_stool",
+      "model": "betternether:block/wart_bar_stool",
       "y": 270
     },
     "facing=south": {
-      "model": "betternether:wart_bar_stool",
+      "model": "betternether:block/wart_bar_stool",
       "y": 90
     },
     "facing=west": {
-      "model": "betternether:wart_bar_stool",
+      "model": "betternether:block/wart_bar_stool",
       "y": 180
     }
   }

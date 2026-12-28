@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "fire=false":  {
-                                        "model":  "betternether:cincinnasite_fire_bowl_soul_off"
+                                        "model":  "betternether:block/cincinnasite_fire_bowl_soul_off"
                                     },
                      "fire=true":  {
-                                       "model":  "betternether:cincinnasite_fire_bowl_soul_on"
+                                       "model":  "betternether:block/cincinnasite_fire_bowl_soul_on"
                                    }
                  }
 }

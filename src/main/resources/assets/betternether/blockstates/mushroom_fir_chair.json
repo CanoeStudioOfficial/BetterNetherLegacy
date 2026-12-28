@@ -1,18 +1,18 @@
 {
     "variants":  {
                      "facing=north":  {
-                                          "model":  "betternether:mushroom_fir_chair"
+                                          "model":  "betternether:block/mushroom_fir_chair"
                                       },
                      "facing=east":  {
-                                         "model":  "betternether:mushroom_fir_chair",
+                                         "model":  "betternether:block/mushroom_fir_chair",
                                          "y":  90
                                      },
                      "facing=south":  {
-                                          "model":  "betternether:mushroom_fir_chair",
+                                          "model":  "betternether:block/mushroom_fir_chair",
                                           "y":  180
                                       },
                      "facing=west":  {
-                                         "model":  "betternether:mushroom_fir_chair",
+                                         "model":  "betternether:block/mushroom_fir_chair",
                                          "y":  270
                                      }
                  }

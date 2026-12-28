@@ -1,10 +1,10 @@
 {
     "variants":  {
                      "half=top":  {
-                                      "model":  "betternether:blue_obsidian_bricks_slab_double"
+                                      "model":  "betternether:block/blue_obsidian_bricks_slab_double"
                                   },
                      "half=bottom":  {
-                                         "model":  "betternether:blue_obsidian_bricks_slab_double"
+                                         "model":  "betternether:block/blue_obsidian_bricks_slab_double"
                                      }
                  }
 }
