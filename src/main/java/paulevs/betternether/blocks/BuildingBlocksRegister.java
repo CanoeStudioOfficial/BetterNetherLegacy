@@ -267,8 +267,9 @@ public class BuildingBlocksRegister
 
 	private static Block[] registerSlab(String name, Material mat, MapColor color, SoundType sound, float hardness, float resistance)
 	{
-		BlockBNSlabHalf half = new BlockBNSlabHalf(name, mat, color, sound);
-		BlockBNSlabDouble dbl = new BlockBNSlabDouble(name, mat, color, sound);
+		String base = name.endsWith("_slab") ? name.substring(0, name.length() - "_slab".length()) : name;
+		BlockBNSlabHalf half = new BlockBNSlabHalf(base, mat, color, sound);
+		BlockBNSlabDouble dbl = new BlockBNSlabDouble(base, mat, color, sound);
 		half.setDoubleSlab(dbl);
 		dbl.setDrop(half);
 		half.setHardness(hardness);

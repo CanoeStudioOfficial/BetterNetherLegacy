@@ -3,10 +3,12 @@ package paulevs.betternether.blocks;
 import java.util.Random;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.IGrowable;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyBool;
+import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.BlockRenderLayer;
@@ -19,16 +21,23 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
 
-public class BlockBHVine extends Block
+/**
+ * Full 1.12.2 port of high-version BaseSimpleVineBlock / BlockBlackVine / BlockGoldenVine.
+ */
+public class BlockBHVine extends Block implements IGrowable
 {
 	public static final PropertyBool BOTTOM = PropertyBool.create("bottom");
 	private static final AxisAlignedBB AABB = new AxisAlignedBB(0.2D, 0.0D, 0.2D, 0.8D, 1.0D, 0.8D);
 	private final boolean useBottom;
+	private final int maxGrowLength;
+	private final int spaceBeneath;
 
-	public BlockBHVine(String name, MapColor color, float hardness, int light, boolean useBottom)
+	public BlockBHVine(String name, MapColor color, float hardness, int light, boolean useBottom, int maxGrowLength, int spaceBeneath)
 	{
 		super(Material.VINE, color);
 		this.useBottom = useBottom;
+		this.maxGrowLength = maxGrowLength;
+		this.spaceBeneath = spaceBeneath;
 		this.setRegistryName(name);
 		this.setTranslationKey(name);
 		this.setCreativeTab(BetterNether.BN_TAB);
@@ -38,7 +47,7 @@ public class BlockBHVine extends Block
 		this.setLightLevel(light / 15.0F);
 		if (useBottom)
 		{
-			this.setDefaultState(this.blockState.getBaseState().withProperty(BOTTOM, Boolean.FALSE));
+			this.setDefaultState(this.blockState.getBaseState().withProperty(BOTTOM, Boolean.TRUE));
 		}
 	}
 
@@ -85,6 +94,12 @@ public class BlockBHVine extends Block
 	}
 
 	@Override
+	public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
+	{
+		return BlockFaceShape.UNDEFINED;
+	}
+
+	@Override
 	@SideOnly(Side.CLIENT)
 	public BlockRenderLayer getRenderLayer()
 	{
@@ -95,19 +110,9 @@ public class BlockBHVine extends Block
 	{
 		BlockPos up = pos.up();
 		IBlockState above = world.getBlockState(up);
-		if (above.getBlock() == this || above.isSideSolid(world, up, EnumFacing.DOWN))
-		{
-			return true;
-		}
-		for (EnumFacing facing : EnumFacing.HORIZONTALS)
-		{
-			BlockPos side = pos.offset(facing);
-			if (world.getBlockState(side).getBlock() == this || world.getBlockState(side).isSideSolid(world, side, facing.getOpposite()))
-			{
-				return true;
-			}
-		}
-		return false;
+		return above.getBlock() == this
+				|| above.getBlock().isLeaves(above, world, up)
+				|| above.isSideSolid(world, up, EnumFacing.DOWN);
 	}
 
 	@Override
@@ -122,6 +127,15 @@ public class BlockBHVine extends Block
 		if (!this.hasSupport(worldIn, pos))
 		{
 			worldIn.setBlockToAir(pos);
+			return;
+		}
+		if (this.useBottom)
+		{
+			boolean shouldBeBottom = worldIn.getBlockState(pos.down()).getBlock() != this;
+			if (state.getValue(BOTTOM) != shouldBeBottom)
+			{
+				worldIn.setBlockState(pos, state.withProperty(BOTTOM, shouldBeBottom), 2);
+			}
 		}
 	}
 
@@ -132,45 +146,70 @@ public class BlockBHVine extends Block
 		{
 			return;
 		}
-		BlockPos down = pos.down();
-		IBlockState below = worldIn.getBlockState(down);
-		boolean belowIsVine = below.getBlock() == this;
+		if (!this.hasSupport(worldIn, pos))
+		{
+			worldIn.setBlockToAir(pos);
+			return;
+		}
 		if (this.useBottom)
 		{
-			boolean shouldBeBottom = !belowIsVine;
+			boolean shouldBeBottom = worldIn.getBlockState(pos.down()).getBlock() != this;
 			if (state.getValue(BOTTOM) != shouldBeBottom)
 			{
 				worldIn.setBlockState(pos, state.withProperty(BOTTOM, shouldBeBottom), 2);
 			}
 		}
-		if (belowIsVine || !below.getBlock().isAir(below, worldIn, down))
-		{
-			return;
-		}
-		if (rand.nextInt(4) == 0 && this.lengthAbove(worldIn, pos) < 16)
-		{
-			if (this.useBottom)
-			{
-				worldIn.setBlockState(pos, state.withProperty(BOTTOM, Boolean.FALSE), 2);
-				worldIn.setBlockState(down, this.getDefaultState().withProperty(BOTTOM, Boolean.TRUE), 2);
-			}
-			else
-			{
-				worldIn.setBlockState(down, this.getDefaultState(), 2);
-			}
-		}
 	}
 
-	private int lengthAbove(World world, BlockPos pos)
+	private boolean canGrow(World world, BlockPos pos)
 	{
-		int len = 0;
-		BlockPos p = pos.up();
-		while (len < 20 && world.getBlockState(p).getBlock() == this)
+		BlockPos bottom = pos;
+		while (world.getBlockState(bottom).getBlock() == this)
 		{
-			len++;
-			p = p.up();
+			bottom = bottom.down();
 		}
-		return len;
+		for (int i = 0; i <= this.spaceBeneath; i++)
+		{
+			BlockPos check = bottom.down(i);
+			IBlockState state = world.getBlockState(check);
+			if (!state.getBlock().isAir(state, world, check))
+			{
+				return false;
+			}
+		}
+		BlockPos top = pos;
+		while (world.getBlockState(top).getBlock() == this)
+		{
+			top = top.up();
+		}
+		return top.getY() - bottom.getY() <= this.maxGrowLength;
+	}
+
+	@Override
+	public boolean canGrow(World worldIn, BlockPos pos, IBlockState state, boolean isClient)
+	{
+		return this.canGrow(worldIn, pos);
+	}
+
+	@Override
+	public boolean canUseBonemeal(World worldIn, Random rand, BlockPos pos, IBlockState state)
+	{
+		return this.canGrow(worldIn, pos);
+	}
+
+	@Override
+	public void grow(World worldIn, Random rand, BlockPos pos, IBlockState state)
+	{
+		if (this.useBottom)
+		{
+			worldIn.setBlockState(pos, state.withProperty(BOTTOM, Boolean.FALSE), 2);
+		}
+		BlockPos next = pos;
+		while (worldIn.getBlockState(next).getBlock() == this)
+		{
+			next = next.down();
+		}
+		worldIn.setBlockState(next, this.getDefaultState(), 3);
 	}
 
 	/**
@@ -196,22 +235,5 @@ public class BlockBHVine extends Block
 		{
 			spawnAsEntity(worldIn, pos, new net.minecraft.item.ItemStack(this));
 		}
-	}
-
-	@Override
-	public void getDrops(net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
-	{
-	}
-
-	@Override
-	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
-	{
-		return false;
-	}
-
-	@Override
-	public net.minecraft.item.Item getItemDropped(IBlockState state, java.util.Random rand, int fortune)
-	{
-		return net.minecraft.item.Item.getItemFromBlock(this);
 	}
 }

@@ -609,7 +609,7 @@ public final class FeatureGenerator
 			{
 				public void place(World w, BlockPos g, BlockPos p, Random r)
 				{
-					TreeGenerator.generateGiantMold(w, g, r);
+					new paulevs.betternether.tree.features.GiantMoldFeature().grow(w, p, r);
 				}
 			});
 			return;
@@ -642,7 +642,7 @@ public final class FeatureGenerator
 			{
 				public void place(World w, BlockPos g, BlockPos p, Random r)
 				{
-					TreeGenerator.generateJellyfishMushroom(w, g, r);
+					new paulevs.betternether.tree.features.JellyfishMushroomFeature().place(w, p, r, 128);
 				}
 			});
 			return;
@@ -653,7 +653,7 @@ public final class FeatureGenerator
 			{
 				public void place(World w, BlockPos g, BlockPos p, Random r)
 				{
-					TreeGenerator.generateSoulLily(w, g, r);
+					new paulevs.betternether.tree.features.SoulLilyFeature().place(w, p, r, 128);
 				}
 			});
 			return;
@@ -738,7 +738,18 @@ public final class FeatureGenerator
 			{
 				public void place(World w, BlockPos g, BlockPos p, Random r)
 				{
-					placeLeafBush(w, p, r, bushId);
+					if ("patch_willow_bush".equals(bushId))
+					{
+						TreeGenerator.generateWillowBush(w, p, r);
+					}
+					else if ("patch_rubeus_bush".equals(bushId))
+					{
+						TreeGenerator.generateRubeusBush(w, p, r);
+					}
+					else
+					{
+						TreeGenerator.generateSakuraBush(w, p, r);
+					}
 				}
 			});
 			return;
@@ -923,14 +934,24 @@ public final class FeatureGenerator
 	{
 		String id = def.id;
 
-		if ("tree_sakura".equals(id) || id.startsWith("anchor_tree"))
+		if ("tree_sakura".equals(id))
 		{
-			// TreeGenerator builds upward from a solid block; keep the floor under this ceiling
-			BlockPos floor = findFloorBelow(world, pos);
-			if (floor != null)
-			{
-				TreeGenerator.generateTree(id, world, floor, random);
-			}
+			new paulevs.betternether.tree.features.NetherSakuraFeature().place(world, ceiling, random, 128);
+			return;
+		}
+		if ("anchor_tree".equals(id) || "anchor_tree_sparse".equals(id))
+		{
+			paulevs.betternether.tree.features.AnchorTreeFeature.place(world, ceiling, random);
+			return;
+		}
+		if ("anchor_tree_branch".equals(id))
+		{
+			paulevs.betternether.tree.features.AnchorTreeBranchFeature.place(world, ceiling, random);
+			return;
+		}
+		if ("anchor_tree_root".equals(id))
+		{
+			paulevs.betternether.tree.features.AnchorTreeRootFeature.place(world, ceiling, random);
 			return;
 		}
 		if ("patch_stalactite".equals(id))

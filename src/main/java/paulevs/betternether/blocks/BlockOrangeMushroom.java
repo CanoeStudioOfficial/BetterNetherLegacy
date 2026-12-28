@@ -28,7 +28,7 @@ import javax.annotation.Nonnull;
 
 public class BlockOrangeMushroom extends Block implements IGrowable
 {
-	public static final PropertyInteger SIZE = PropertyInteger.create("size", 0, 3);
+	public static final PropertyInteger SIZE = PropertyInteger.create("age", 0, 3);
 	private static final AxisAlignedBB[] AABB = new AxisAlignedBB[]
 			{
 					new AxisAlignedBB(0.25, 0.0, 0.25, 0.75, 0.5, 0.75),

@@ -66,7 +66,6 @@ public class StalagnateWartBlocksRegister
 		registerBlock(new BlockBHLadder("stalagnate_ladder"));
 		registerBlock(new BlockSimple("stalagnate_bookshelf", Material.WOOD, MapColor.WOOD, SoundType.WOOD, 1.5F, 5.0F));
 		registerBlock(new BlockBHCraftingTable("stalagnate_crafting_table", MapColor.WOOD));
-		registerBlock(new BlockSimple("stalagnate_bowl", Material.WOOD, MapColor.WOOD, SoundType.WOOD, 0.5F, 2.5F));
 	}
 
 	private static void registerWart()

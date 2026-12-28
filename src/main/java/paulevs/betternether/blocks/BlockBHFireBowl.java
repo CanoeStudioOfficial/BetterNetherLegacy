@@ -7,12 +7,16 @@ import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyBool;
+import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumParticleTypes;
@@ -28,7 +32,7 @@ import paulevs.betternether.BetterNether;
 public class BlockBHFireBowl extends Block
 {
 	public static final PropertyBool FIRE = PropertyBool.create("fire");
-	private static final AxisAlignedBB AABB = new AxisAlignedBB(0.1875D, 0.0D, 0.1875D, 0.8125D, 0.625D, 0.8125D);
+	private static final AxisAlignedBB AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.75D, 1.0D);
 	private final boolean soul;
 
 	public BlockBHFireBowl(String name, MapColor color, SoundType sound, float hardness, float resistance, boolean soul)
@@ -81,6 +85,12 @@ public class BlockBHFireBowl extends Block
 	}
 
 	@Override
+	public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
+	{
+		return BlockFaceShape.UNDEFINED;
+	}
+
+	@Override
 	public int getLightValue(IBlockState state)
 	{
 		return state.getValue(FIRE) ? 15 : 0;
@@ -89,28 +99,45 @@ public class BlockBHFireBowl extends Block
 	@Override
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ)
 	{
+		if (facing != EnumFacing.UP)
+		{
+			return false;
+		}
+		ItemStack stack = playerIn.getHeldItem(hand);
 		if (!state.getValue(FIRE))
 		{
-			ItemStack stack = playerIn.getHeldItem(hand);
-			if (stack.getItem() == Items.FLINT_AND_STEEL || stack.getItem() == Items.FIRE_CHARGE)
+			if (stack.getItem() == Items.FLINT_AND_STEEL)
 			{
 				if (!worldIn.isRemote)
 				{
 					worldIn.setBlockState(pos, state.withProperty(FIRE, Boolean.TRUE), 3);
 					worldIn.playSound(null, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, worldIn.rand.nextFloat() * 0.4F + 0.8F);
-				}
-				if (stack.getItem() == Items.FLINT_AND_STEEL)
-				{
 					stack.damageItem(1, playerIn);
-				}
-				else if (!playerIn.isCreative())
-				{
-					stack.shrink(1);
 				}
 				return true;
 			}
 		}
+		else if (stack.isEmpty())
+		{
+			if (!worldIn.isRemote)
+			{
+				worldIn.setBlockState(pos, state.withProperty(FIRE, Boolean.FALSE), 3);
+				worldIn.playSound(null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 1.0F, worldIn.rand.nextFloat() * 0.4F + 0.8F);
+			}
+			return true;
+		}
 		return false;
+	}
+
+	@Override
+	public void onEntityWalk(World worldIn, BlockPos pos, Entity entityIn)
+	{
+		IBlockState state = worldIn.getBlockState(pos);
+		if (state.getValue(FIRE) && entityIn instanceof EntityLivingBase && !entityIn.isImmuneToFire())
+		{
+			entityIn.attackEntityFrom(DamageSource.HOT_FLOOR, 1.0F);
+		}
+		super.onEntityWalk(worldIn, pos, entityIn);
 	}
 
 	@Override
@@ -121,20 +148,28 @@ public class BlockBHFireBowl extends Block
 		{
 			return;
 		}
-		double x = pos.getX() + 0.5D;
-		double y = pos.getY() + 0.65D;
-		double z = pos.getZ() + 0.5D;
+		if (rand.nextInt(24) == 0)
+		{
+			worldIn.playSound(
+					pos.getX() + 0.5D,
+					pos.getY() + 0.5D,
+					pos.getZ() + 0.5D,
+					SoundEvents.BLOCK_FIRE_AMBIENT,
+					SoundCategory.BLOCKS,
+					1.0F + rand.nextFloat(),
+					rand.nextFloat() * 0.7F + 0.3F,
+					false);
+		}
 		if (rand.nextInt(4) == 0)
 		{
-			worldIn.spawnParticle(this.soul ? EnumParticleTypes.SMOKE_NORMAL : EnumParticleTypes.FLAME, x + (rand.nextDouble() - 0.5D) * 0.4D, y, z + (rand.nextDouble() - 0.5D) * 0.4D, 0.0D, 0.03D, 0.0D);
-		}
-		if (rand.nextInt(12) == 0)
-		{
-			worldIn.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, x, y + 0.2D, z, 0.0D, 0.02D, 0.0D);
-		}
-		if (rand.nextInt(30) == 0)
-		{
-			worldIn.playSound(x, y, z, SoundEvents.BLOCK_FIRE_AMBIENT, SoundCategory.BLOCKS, 0.4F, 1.0F, false);
+			worldIn.spawnParticle(
+					EnumParticleTypes.SMOKE_LARGE,
+					pos.getX() + rand.nextDouble(),
+					pos.getY() + 0.75D,
+					pos.getZ() + rand.nextDouble(),
+					0.0D,
+					0.0D,
+					0.0D);
 		}
 	}
 }

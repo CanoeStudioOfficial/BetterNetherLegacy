@@ -31,38 +31,38 @@ public class BlockPottedPlant extends Block
 {
 	public static enum EnumPlant implements IStringSerializable
 	{
-		AGAVE(BlocksRegister.BLOCK_AGAVE),
-		BARREL_CACTUS(BlocksRegister.BLOCK_BARREL_CACTUS),
-		BLACK_APPLE(BlocksRegister.BLOCK_BLACK_APPLE_SEED),
-		BLACK_BUSH(BlocksRegister.BLOCK_BLACK_BUSH),
-		EGG_PLANT(BlocksRegister.BLOCK_EGG_PLANT),
-		INK_BUSH(BlocksRegister.BLOCK_INK_BUSH_SEED),
-		REEDS(BlocksRegister.BLOCK_NETHER_REED),
-		NETHER_CACTUS(BlocksRegister.BLOCK_NETHER_CACTUS),
-		NETHER_GRASS(BlocksRegister.BLOCK_NETHER_GRASS),
-		ORANGE_MUSHROOM(BlocksRegister.BLOCK_ORANGE_MUSHROOM),
-		RED_MOLD(BlocksRegister.BLOCK_RED_MOLD),
-		GRAY_MOLD(BlocksRegister.BLOCK_GRAY_MOLD),
-		MAGMA_FLOWER(BlocksRegister.BLOCK_MAGMA_FLOWER),
-		NETHER_WART(BlocksRegister.BLOCK_WART_SEED),
-		BONE_GRASS(PlantsBlocksRegister.BONE_GRASS),
-		BONE_MUSHROOM(BlocksRegister.BLOCK_BONE_MUSHROOM),
-		GLOOMWOOD(PlantsBlocksRegister.GLOOMWOOD_SAPLING),
-		JELLYFISH_MUSHROOM(PlantsBlocksRegister.JELLYFISH_MUSHROOM_SAPLING),
-		JUNGLE_PLANT(VinesPlantsBlocksRegister.JUNGLE_PLANT),
-		MC_WART(Blocks.NETHER_WART),
-		SMOKER(BlocksRegister.BLOCK_SMOKER),
-		SOUL_GRASS(PlantsBlocksRegister.SOUL_GRASS),
-		SWAMP_GRASS(PlantsBlocksRegister.SWAMP_GRASS),
-		WILLOW(PlantsBlocksRegister.WILLOW_SAPLING);
+		AGAVE("agave", BlocksRegister.BLOCK_AGAVE),
+		BARREL_CACTUS("barrel_cactus", BlocksRegister.BLOCK_BARREL_CACTUS),
+		BLACK_APPLE("black_apple", BlocksRegister.BLOCK_BLACK_APPLE_SEED),
+		BLACK_BUSH("black_bush", BlocksRegister.BLOCK_BLACK_BUSH),
+		EGG_PLANT("egg_plant", BlocksRegister.BLOCK_EGG_PLANT),
+		INK_BUSH("ink_bush", BlocksRegister.BLOCK_INK_BUSH_SEED),
+		REEDS("reeds", BlocksRegister.BLOCK_NETHER_REED),
+		NETHER_CACTUS("nether_cactus", BlocksRegister.BLOCK_NETHER_CACTUS),
+		NETHER_GRASS("nether_grass", BlocksRegister.BLOCK_NETHER_GRASS),
+		ORANGE_MUSHROOM("orange_mushroom", BlocksRegister.BLOCK_ORANGE_MUSHROOM),
+		RED_MOLD("red_mold", BlocksRegister.BLOCK_RED_MOLD),
+		GRAY_MOLD("gray_mold", BlocksRegister.BLOCK_GRAY_MOLD),
+		MAGMA_FLOWER("magma_flower", BlocksRegister.BLOCK_MAGMA_FLOWER),
+		NETHER_WART("nether_wart", BlocksRegister.BLOCK_WART_SEED),
+		BONE_GRASS("bone_grass", PlantsBlocksRegister.BONE_GRASS),
+		BONE_MUSHROOM("bone_mushroom", BlocksRegister.BLOCK_BONE_MUSHROOM),
+		GLOOMWOOD("gloomwood", PlantsBlocksRegister.GLOOMWOOD_SAPLING),
+		JELLYFISH_MUSHROOM("jellyfish_mushroom", PlantsBlocksRegister.JELLYFISH_MUSHROOM_SAPLING),
+		JUNGLE_PLANT("jungle_plant", VinesPlantsBlocksRegister.JUNGLE_PLANT),
+		MC_WART("wart", Blocks.NETHER_WART),
+		SMOKER("smoker", BlocksRegister.BLOCK_SMOKER),
+		SOUL_GRASS("soul_grass", PlantsBlocksRegister.SOUL_GRASS),
+		SWAMP_GRASS("swamp_grass", PlantsBlocksRegister.SWAMP_GRASS),
+		WILLOW("willow", PlantsBlocksRegister.WILLOW_SAPLING);
 
 		private final String name;
 		private final int index;
 		private Block block;
 
-		private EnumPlant(Block block)
+		private EnumPlant(String name, Block block)
 		{
-			this.name = Integer.toString(this.ordinal());
+			this.name = name;
 			if (block != null)
 			{
 				this.block = block;
@@ -198,7 +198,7 @@ public class BlockPottedPlant extends Block
 	@Override
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
     {
-        if (!(worldIn.getBlockState(pos.down()).getBlock() instanceof BlockCincinnasitePot))
+        if (!(worldIn.getBlockState(pos.down()).getBlock() instanceof BlockBNPot))
         {
             this.dropBlockAsItem(worldIn, pos, state, 0);
             worldIn.setBlockToAir(pos);

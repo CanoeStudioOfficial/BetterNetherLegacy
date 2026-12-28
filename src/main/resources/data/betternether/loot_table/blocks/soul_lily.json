@@ -1,0 +1,99 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "betternether:nether_mushroom_stem"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "condition": {
+                "type": "minecraft:any_of",
+                "terms": [
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "betternether:soul_lily",
+                    "state": {
+                      "shape": "small"
+                    }
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "betternether:soul_lily",
+                    "state": {
+                      "shape": "medium_top"
+                    }
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "betternether:soul_lily",
+                    "state": {
+                      "shape": "big_top_center"
+                    }
+                  }
+                ]
+              },
+              "name": "betternether:soul_lily_sapling"
+            },
+            {
+              "type": "minecraft:item",
+              "condition": {
+                "type": "minecraft:any_of",
+                "terms": [
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "betternether:soul_lily",
+                    "state": {
+                      "shape": "big_top_side_n"
+                    }
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "betternether:soul_lily",
+                    "state": {
+                      "shape": "big_top_side_s"
+                    }
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "betternether:soul_lily",
+                    "state": {
+                      "shape": "big_top_side_e"
+                    }
+                  },
+                  {
+                    "type": "minecraft:match_block",
+                    "blocks": "betternether:soul_lily",
+                    "state": {
+                      "shape": "big_top_side_w"
+                    }
+                  }
+                ]
+              },
+              "modifier": {
+                "type": "minecraft:set_count",
+                "count": {
+                  "type": "minecraft:uniform",
+                  "max": 1,
+                  "min": 0
+                }
+              },
+              "name": "betternether:soul_lily_sapling"
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

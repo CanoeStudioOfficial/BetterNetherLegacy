@@ -41,8 +41,8 @@ public class RoofsBlocksRegister
 		Block base = registerBlock(new BlockSimple(baseName, material, color, sound, 2.0F, 3.0F));
 		Block stairs = registerBlock(new BlockBNStairs(baseName + "_stairs", base, sound, 2.0F, 3.0F));
 
-		BlockBNSlabHalf half = new BlockBNSlabHalf(baseName + "_slab", material, color, sound);
-		BlockBNSlabDouble dbl = new BlockBNSlabDouble(baseName + "_slab", material, color, sound);
+		BlockBNSlabHalf half = new BlockBNSlabHalf(baseName, material, color, sound);
+		BlockBNSlabDouble dbl = new BlockBNSlabDouble(baseName, material, color, sound);
 		half.setDoubleSlab(dbl);
 		dbl.setDrop(half);
 		half.setHardness(2.0F);

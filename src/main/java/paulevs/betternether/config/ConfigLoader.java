@@ -19,6 +19,7 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.biomes.BiomeRegister;
 import paulevs.betternether.biomes.NetherBiome;
+import paulevs.betternether.blocks.BlockTerrain;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.items.ItemsRegister;
 import paulevs.betternether.world.BNWorldGenerator;
@@ -136,7 +137,7 @@ public class ConfigLoader
 		hasCities = config.getBoolean("CityEnabled", "Cities", true, "Enables|Disables cities");
 		centers = config.getStringList("CityCenters", "Cities", new String[]{"city_center_01", "city_center_02", "city_center_03", "city_center_04"}, "List of structures to use as city centers. Loaded from config/betternether/structures/city. (You can also override built-in ones by putting files with the same name there.)");
 		buildings = config.getStringList("CityBuildings", "Cities", new String[]{"city_building_01", "city_building_02", "city_building_03", "city_building_04", "city_building_05", "city_building_06", "city_building_07", "city_building_08", "city_building_09", "city_building_10", "city_building_11", "city_building_12", "city_building_13", "city_building_14", "city_building_15", "city_library_01", "city_library_02", "city_library_03", "city_tower_01", "city_tower_02", "city_tower_03", "city_tower_04", "city_enchanter_01", "city_enchanter_02", "city_park_01", "city_park_02", "city_park_03", "city_bridge_01", "ramp_01", "road_cross_01", "road_end_01", "road_end_02", "city_hall"}, "List of structures to use as city buildings. Loaded from config/betternether/structures/city. (You can also override built-in ones by putting files with the same name there.)");
-		netherTerrainIds = config.getStringList("PlantableBlocks", "Other", new String[]{"minecraft:netherrack", "betternether:nether_mycelium", "betternether:netherrack_moss"}, "List of blocks plants can grow on. Some plants will always grow on soul sand.");
+		netherTerrainIds = config.getStringList("PlantableBlocks", "Other", new String[]{"minecraft:netherrack", "betternether:nether_mycelium", "betternether:netherrack_moss", "betternether:jungle_grass", "betternether:mushroom_grass", "betternether:sepia_mushroom_grass", "betternether:swampland_grass"}, "List of blocks plants can grow on. Some plants will always grow on soul sand.");
 		netherGenTerrainIds = config.getStringList("TerrainBlocks", "Generator", new String[] {"minecraft:netherrack", "minecraft:soul_sand", "betternether:nether_mycelium", "betternether:netherrack_moss"}, "Blocks to consider normal terrain during worldgen for structure gen, etc.");
 		netherGenReplTerrainIds = config.getStringList("TerrainReplaceBlocks", "Generator", new String[] {"minecraft:netherrack", "minecraft:soul_sand", "minecraft:gravel"}, "Blocks to replace with Better Nether's biome ground covering (if there is one) during worldgen");
 		/*for (Field f : BiomeRegister.class.getDeclaredFields()) {
@@ -370,7 +371,7 @@ public class ConfigLoader
 	}
 	
 	public static boolean isTerrain(Block b) {
-		return NETHER_TERRAIN.contains(b);
+		return NETHER_TERRAIN.contains(b) || (b instanceof BlockTerrain && ((BlockTerrain) b).isPlantableGround());
 	}
 	
 	public static boolean isGenTerrain(Block b) {

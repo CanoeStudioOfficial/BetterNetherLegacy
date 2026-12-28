@@ -32,6 +32,7 @@ public class BlockNetherMycelium extends BlockNetherrack implements IGrowable
 		this.setCreativeTab(BetterNether.BN_TAB);
 		this.setHardness(0.4F);
 		this.setResistance(0.4F);
+		this.setSoundType(BlockTerrain.TERRAIN_SOUND);
 		this.setDefaultState(this.blockState.getBaseState().withProperty(IS_BLUE, Boolean.FALSE));
 	}
 
@@ -68,7 +69,7 @@ public class BlockNetherMycelium extends BlockNetherrack implements IGrowable
 	@Override
 	public boolean canDropFromExplosion(net.minecraft.world.Explosion explosionIn)
 	{
-		return false;
+		return true;
 	}
 
 	@Override
@@ -99,45 +100,6 @@ public class BlockNetherMycelium extends BlockNetherrack implements IGrowable
 	@Override
 	public void grow(World worldIn, Random rand, BlockPos pos, IBlockState state)
 	{
-		boolean blue = state.getValue(IS_BLUE);
-		BlockPos origin = pos.up();
-		for (int dx = -1; dx <= 1; dx++)
-		{
-			for (int dz = -1; dz <= 1; dz++)
-			{
-				BlockPos ground = pos.add(dx, 0, dz);
-				Block below = worldIn.getBlockState(ground).getBlock();
-				if (below == Blocks.NETHERRACK)
-				{
-					worldIn.setBlockState(ground, this.getDefaultState().withProperty(IS_BLUE, blue), 3);
-				}
-				if (rand.nextInt(3) == 0)
-				{
-					BlockPos target = origin.add(dx, rand.nextInt(2), dz);
-					if (worldIn.isAirBlock(target) && this.canPlantAt(worldIn, target))
-					{
-						Block plant = this.randomPlant(rand);
-						if (plant != null)
-						{
-							worldIn.setBlockState(target, plant.getDefaultState(), 3);
-						}
-					}
-				}
-			}
-		}
-	}
-
-	private Block randomPlant(Random rand)
-	{
-		String[] names = new String[] { "black_bush", "ink_bush", "smoker", "barrel_cactus", "agave", "jungle_plant", "swamp_grass", "neon_equisetum" };
-		String name = names[rand.nextInt(names.length)];
-		Block block = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("betternether", name));
-		return block == null || block == Blocks.AIR ? null : block;
-	}
-
-	private boolean canPlantAt(World world, BlockPos pos)
-	{
-		Block below = world.getBlockState(pos.down()).getBlock();
-		return below == this;
+		TerrainBonemeal.grow(worldIn, rand, pos, TerrainBonemeal.Feature.NETHER_MYCELIUM);
 	}
 }

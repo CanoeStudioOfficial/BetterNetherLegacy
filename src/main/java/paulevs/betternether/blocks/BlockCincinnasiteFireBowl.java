@@ -7,11 +7,14 @@ import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemFlintAndSteel;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.BlockRenderLayer;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumParticleTypes;
@@ -73,23 +76,37 @@ public class BlockCincinnasiteFireBowl extends BlockCincinnasite
 	
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ)
     {
-		if (!world.isRemote && facing == EnumFacing.UP)
+		if (facing != EnumFacing.UP || world.isRemote)
 		{
-			if (player.getHeldItemMainhand().getItem() instanceof ItemFlintAndSteel)
-	        {
-	        	world.setBlockState(pos, state.withProperty(STATE, !state.getValue(STATE).booleanValue()));
-	        	if (!player.isCreative())
-	        		player.getHeldItemMainhand().attemptDamageItem(1, world.rand, (EntityPlayerMP) player);
-	        	return true;
-	        }
-			else if (player.getHeldItemMainhand().isEmpty() && state.getValue(STATE).booleanValue())
-			{
-				world.setBlockState(pos, state.withProperty(STATE, false));
-				return true;
-			}
+			return false;
+		}
+		ItemStack stack = player.getHeldItem(hand);
+		if (stack.getItem() instanceof ItemFlintAndSteel && !state.getValue(STATE).booleanValue())
+		{
+			world.setBlockState(pos, state.withProperty(STATE, Boolean.TRUE), 3);
+			world.playSound(null, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, world.rand.nextFloat() * 0.4F + 0.8F);
+			stack.damageItem(1, player);
+			return true;
+		}
+		else if (stack.isEmpty() && state.getValue(STATE).booleanValue())
+		{
+			world.setBlockState(pos, state.withProperty(STATE, Boolean.FALSE), 3);
+			world.playSound(null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 1.0F, world.rand.nextFloat() * 0.4F + 0.8F);
+			return true;
 		}
 		return false;
     }
+
+	@Override
+	public void onEntityWalk(World worldIn, BlockPos pos, Entity entityIn)
+	{
+		IBlockState state = worldIn.getBlockState(pos);
+		if (state.getValue(STATE).booleanValue() && entityIn instanceof EntityLivingBase && !entityIn.isImmuneToFire())
+		{
+			entityIn.attackEntityFrom(DamageSource.HOT_FLOOR, 1.0F);
+		}
+		super.onEntityWalk(worldIn, pos, entityIn);
+	}
 	
 	@Override
 	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)

@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.template.ITemplateProcessor;
 import net.minecraft.world.gen.structure.template.Template;
 import paulevs.betternether.blocks.BNWall;
-import paulevs.betternether.blocks.BlockCincinnasitePot;
+import paulevs.betternether.blocks.BlockBNPot;
 import paulevs.betternether.blocks.BlockPottedPlant;
 import paulevs.betternether.blocks.BlockSmallLantern;
 import paulevs.betternether.structures.city.palette.CityPalette;
@@ -155,7 +155,7 @@ public class BuildingStructureProcessor implements ITemplateProcessor
 			}
 			return setState(palette.getFloorLight(state), info);
 		}
-		else if (block instanceof BlockCincinnasitePot)
+		else if (block instanceof BlockBNPot)
 		{
 			return setState(palette.getPot(state), info);
 		}

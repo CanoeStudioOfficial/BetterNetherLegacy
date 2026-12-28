@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "betternether:gloomwood_dark_chair",
+        "state": {
+          "top": "false"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "betternether:gloomwood_dark_chair"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

@@ -50,10 +50,10 @@ public class VinesPlantsBlocksRegister
 	public static void register()
 	{
 		// bottom-property vines
-		BLACK_VINE = registerBlock(new BlockBHVine("black_vine", MapColor.BLACK, 0.2F, 0, true));
-		BLOOMING_VINE = registerBlock(new BlockBHVine("blooming_vine", MapColor.PINK, 0.2F, 4, true));
-		GLOOMSCULK_VINE = registerBlock(new BlockBHVine("gloomsculk_vine", MapColor.CYAN, 0.2F, 7, true));
-		GOLDEN_VINE = registerBlock(new BlockBHVine("golden_vine", MapColor.YELLOW, 0.2F, 8, true));
+		BLACK_VINE = registerBlock(new BlockBHVine("black_vine", MapColor.BLACK, 0.2F, 0, true, 27, 1));
+		BLOOMING_VINE = registerBlock(new BlockBHVine("blooming_vine", MapColor.PINK, 0.2F, 0, true, 27, 1));
+		GLOOMSCULK_VINE = registerBlock(new BlockBHVine("gloomsculk_vine", MapColor.CYAN, 0.2F, 3, true, 27, 1));
+		GOLDEN_VINE = registerBlock(new BlockBHVine("golden_vine", MapColor.YELLOW, 0.2F, 15, true, 29, 0));
 
 		// shape-based / simple vines
 		ANCHOR_TREE_VINE = registerBlock(new BlockAnchorTreeVine());
@@ -72,8 +72,8 @@ public class VinesPlantsBlocksRegister
 		GLOOMSCULK_GEODE_CRYSTAL = registerBlock(new BlockGloomsculkCrystal("gloomsculk_geode_crystal", 8, false));
 		JUNGLE_PLANT = registerGrass("jungle_plant", MapColor.GREEN, 0);
 
-		WALL_MUSHROOM_BROWN = registerBlock(new BlockBHHorizontal("wall_mushroom_brown", Material.PLANTS, MapColor.BROWN, SoundType.PLANT, 0.1F, 0.1F, 0));
-		WALL_MUSHROOM_RED = registerBlock(new BlockBHHorizontal("wall_mushroom_red", Material.PLANTS, MapColor.RED, SoundType.PLANT, 0.1F, 0.1F, 0));
+		WALL_MUSHROOM_BROWN = registerBlock(new BlockWallPlant("wall_mushroom_brown", MapColor.BROWN, SoundType.PLANT, 0.1F, 0.1F));
+		WALL_MUSHROOM_RED = registerBlock(new BlockWallPlant("wall_mushroom_red", MapColor.RED, SoundType.PLANT, 0.1F, 0.1F));
 		WILLOW_TORCH = registerBlock(new BlockWillowTorch());
 	}
 

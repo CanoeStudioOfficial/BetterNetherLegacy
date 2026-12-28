@@ -121,18 +121,18 @@ public class PlantsBlocksRegister
 		BONE_GRASS = registerGrass("bone_grass", MapColor.QUARTZ);
 		GLOOMGRASS = registerGrass("gloomgrass", MapColor.PURPLE);
 		PALE_GLOOMGRASS = registerGrass("pale_gloomgrass", MapColor.QUARTZ);
-		JUNGLE_GRASS = registerGrass("jungle_grass", MapColor.GREEN);
-		JUNGLE_MOSS = registerGrass("jungle_moss", MapColor.GREEN);
-		MOSS_COVER = registerGrass("moss_cover", MapColor.GREEN);
-		MUSHROOM_GRASS = registerGrass("mushroom_grass", MapColor.BROWN);
+		JUNGLE_GRASS = registerBlock(new BlockTerrain("jungle_grass", MapColor.GREEN, TerrainBonemeal.Feature.JUNGLE_GRASS));
+		JUNGLE_MOSS = registerBlock(new BlockWallPlant("jungle_moss", MapColor.GREEN, SoundType.PLANT, 0.1F, 0.1F));
+		MOSS_COVER = registerBlock(new BlockMossCover("moss_cover"));
+		MUSHROOM_GRASS = registerBlock(new BlockTerrain("mushroom_grass", MapColor.BROWN, TerrainBonemeal.Feature.MUSHROOM_GRASS));
 		SEPIA_BONE_GRASS = registerGrass("sepia_bone_grass", MapColor.BROWN);
-		SEPIA_MUSHROOM_GRASS = registerGrass("sepia_mushroom_grass", MapColor.BROWN);
-		SOUL_GRASS = registerGrass("soul_grass", MapColor.BROWN);
+		SEPIA_MUSHROOM_GRASS = registerBlock(new BlockTerrain("sepia_mushroom_grass", MapColor.BROWN, TerrainBonemeal.Feature.SEPIA_MUSHROOM_GRASS));
+		SOUL_GRASS = registerBlock(new BlockSoulGrass("soul_grass", MapColor.BROWN));
 		SWAMP_GRASS = registerGrass("swamp_grass", MapColor.GREEN);
-		SWAMPLAND_GRASS = registerGrass("swampland_grass", MapColor.GREEN);
+		SWAMPLAND_GRASS = registerBlock(new BlockTerrain("swampland_grass", MapColor.GREEN, TerrainBonemeal.Feature.SWAMPLAND_GRASS));
 		FEATHER_FERN = registerBlock(new BlockFeatherFern());
 		NEON_EQUISETUM = registerBlock(new BlockNeonEquisetum());
-		WART_ROOTS = registerBlock(new BlockBHGrass("wart_roots", MapColor.RED, "wart_log"));
+		WART_ROOTS = registerBlock(new BlockWartRoots("wart_roots"));
 		HOOK_MUSHROOM = registerBlock(new BlockHookMushroom());
 		LUMABUS_SEED = registerBlock(new BlockLumabusSeed("lumabus_seed", VinesPlantsBlocksRegister.LUMABUS_VINE));
 		GOLDEN_LUMABUS_SEED = registerBlock(new BlockLumabusSeed("golden_lumabus_seed", VinesPlantsBlocksRegister.GOLDEN_LUMABUS_VINE));
@@ -145,7 +145,7 @@ public class PlantsBlocksRegister
 
 	private static void registerCubes()
 	{
-		CEILING_MUSHROOMS = registerBlock(new BlockSimple("ceiling_mushrooms", Material.ROCK, MapColor.NETHERRACK, SoundType.STONE, 0.4F, 0.4F));
+		CEILING_MUSHROOMS = registerBlock(new BlockTerrain("ceiling_mushrooms", MapColor.NETHERRACK, TerrainBonemeal.Feature.CEILING_MUSHROOMS));
 		RUBEUS_CONE = registerBlock(new BlockRubeusCone());
 	}
 

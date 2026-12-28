@@ -10,6 +10,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import paulevs.betternether.blocks.BlockTerrain;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.structures.plants.StructureReeds;
 import paulevs.betternether.world.BNWorldGenerator;
@@ -32,7 +33,7 @@ public class NetherPoorGrasslands extends NetherGrasslands
 	public void genFloorObjects(World world, BlockPos pos, Random random)
 	{
 		Block ground = world.getBlockState(pos).getBlock();
-		if (random.nextFloat() <= plantDensity && ground instanceof BlockNetherrack || ground == Blocks.SOUL_SAND)
+		if (random.nextFloat() <= plantDensity && (ground instanceof BlockNetherrack || ground instanceof BlockTerrain || ground == Blocks.SOUL_SAND))
 		{
 			boolean reeds = false;
 			if (BlocksRegister.BLOCK_NETHER_REED != Blocks.AIR && random.nextInt(4) == 0)

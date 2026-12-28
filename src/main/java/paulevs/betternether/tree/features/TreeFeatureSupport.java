@@ -71,6 +71,36 @@ public final class TreeFeatureSupport
 		return bundle != null && bundle.bark != null ? bundle.bark.getDefaultState() : log(woodName);
 	}
 
+	public static IBlockState willowTrunk(paulevs.betternether.blocks.BlockGloomwispVine.TripleShape shape)
+	{
+		Block b = block("willow_trunk");
+		if (b instanceof paulevs.betternether.blocks.BlockWillowTrunk)
+		{
+			return b.getDefaultState().withProperty(paulevs.betternether.blocks.BlockWillowTrunk.SHAPE, shape);
+		}
+		return log("willow");
+	}
+
+	public static IBlockState rubeusLog(paulevs.betternether.blocks.BlockGloomwispVine.TripleShape shape)
+	{
+		Block b = block("rubeus_log");
+		if (b instanceof paulevs.betternether.blocks.BlockRubeusLog)
+		{
+			return b.getDefaultState().withProperty(paulevs.betternether.blocks.BlockRubeusLog.SHAPE, shape);
+		}
+		return log("rubeus");
+	}
+
+	public static IBlockState rubeusBark(paulevs.betternether.blocks.BlockGloomwispVine.TripleShape shape)
+	{
+		Block b = block("rubeus_bark");
+		if (b instanceof paulevs.betternether.blocks.BlockRubeusLog)
+		{
+			return b.getDefaultState().withProperty(paulevs.betternether.blocks.BlockRubeusLog.SHAPE, shape);
+		}
+		return bark("rubeus");
+	}
+
 	public static void setWithUpdate(World world, BlockPos pos, IBlockState state)
 	{
 		world.setBlockState(pos, state, 3);

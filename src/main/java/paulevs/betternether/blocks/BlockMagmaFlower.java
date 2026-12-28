@@ -14,9 +14,11 @@ import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -26,7 +28,7 @@ import paulevs.betternether.BetterNether;
 
 public class BlockMagmaFlower extends Block implements IGrowable
 {
-	public static final PropertyInteger SIZE = PropertyInteger.create("size", 0, 3);
+	public static final PropertyInteger SIZE = PropertyInteger.create("age", 0, 3);
 	private static final AxisAlignedBB COLLIDE_AABB = new AxisAlignedBB(0.0625, 0.0, 0.0625, 0.9375, 0.75, 0.9375);
 	
 	public BlockMagmaFlower()
@@ -50,7 +52,16 @@ public class BlockMagmaFlower extends Block implements IGrowable
 	@Override
 	public boolean canPlaceBlockAt(World worldIn, BlockPos pos)
     {
-        return worldIn.getBlockState(pos.down()).getBlock() instanceof BlockMagma;
+        Block below = worldIn.getBlockState(pos.down()).getBlock();
+        return below instanceof BlockMagma
+                || below == Blocks.SAND
+                || isSculkLike(below);
+    }
+
+    private static boolean isSculkLike(Block block)
+    {
+        ResourceLocation name = block.getRegistryName();
+        return name != null && name.getPath().contains("sculk");
     }
 	
 	@Override

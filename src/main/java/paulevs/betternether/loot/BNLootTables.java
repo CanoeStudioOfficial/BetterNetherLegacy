@@ -40,44 +40,8 @@ public final class BNLootTables
 
 	public static void register()
 	{
-		MinecraftForge.EVENT_BUS.register(BNLootTables.class);
-	}
-
-	/**
-	 * 高版本 NetherLootAdditionProvider：向原版下界要塞箱子注入蓝黑曜石池。
-	 * 1.12.2 没有 ruined_portal / bastion / piglin bartering，对应 1.16+ 表无法注入。
-	 */
-	@SubscribeEvent
-	public static void onLootTableLoad(LootTableLoadEvent event)
-	{
-		if (!"minecraft:chests/nether_bridge".equals(event.getName().toString()))
-		{
-			return;
-		}
-		LootEntry[] entries = new LootEntry[] {
-				new LootEntryItem(Item.getItemFromBlock(BuildingBlocksRegister.BLUE_OBSIDIAN), 1, 0,
-						new LootFunction[] { new SetCount(new LootCondition[0], new RandomValueRange(1, 2)) },
-						new LootCondition[0], "betternether_blue_obsidian"),
-				new LootEntryEmpty(9, 0, new LootCondition[0], "betternether_empty")
-		};
-		LootPool pool = new LootPool(entries, new LootCondition[0],
-				new RandomValueRange(0, 4), new RandomValueRange(0), "betternether_blue_obsidian_pool");
-		event.getTable().addPool(pool);
-
-		// 高版本同一注入还包含下界碗升级模板池（1.12.2 对应 betternether:bowl_upgrade_smithing_template）
-		Item bowlTemplate = net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.getValue(
-				new ResourceLocation("betternether", "bowl_upgrade_smithing_template"));
-		if (bowlTemplate != null)
-		{
-			LootEntry[] templateEntries = new LootEntry[] {
-					new LootEntryItem(bowlTemplate, 1, 0, new LootFunction[0], new LootCondition[0],
-							"betternether_bowl_upgrade_smithing_template"),
-					new LootEntryEmpty(9, 0, new LootCondition[0], "betternether_template_empty")
-			};
-			LootPool templatePool = new LootPool(templateEntries, new LootCondition[0],
-					new RandomValueRange(1), new RandomValueRange(0), "betternether_bowl_template_pool");
-			event.getTable().addPool(templatePool);
-		}
+		RetroFutureLoot.register();
+		RetroFutureBlockLoot.register();
 	}
 
 	/**

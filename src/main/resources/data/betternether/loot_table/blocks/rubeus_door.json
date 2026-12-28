@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "betternether:rubeus_door",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "betternether:rubeus_door"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "betternether:gloomwisp_vine",
+        "state": {
+          "shape": "top"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "betternether:gloomwisp_vine"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

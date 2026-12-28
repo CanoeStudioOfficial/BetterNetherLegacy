@@ -104,8 +104,16 @@ public class WoodsBlocksRegister
 
 		if (tree)
 		{
-			bundle.log = registerBlock(nameBlock(new WoodBlocks.Log(kind, planksColor, barkColor, kind.sound), name + "_log"));
-			bundle.bark = registerBlock(nameBlock(new WoodBlocks.Log(kind, barkColor, barkColor, kind.sound), name + "_bark"));
+			if ("rubeus".equals(name))
+			{
+				bundle.log = registerBlock(nameBlock(new BlockRubeusLog(kind, planksColor, barkColor, kind.sound), name + "_log"));
+				bundle.bark = registerBlock(nameBlock(new BlockRubeusLog(kind, barkColor, barkColor, kind.sound), name + "_bark"));
+			}
+			else
+			{
+				bundle.log = registerBlock(nameBlock(new WoodBlocks.Log(kind, planksColor, barkColor, kind.sound), name + "_log"));
+				bundle.bark = registerBlock(nameBlock(new WoodBlocks.Log(kind, barkColor, barkColor, kind.sound), name + "_bark"));
+			}
 			bundle.strippedLog = registerBlock(nameBlock(new WoodBlocks.Log(kind, planksColor, planksColor, kind.sound), name + "_stripped_log"));
 			bundle.strippedBark = registerBlock(nameBlock(new WoodBlocks.Log(kind, planksColor, planksColor, kind.sound), name + "_stripped_bark"));
 		}

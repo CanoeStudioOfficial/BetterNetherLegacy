@@ -1,12 +1,12 @@
 {
     "variants": {
-        "plant=0": {
+        "plant=agave": {
             "model": "betternether:potted_agave"
         },
-        "plant=1": {
+        "plant=barrel_cactus": {
             "model": "betternether:potted_cactus_barrel"
         },
-        "plant=2": [
+        "plant=black_apple": [
             {
                 "model": "betternether:potted_black_apple"
             },
@@ -23,13 +23,13 @@
                 "y": 270
             }
         ],
-        "plant=3": {
+        "plant=black_bush": {
             "model": "betternether:potted_black_bush"
         },
-        "plant=4": {
+        "plant=egg_plant": {
             "model": "betternether:potted_egg_plant"
         },
-        "plant=5": [
+        "plant=ink_bush": [
             {
                 "model": "betternether:potted_ink_bush"
             },
@@ -46,13 +46,13 @@
                 "y": 270
             }
         ],
-        "plant=6": {
+        "plant=reeds": {
             "model": "betternether:potted_reeds"
         },
-        "plant=7": {
+        "plant=nether_cactus": {
             "model": "betternether:potted_nether_cactus"
         },
-        "plant=8": [
+        "plant=nether_grass": [
             {
                 "model": "betternether:potted_nether_grass_1"
             },
@@ -63,7 +63,7 @@
                 "model": "betternether:potted_nether_grass_3"
             }
         ],
-        "plant=9": [
+        "plant=orange_mushroom": [
             {
                 "model": "betternether:potted_orange_mushroom_01"
             },
@@ -74,7 +74,7 @@
                 "model": "betternether:potted_orange_mushroom_03"
             }
         ],
-        "plant=10": [
+        "plant=red_mold": [
             {
                 "model": "betternether:potted_red_mold"
             },
@@ -91,7 +91,7 @@
                 "y": 270
             }
         ],
-        "plant=11": [
+        "plant=gray_mold": [
             {
                 "model": "betternether:potted_gray_mold"
             },
@@ -108,7 +108,7 @@
                 "y": 270
             }
         ],
-        "plant=12": [
+        "plant=magma_flower": [
             {
                 "model": "betternether:potted_magma_flower"
             },
@@ -125,10 +125,10 @@
                 "y": 270
             }
         ],
-        "plant=13": {
+        "plant=nether_wart": {
             "model": "betternether:potted_wart"
         },
-        "plant=14": [
+        "plant=bone_grass": [
             {
                 "model": "betternether:potted_bone_grass"
             },
@@ -145,7 +145,7 @@
                 "y": 270
             }
         ],
-        "plant=15": [
+        "plant=bone_mushroom": [
             {
                 "model": "betternether:potted_bone_mushroom"
             },
@@ -162,7 +162,7 @@
                 "y": 270
             }
         ],
-        "plant=16": [
+        "plant=gloomwood": [
             {
                 "model": "betternether:potted_gloomwood"
             },
@@ -179,7 +179,7 @@
                 "y": 270
             }
         ],
-        "plant=17": [
+        "plant=jellyfish_mushroom": [
             {
                 "model": "betternether:potted_jellyfish_mushroom"
             },
@@ -196,7 +196,7 @@
                 "y": 270
             }
         ],
-        "plant=18": [
+        "plant=jungle_plant": [
             {
                 "model": "betternether:potted_jungle_plant"
             },
@@ -213,7 +213,7 @@
                 "y": 270
             }
         ],
-        "plant=19": [
+        "plant=wart": [
             {
                 "model": "betternether:potted_mc_wart"
             },
@@ -230,7 +230,7 @@
                 "y": 270
             }
         ],
-        "plant=20": [
+        "plant=smoker": [
             {
                 "model": "betternether:potted_smoker"
             },
@@ -247,7 +247,7 @@
                 "y": 270
             }
         ],
-        "plant=21": [
+        "plant=soul_grass": [
             {
                 "model": "betternether:potted_soul_grass"
             },
@@ -264,7 +264,7 @@
                 "y": 270
             }
         ],
-        "plant=22": [
+        "plant=swamp_grass": [
             {
                 "model": "betternether:potted_swamp_grass"
             },
@@ -281,7 +281,7 @@
                 "y": 270
             }
         ],
-        "plant=23": [
+        "plant=willow": [
             {
                 "model": "betternether:potted_willow"
             },

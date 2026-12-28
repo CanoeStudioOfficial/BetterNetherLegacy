@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "betternether:oak_chair",
+        "state": {
+          "top": "false"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "betternether:oak_chair"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

@@ -81,8 +81,8 @@ public class BlockStalagnateBowl extends Block
 	public BlockStalagnateBowl()
 	{
 		super(Material.WOOD, MapColor.LIME_STAINED_HARDENED_CLAY);
-		this.setRegistryName("stalagnate_bowl_placed");
-		this.setTranslationKey("stalagnate_bowl_placed");
+		this.setRegistryName("stalagnate_bowl");
+		this.setTranslationKey("stalagnate_bowl");
 		this.setHardness(0.1F);
 		this.setDefaultState(this.blockState.getBaseState().withProperty(FOOD, EnumFood.NONE));
 	}

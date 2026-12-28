@@ -19,8 +19,11 @@ import net.minecraftforge.fml.common.eventhandler.Event.Result;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import paulevs.betternether.blocks.BlockBrownLargeMushroom;
+import paulevs.betternether.blocks.BlockNetherMycelium;
 import paulevs.betternether.blocks.BlockRedLargeMushroom;
+import paulevs.betternether.blocks.BlockTerrain;
 import paulevs.betternether.blocks.BlocksRegister;
+import paulevs.betternether.blocks.TerrainBonemeal;
 import paulevs.betternether.commands.CommandsRegister;
 import paulevs.betternether.world.BNWorldGenerator;
 
@@ -78,33 +81,36 @@ public class EventsHandler
 		Block block = event.getBlock().getBlock();
 		World world = event.getWorld();
 		Random random = world.rand;
+		if (!world.isRemote && block instanceof BlockTerrain)
+		{
+			BlockPos pos = event.getPos();
+			if (((BlockTerrain) block).canGrow(world, pos, event.getBlock(), false))
+			{
+				((BlockTerrain) block).grow(world, random, pos, event.getBlock());
+				event.setResult(Result.ALLOW);
+			}
+			return;
+		}
+		if (!world.isRemote && block instanceof BlockNetherMycelium)
+		{
+			BlockPos pos = event.getPos();
+			if (((BlockNetherMycelium) block).canGrow(world, pos, event.getBlock(), false))
+			{
+				((BlockNetherMycelium) block).grow(world, random, pos, event.getBlock());
+				event.setResult(Result.ALLOW);
+			}
+			return;
+		}
+		if (!world.isRemote && (block == Blocks.SOUL_SAND || TerrainBonemeal.isSoulSoil(block)))
+		{
+			TerrainBonemeal.grow(world, random, event.getPos(), TerrainBonemeal.Feature.SOUL_SOIL);
+			event.setResult(Result.ALLOW);
+			return;
+		}
 		if (!world.isRemote && block instanceof BlockNetherrack)
 		{
-			IBlockState grass = BlocksRegister.BLOCK_NETHER_GRASS.getDefaultState();
-			IBlockState moss = BlocksRegister.BLOCK_NETHERRACK_MOSS.getDefaultState();
-			BlockPos bpos = event.getPos();
-			if (world.getBlockState(bpos.up()).getBlock() == Blocks.AIR)
+			if (TerrainBonemeal.spreadNetherrack(world, random, event.getPos()))
 			{
-				world.setBlockState(bpos.up(), grass);
-				for (int i = 0; i < 32; i++)
-				{
-					int x = bpos.getX() + (int) (random.nextGaussian() * 2);
-					int z = bpos.getZ() + (int) (random.nextGaussian() * 2);
-					int y = bpos.getY() + random.nextInt(6);
-					for (int j = 0; j < 6; j++)
-					{
-						BlockPos pos = new BlockPos(x, y - j, z);
-						Block top = world.getBlockState(pos).getBlock();
-						Block bottom = world.getBlockState(pos.down()).getBlock();
-						if (top == Blocks.AIR && bottom instanceof BlockNetherrack)
-						{
-							world.setBlockState(pos, grass);
-							if (random.nextInt(2) == 0)
-								world.setBlockState(pos.down(), moss);
-							break;
-						}
-					}
-				}
 				event.setResult(Result.ALLOW);
 			}
 		}

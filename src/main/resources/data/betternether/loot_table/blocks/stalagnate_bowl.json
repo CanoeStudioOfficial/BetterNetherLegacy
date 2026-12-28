@@ -1,0 +1,69 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "betternether:stalagnate_bowl",
+        "state": {
+          "food": "none"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "betternether:stalagnate_bowl"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "betternether:stalagnate_bowl",
+        "state": {
+          "food": "wart"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "betternether:stalagnate_bowl_wart"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "betternether:stalagnate_bowl",
+        "state": {
+          "food": "mushroom"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "betternether:stalagnate_bowl_mushroom"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "betternether:stalagnate_bowl",
+        "state": {
+          "food": "apple"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "betternether:stalagnate_bowl_apple"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}
