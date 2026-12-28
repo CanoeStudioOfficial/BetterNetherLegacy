@@ -303,14 +303,9 @@ public class CityPalette
 
 	public IBlockState getPlant(IBlockState input)
 	{
-		Block block = BlocksRegister.BLOCK_POTTED_PLANT;
-		if (block instanceof BlockPottedPlant)
-		{
-			String seed = input.getBlock().getRegistryName() == null ? "" : input.getBlock().getRegistryName().getPath();
-			Random random = new Random(seed.hashCode());
-			BlockPottedPlant.EnumPlant[] values = BlockPottedPlant.EnumPlant.values();
-			return block.getDefaultState().withProperty(BlockPottedPlant.PLANT, values[random.nextInt(values.length)]);
-		}
-		return input;
+		String seed = input.getBlock().getRegistryName() == null ? "" : input.getBlock().getRegistryName().getPath();
+		Random random = new Random(seed.hashCode());
+		IBlockState state = BlockPottedPlant.getRandomState(random);
+		return state == null ? input : state;
 	}
 }

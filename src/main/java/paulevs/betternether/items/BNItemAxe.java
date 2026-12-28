@@ -11,7 +11,9 @@ public class BNItemAxe extends ItemAxe
 {
 	public BNItemAxe(String name, ToolMaterial material)
 	{
-		super(material);
+		// 1.12's single-argument ItemAxe constructor indexes fixed vanilla ordinal arrays,
+		// so custom EnumHelper ToolMaterial constants with ordinal >= 5 would throw.
+		super(material, 6.0F + material.getAttackDamage(), -3.0F);
 		this.setTranslationKey(name);
 		this.setRegistryName(name);
 		this.setCreativeTab(BetterNether.BN_TAB);

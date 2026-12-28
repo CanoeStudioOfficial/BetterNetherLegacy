@@ -134,7 +134,8 @@ public final class RetroFutureTags
 				"betternether:nether_grass", "betternether:soul_grass", "betternether:swamp_grass",
 				"betternether:black_apple", "betternether:magma_flower", "betternether:soul_vein",
 				"betternether:nether_reed_stem", "betternether:ink_bush", "betternether:ink_bush_seed",
-				"betternether:potted_plant", "betternether:lumabus_vine", "betternether:golden_lumabus_vine",
+				"betternether:potted_plant", "betternether:potted_plant_2",
+				"betternether:lumabus_vine", "betternether:golden_lumabus_vine",
 				"betternether:whispering_gourd_vine", "betternether:soul_lily",
 				"betternether:lumabus_seed", "betternether:golden_lumabus_seed",
 				"minecraft:nether_wart"

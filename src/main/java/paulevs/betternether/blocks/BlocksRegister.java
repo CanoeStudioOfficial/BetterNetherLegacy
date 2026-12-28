@@ -115,6 +115,7 @@ public class BlocksRegister
 	public static Block BLOCK_PIG_STATUE_RESPAWNER;
 	public static Block BLOCK_CINCINNASITE_POT;
 	public static Block BLOCK_POTTED_PLANT;
+	public static Block BLOCK_POTTED_PLANT_2;
 	public static Block BLOCK_CINCINNASITE_FRAME;
 	public static Block BLOCK_QUARTZ_GLASS;
 	public static Block BLOCK_QUARTZ_GLASS_FRAMED;
@@ -244,6 +245,7 @@ public class BlocksRegister
 		BLOCK_PIG_STATUE_RESPAWNER = registerBlock(new BlockStatueRespawner("pig_statue_01"), "BLOCK_PIG_STATUE_RESPAWNER");
 		BLOCK_CINCINNASITE_POT = registerBlock(new BlockCincinnasitePot(), "BLOCK_CINCINNASITE_POT");
 		BLOCK_POTTED_PLANT = registerNoItem(new BlockPottedPlant(), BLOCK_CINCINNASITE_POT, "BLOCK_POTTED_PLANT");
+		BLOCK_POTTED_PLANT_2 = registerNoItem(new BlockPottedPlant2(), BLOCK_CINCINNASITE_POT, "BLOCK_POTTED_PLANT_2");
 		BLOCK_CINCINNASITE_FRAME = registerBlock(new BlockCincinnasiteFrame("cincinnasite_frame"), BLOCK_CINCINNASITE_FORGED, "BLOCK_CINCINNASITE_FRAME");
 		BLOCK_QUARTZ_GLASS = registerBlock(new BlockQuartzGlass("quartz_glass"), "BLOCK_QUARTZ_GLASS");
 		BLOCK_QUARTZ_GLASS_FRAMED = registerBlock(new BlockQuartzGlass("quartz_glass_framed"), "BLOCK_QUARTZ_GLASS_FRAMED");

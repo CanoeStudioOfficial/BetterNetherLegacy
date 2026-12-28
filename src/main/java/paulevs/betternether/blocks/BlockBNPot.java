@@ -89,7 +89,12 @@ public class BlockBNPot extends Block
 		{
 			plant = Blocks.NETHER_WART;
 		}
-		if (plant == null || BlocksRegister.BLOCK_POTTED_PLANT == Blocks.AIR || !BlockPottedPlant.hasPlant(plant))
+		if (plant == null || !BlockPottedPlant.hasPlant(plant))
+		{
+			return false;
+		}
+		IBlockState plantState = BlockPottedPlant.getPlantState(plant);
+		if (plantState == null)
 		{
 			return false;
 		}
@@ -103,7 +108,6 @@ public class BlockBNPot extends Block
 			{
 				return false;
 			}
-			IBlockState plantState = ((BlockPottedPlant) BlocksRegister.BLOCK_POTTED_PLANT).getBlockState(plant);
 			world.setBlockState(plantPos, plantState, 3);
 			world.playSound(
 					null,

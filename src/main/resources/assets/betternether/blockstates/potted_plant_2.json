@@ -1,0 +1,140 @@
+{
+    "variants": {
+        "plant=gloomwood": [
+            {
+                "model": "betternether:potted_gloomwood"
+            },
+            {
+                "model": "betternether:potted_gloomwood",
+                "y": 90
+            },
+            {
+                "model": "betternether:potted_gloomwood",
+                "y": 180
+            },
+            {
+                "model": "betternether:potted_gloomwood",
+                "y": 270
+            }
+        ],
+        "plant=jellyfish_mushroom": [
+            {
+                "model": "betternether:potted_jellyfish_mushroom"
+            },
+            {
+                "model": "betternether:potted_jellyfish_mushroom",
+                "y": 90
+            },
+            {
+                "model": "betternether:potted_jellyfish_mushroom",
+                "y": 180
+            },
+            {
+                "model": "betternether:potted_jellyfish_mushroom",
+                "y": 270
+            }
+        ],
+        "plant=jungle_plant": [
+            {
+                "model": "betternether:potted_jungle_plant"
+            },
+            {
+                "model": "betternether:potted_jungle_plant",
+                "y": 90
+            },
+            {
+                "model": "betternether:potted_jungle_plant",
+                "y": 180
+            },
+            {
+                "model": "betternether:potted_jungle_plant",
+                "y": 270
+            }
+        ],
+        "plant=wart": [
+            {
+                "model": "betternether:potted_mc_wart"
+            },
+            {
+                "model": "betternether:potted_mc_wart",
+                "y": 90
+            },
+            {
+                "model": "betternether:potted_mc_wart",
+                "y": 180
+            },
+            {
+                "model": "betternether:potted_mc_wart",
+                "y": 270
+            }
+        ],
+        "plant=smoker": [
+            {
+                "model": "betternether:potted_smoker"
+            },
+            {
+                "model": "betternether:potted_smoker",
+                "y": 90
+            },
+            {
+                "model": "betternether:potted_smoker",
+                "y": 180
+            },
+            {
+                "model": "betternether:potted_smoker",
+                "y": 270
+            }
+        ],
+        "plant=soul_grass": [
+            {
+                "model": "betternether:potted_soul_grass"
+            },
+            {
+                "model": "betternether:potted_soul_grass",
+                "y": 90
+            },
+            {
+                "model": "betternether:potted_soul_grass",
+                "y": 180
+            },
+            {
+                "model": "betternether:potted_soul_grass",
+                "y": 270
+            }
+        ],
+        "plant=swamp_grass": [
+            {
+                "model": "betternether:potted_swamp_grass"
+            },
+            {
+                "model": "betternether:potted_swamp_grass",
+                "y": 90
+            },
+            {
+                "model": "betternether:potted_swamp_grass",
+                "y": 180
+            },
+            {
+                "model": "betternether:potted_swamp_grass",
+                "y": 270
+            }
+        ],
+        "plant=willow": [
+            {
+                "model": "betternether:potted_willow"
+            },
+            {
+                "model": "betternether:potted_willow",
+                "y": 90
+            },
+            {
+                "model": "betternether:potted_willow",
+                "y": 180
+            },
+            {
+                "model": "betternether:potted_willow",
+                "y": 270
+            }
+        ]
+    }
+}

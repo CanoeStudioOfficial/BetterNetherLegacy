@@ -191,7 +191,7 @@ public class EntityFirefly extends EntityAmbientCreature implements ILightProvid
 				|| block == paulevs.betternether.blocks.VinesPlantsBlocksRegister.SOUL_VEIN
 				|| block == paulevs.betternether.blocks.BlocksRegister.BLOCK_INK_BUSH
 				|| block == paulevs.betternether.blocks.BlocksRegister.BLOCK_INK_BUSH_SEED
-				|| block == paulevs.betternether.blocks.BlocksRegister.BLOCK_POTTED_PLANT;
+				|| block instanceof paulevs.betternether.blocks.BlockPottedPlant;
 	}
 
 	private BlockPos findNearbyFlower()
