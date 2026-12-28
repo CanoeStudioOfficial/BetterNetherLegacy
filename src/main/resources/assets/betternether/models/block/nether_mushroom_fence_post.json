@@ -1,6 +1,8 @@
 {
-    "parent":  "block/fence_post",
-    "textures":  {
-                     "texture":  "betternether:blocks/nether_mushroom_planks"
-                 }
+    "parent": "betternether:block/nether_reed_fence_post",
+    "textures": {
+        "particle": "betternether:blocks/nether_mushroom_fence_side",
+        "texture": "betternether:blocks/nether_mushroom_fence_side",
+        "top": "betternether:blocks/nether_mushroom_fence_top"
+    }
 }

@@ -1,0 +1,7 @@
+{
+    "parent": "betternether:block/lumabus_bulb_1",
+    "textures": {
+        "particle": "betternether:blocks/lumabus_bulb_4",
+        "texture": "betternether:blocks/lumabus_bulb_4"
+    }
+}

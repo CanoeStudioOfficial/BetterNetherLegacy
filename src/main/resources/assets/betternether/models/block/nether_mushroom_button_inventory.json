@@ -1,6 +1,6 @@
 {
-    "parent":  "block/button_inventory",
-    "textures":  {
-                     "texture":  "betternether:blocks/nether_mushroom_planks"
-                 }
+    "parent": "block/button_inventory",
+    "textures": {
+        "texture": "betternether:blocks/nether_mushroom_button"
+    }
 }

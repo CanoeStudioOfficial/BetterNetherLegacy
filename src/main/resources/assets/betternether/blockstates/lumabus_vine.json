@@ -11,8 +11,19 @@
                 "model": "betternether:lumabus_vine_mirrored"
             }
         ],
-        "shape=bottom": {
-            "model": "betternether:lumabus_bulb_1"
-        }
+        "shape=bottom": [
+            {
+                "model": "betternether:lumabus_bulb_1"
+            },
+            {
+                "model": "betternether:lumabus_vine_t0"
+            },
+            {
+                "model": "betternether:lumabus_vine_t1"
+            },
+            {
+                "model": "betternether:lumabus_vine_t2"
+            }
+        ]
     }
 }

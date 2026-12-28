@@ -35,6 +35,7 @@ public class ClientProxy extends CommonProxy
 		super.preInit(event);
 		MinecraftForge.EVENT_BUS.register(ObsidianParticleSprites.class);
 		MinecraftForge.EVENT_BUS.register(FunctionalBlocksRegister.class);
+		MinecraftForge.EVENT_BUS.register(EquipmentRegister.class);
 		EntityRenderRegister.register();
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHSign.class, new WoodSignRenderer());
 	}

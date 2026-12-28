@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -12,9 +13,15 @@ import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.registry.IRegistry;
+import net.minecraftforge.client.event.ModelBakeEvent;
+import net.minecraftforge.client.event.ModelRegistryEvent;
+import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import paulevs.betternether.client.SpearHeldModel;
 
 /**
  * Tools, armor, consumables, smithing templates and music discs from BetterNether 26.3 (batch 11).
@@ -150,6 +157,48 @@ public class EquipmentRegister
 			if (item != null && item != Items.AIR)
 			{
 				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
+			}
+		}
+	}
+
+	/**
+	 * 参照 RetroFuture SpearClient：为长矛注册图标与手持两套物品模型，
+	 * 并在 ModelBakeEvent 中按视角切换，避免手持时显示扁平的 GUI 图标。
+	 */
+	@SubscribeEvent
+	@SideOnly(Side.CLIENT)
+	public static void registerSpearModels(ModelRegistryEvent event)
+	{
+		for (Item item : RENDERS)
+		{
+			if (item instanceof BNItemSpear && item.getRegistryName() != null)
+			{
+				ResourceLocation name = item.getRegistryName();
+				ModelLoader.registerItemVariants(item,
+						new ResourceLocation(name.getNamespace(), name.getPath()),
+						new ResourceLocation(name.getNamespace(), name.getPath() + "_in_hand"));
+			}
+		}
+	}
+
+	@SubscribeEvent
+	@SideOnly(Side.CLIENT)
+	public static void bakeSpearModels(ModelBakeEvent event)
+	{
+		IRegistry<ModelResourceLocation, IBakedModel> registry = event.getModelRegistry();
+		for (Item item : RENDERS)
+		{
+			if (item instanceof BNItemSpear && item.getRegistryName() != null)
+			{
+				ResourceLocation name = item.getRegistryName();
+				ModelResourceLocation iconLoc = new ModelResourceLocation(name, "inventory");
+				ModelResourceLocation heldLoc = new ModelResourceLocation(new ResourceLocation(name.getNamespace(), name.getPath() + "_in_hand"), "inventory");
+				IBakedModel icon = registry.getObject(iconLoc);
+				IBakedModel held = registry.getObject(heldLoc);
+				if (icon != null && held != null && !(icon instanceof SpearHeldModel))
+				{
+					registry.putObject(iconLoc, new SpearHeldModel(icon, held));
+				}
 			}
 		}
 	}

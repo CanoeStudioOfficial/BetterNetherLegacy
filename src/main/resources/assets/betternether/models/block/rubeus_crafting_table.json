@@ -1,12 +1,12 @@
 {
-    "parent":  "block/cube",
-    "textures":  {
-                     "north":  "betternether:blocks/rubeus_crafting_table_front",
-                     "south":  "betternether:blocks/rubeus_crafting_table_side",
-                     "up":  "betternether:blocks/rubeus_crafting_table_top",
-                     "west":  "betternether:blocks/rubeus_crafting_table_side",
-                     "particle":  "betternether:blocks/rubeus_crafting_table_front",
-                     "east":  "betternether:blocks/rubeus_crafting_table_side",
-                     "down":  "betternether:blocks/rubeus_crafting_table_bottom"
-                 }
+    "parent": "block/cube",
+    "textures": {
+        "north": "betternether:blocks/rubeus_crafting_table_front",
+        "south": "betternether:blocks/rubeus_crafting_table_side",
+        "up": "betternether:blocks/rubeus_crafting_table_top",
+        "west": "betternether:blocks/rubeus_crafting_table_front",
+        "particle": "betternether:blocks/rubeus_crafting_table_front",
+        "east": "betternether:blocks/rubeus_crafting_table_side",
+        "down": "betternether:blocks/rubeus_crafting_table_bottom"
+    }
 }

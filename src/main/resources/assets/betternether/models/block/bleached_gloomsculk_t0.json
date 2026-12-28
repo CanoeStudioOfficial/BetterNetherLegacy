@@ -1,7 +1,7 @@
 {
     "parent": "block/cube_bottom_top",
     "textures": {
-        "bottom": "retrofuturethewildupdate:block/sculk",
+        "bottom": "betternether:blocks/sculk",
         "side": "betternether:blocks/bleached_gloomsculk_side",
         "top": "betternether:blocks/bleached_gloomsculk_top"
     }
