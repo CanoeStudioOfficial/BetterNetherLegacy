@@ -10,15 +10,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockLeaves;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.blocks.BlockBHGiantLucis;
-import paulevs.betternether.blocks.BlockBHGiantMold;
-import paulevs.betternether.blocks.BlockBHJellyfishMushroom;
-import paulevs.betternether.blocks.BlockBHSoulLily;
 import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.blocks.WoodsBlocksRegister;
@@ -72,33 +66,6 @@ public final class TreeGenerator
 
 	private TreeGenerator() {}
 
-	private static Block block(String name)
-	{
-		return ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", name));
-	}
-
-	private static IBlockState log(String wood)
-	{
-		WoodsBlocksRegister.WoodBundle bundle = WoodsBlocksRegister.WOODS.get(wood);
-		return bundle != null && bundle.log != null ? bundle.log.getDefaultState() : Blocks.NETHER_BRICK.getDefaultState();
-	}
-
-	private static IBlockState bark(String wood)
-	{
-		WoodsBlocksRegister.WoodBundle bundle = WoodsBlocksRegister.WOODS.get(wood);
-		return bundle != null && bundle.bark != null ? bundle.bark.getDefaultState() : log(wood);
-	}
-
-	private static IBlockState leaves(Block block)
-	{
-		if (block == null)
-		{
-			return Blocks.LEAVES.getDefaultState();
-		}
-		return block.getDefaultState().withProperty(BlockLeaves.DECAYABLE, Boolean.FALSE)
-				.withProperty(BlockLeaves.CHECK_DECAY, Boolean.FALSE);
-	}
-
 	private static boolean isReplaceable(World world, BlockPos pos)
 	{
 		IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
@@ -106,33 +73,6 @@ public final class TreeGenerator
 		return block == Blocks.AIR || block == Blocks.NETHER_WART || state.getMaterial().isReplaceable()
 				|| state.getMaterial() == net.minecraft.block.material.Material.PLANTS
 				|| state.getMaterial() == net.minecraft.block.material.Material.VINE;
-	}
-
-	private static void setIfAir(World world, BlockPos pos, IBlockState state)
-	{
-		if (isReplaceable(world, pos))
-		{
-			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
-		}
-	}
-
-	private static void setLeaf(World world, BlockPos pos, IBlockState state)
-	{
-		if (isReplaceable(world, pos))
-		{
-			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
-		}
-	}
-
-	private static void setLog(World world, BlockPos pos, IBlockState state)
-	{
-		IBlockState current = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
-		if (current.getBlock() == Blocks.AIR || current.getMaterial() == net.minecraft.block.material.Material.PLANTS
-				|| current.getMaterial() == net.minecraft.block.material.Material.VINE
-				|| current.getBlock() instanceof BlockLeaves)
-		{
-			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
-		}
 	}
 
 	private static StructureNBT getNBT(String name)
@@ -262,63 +202,6 @@ public final class TreeGenerator
 		// 三个调用点中只有 solitary 传入 radius = 4，对应高版本带 bleached 概率的 solitary 配置。
 		final GloomwoodTreeFeature feature = radius >= 4 ? GLOOMWOOD_TREE_SOLITARY : GLOOMWOOD_TREE;
 		feature.grow(world, ground.up(), random);
-	}
-
-	private static void generateMushroomFir(World world, BlockPos ground, Random random)
-	{
-		MUSHROOM_FIR.grow(world, ground.up(), random);
-	}
-
-	private static paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape bigShape(EnumFacing facing)
-	{
-		switch (facing)
-		{
-			case EAST: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_BIG_E;
-			case SOUTH: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_BIG_S;
-			case WEST: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_BIG_W;
-			default: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_BIG_N;
-		}
-	}
-
-	private static paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape smallShape(EnumFacing facing)
-	{
-		switch (facing)
-		{
-			case EAST: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_SMALL_E;
-			case SOUTH: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_SMALL_S;
-			case WEST: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_SMALL_W;
-			default: return paulevs.betternether.blocks.BlockMushroomFir.MushroomFirShape.SIDE_SMALL_N;
-		}
-	}
-
-	private static void generateSakura(World world, BlockPos ground, Random random)
-	{
-		SAKURA_TREE.grow(world, ground.up(), random);
-	}
-
-	private static void generateRubeus(World world, BlockPos ground, Random random)
-	{
-		RUBEUS_TREE.grow(world, ground.up(), random);
-	}
-
-	private static void generateWillow(World world, BlockPos ground, Random random, int height)
-	{
-		WILLOW_TREE.grow(world, ground.up(), random);
-	}
-
-	private static void generateAnchorTree(World world, BlockPos ground, Random random, int height, boolean branches, int lucisCaps)
-	{
-		ANCHOR_TREE.grow(world, ground.up(), random);
-	}
-
-	private static void generateAnchorBranch(World world, BlockPos ground, Random random)
-	{
-		ANCHOR_BRANCH.grow(world, ground.up(), random);
-	}
-
-	private static void generateAnchorRoots(World world, BlockPos ground, Random random)
-	{
-		ANCHOR_ROOT.grow(world, ground.up(), random);
 	}
 
 	/**

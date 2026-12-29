@@ -94,7 +94,6 @@ public class BlockPottedPlant extends Block
 	private static final int FIRST_VARIANTS = 16;
 	public static final PropertyEnum<EnumPlant> PLANT = PropertyEnum.<EnumPlant>create(
 			"plant", EnumPlant.class, Arrays.copyOfRange(EnumPlant.values(), 0, FIRST_VARIANTS));
-	private static final AxisAlignedBB AABB = new AxisAlignedBB(0.125, -0.5, 0.125, 0.875, 0.875, 0.875);
 	private static final Map<String, IBlockState> PLANT_STATES = new HashMap<String, IBlockState>();
 
 	private final EnumPlant[] variants;

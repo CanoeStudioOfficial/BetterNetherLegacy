@@ -7,7 +7,6 @@ import java.util.Map;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.ResourceLocation;
@@ -134,11 +133,6 @@ public class BiomeRegister
 				SoundEvents.MUSIC_NETHER, 12000, 24000, NetherBiome.PARTICLE_WARPED_SPORE, 0.01F);
 		BIOME_POOR_GRASSLANDS.configureAmbience(0x714985, null, SoundEvents.AMBIENT_CAVE, 0.0111F,
 				SoundEvents.MUSIC_NETHER, 12000, 24000, NetherBiome.PARTICLE_NONE, 0F);
-	}
-
-	private static Block[] blocks(Block... blocks)
-	{
-		return blocks;
 	}
 
 	public static void registerBiomes()

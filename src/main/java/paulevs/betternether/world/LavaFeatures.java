@@ -35,7 +35,6 @@ public final class LavaFeatures
 	private static final IBlockState NETHERRACK = Blocks.NETHERRACK.getDefaultState();
 	private static final IBlockState BASALT = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("retrofuturenetherupdate", "basalt")) != null ? net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("retrofuturenetherupdate", "basalt")).getDefaultState() : Blocks.NETHERRACK.getDefaultState();
 	private static final IBlockState AIR = Blocks.AIR.getDefaultState();
-	private static final IBlockState SOUL_SAND = Blocks.SOUL_SAND.getDefaultState();
 	private static final IBlockState MOLTEN = FunctionalBlocksRegister.MOLTEN_GLOOMSCULK.getDefaultState();
 	private static final IBlockState VEINED = FunctionalBlocksRegister.VEINED_GLOOMSCULK.getDefaultState();
 	private static final IBlockState BLEACHED = FunctionalBlocksRegister.BLEACHED_GLOOMSCULK.getDefaultState();
@@ -748,78 +747,6 @@ public final class LavaFeatures
 		else
 		{
 			paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, random.nextBoolean() ? BASALT : AIR, 18);
-		}
-	}
-
-	private static void carvePit(World world, int x, int y, int z, Random random, int radius, int depth, boolean rim)
-	{
-		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-		for (int dx = -radius; dx <= radius; dx++)
-		{
-			for (int dz = -radius; dz <= radius; dz++)
-			{
-				double d = Math.sqrt(dx * dx + dz * dz) / radius;
-				if (d > 1D)
-				{
-					continue;
-				}
-				int wx = x + dx;
-				int wz = z + dz;
-				int floorY = findGround(world, cursor, wx, y, wz);
-				if (floorY == Integer.MIN_VALUE)
-				{
-					continue;
-				}
-				int pitDepth = (int) Math.round(depth * (1D - d * d));
-				for (int i = 0; i < pitDepth; i++)
-				{
-					cursor.setPos(wx, floorY - i, wz);
-					if (TerrainShaper.isNaturalTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock()))
-					{
-						paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, LAVA, 18);
-					}
-				}
-				if (rim && d > 0.65D)
-				{
-					cursor.setPos(wx, floorY + 1, wz);
-					if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() == Blocks.AIR)
-					{
-						paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, SOUL_SAND, 18);
-					}
-				}
-			}
-		}
-	}
-
-	private static void carveTerrace(World world, int x, int y, int z, Random random, int radius)
-	{
-		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-		for (int dx = -radius; dx <= radius; dx++)
-		{
-			for (int dz = -radius; dz <= radius; dz++)
-			{
-				double d = Math.sqrt(dx * dx + dz * dz) / radius;
-				if (d > 1D)
-				{
-					continue;
-				}
-				int wx = x + dx;
-				int wz = z + dz;
-				int floorY = findGround(world, cursor, wx, y, wz);
-				if (floorY == Integer.MIN_VALUE)
-				{
-					continue;
-				}
-				int level = d < 0.45D ? 2 : (d < 0.75D ? 1 : 0);
-				for (int i = 0; i < level; i++)
-				{
-					cursor.setPos(wx, floorY - i, wz);
-					if (TerrainShaper.isNaturalTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock()))
-					{
-						paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, i == 0 ? LAVA : SOUL_SAND, 18);
-					}
-				}
-			}
 		}
 	}
 

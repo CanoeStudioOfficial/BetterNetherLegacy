@@ -15,7 +15,6 @@ import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemCloth;
-import net.minecraft.item.ItemDoor;
 import net.minecraft.item.ItemSlab;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
@@ -319,23 +318,6 @@ public class BlocksRegister
 			return Blocks.AIR;
 	}
 	
-	@SuppressWarnings("unused")
-	private static Block registerBlockDoor(Block block, String key)
-	{
-		if (ConfigLoader.mustInitBlock(key))
-		{
-			ForgeRegistries.BLOCKS.register(block);
-			ForgeRegistries.ITEMS.register(
-					new ItemDoor(block)
-					.setRegistryName(block.getRegistryName())
-					.setCreativeTab(BetterNether.BN_TAB));
-			renders.add(block);
-			return block;
-		}
-		else
-			return Blocks.AIR;
-	}
-	
 	private static Block registerNoItem(Block block, String key)
 	{
 		if (ConfigLoader.mustInitBlock(key))
@@ -384,19 +366,5 @@ public class BlocksRegister
 			}
 			else
 				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(Item.getItemFromBlock(block), 0, new ModelResourceLocation(block.getRegistryName(), "inventory"));
-	}
-	
-	private static Block registerColoredBlock(Block block, String key)
-	{
-		if (ConfigLoader.mustInitBlock(key))
-		{
-			ForgeRegistries.BLOCKS.register(block);
-			ForgeRegistries.ITEMS.register(new ItemCloth(block)
-					.setRegistryName(block.getRegistryName()).setTranslationKey(block.getTranslationKey()));
-			renders.add(block);
-			return block;
-		}
-		else
-			return null;
 	}
 }
