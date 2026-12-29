@@ -77,13 +77,119 @@ public final class BNTransformer implements IClassTransformer
 		}
 		if (PIGLIN_BRUTE.equals(name))
 		{
-			return patchPiglinSpawn(basicClass);
+			return patchPiglinBruteSpawn(basicClass);
 		}
 		if ("net/minecraft/client/renderer/entity/layers/LayerBipedArmor".equals(name))
 		{
 			return patchArmorLayer(basicClass);
 		}
+		if ("net/minecraft/client/renderer/EntityRenderer".equals(name))
+		{
+			return patchEntityRenderer(basicClass);
+		}
+		if ("net/minecraft/tileentity/TileEntityFurnace".equals(name))
+		{
+			return patchFurnace(basicClass);
+		}
 		return basicClass;
+	}
+
+	private static byte[] patchFurnace(byte[] basicClass)
+	{
+		ClassNode node = AsmUtil.read(basicClass);
+		MethodNode method = findMethod(node, "update", "()V");
+		if (method == null)
+		{
+			method = findMethod(node, "func_73660_a", "()V");
+		}
+		if (method == null)
+		{
+			return basicClass;
+		}
+		AbstractInsnNode anchor = null;
+		for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
+		{
+			if (insn.getOpcode() == Opcodes.INVOKESTATIC && insn instanceof MethodInsnNode)
+			{
+				MethodInsnNode call = (MethodInsnNode) insn;
+				if ("net/minecraft/tileentity/TileEntityFurnace".equals(call.owner)
+						&& ("getItemBurnTime".equals(call.name) || "func_145952_a".equals(call.name))
+						&& "(Lnet/minecraft/item/ItemStack;)I".equals(call.desc))
+				{
+					anchor = call;
+					break;
+				}
+			}
+		}
+		if (anchor == null)
+		{
+			return basicClass;
+		}
+		AbstractInsnNode target = null;
+		for (AbstractInsnNode insn = anchor.getNext(); insn != null; insn = insn.getNext())
+		{
+			if (insn.getOpcode() == Opcodes.PUTFIELD && insn instanceof org.objectweb.asm.tree.FieldInsnNode)
+			{
+				org.objectweb.asm.tree.FieldInsnNode field = (org.objectweb.asm.tree.FieldInsnNode) insn;
+				if ("currentItemBurnTime".equals(field.name) || "field_145963_i".equals(field.name))
+				{
+					target = insn;
+					break;
+				}
+			}
+		}
+		if (target == null)
+		{
+			return basicClass;
+		}
+		InsnList hook = new InsnList();
+		hook.add(new VarInsnNode(Opcodes.ALOAD, 0));
+		hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "onFurnaceFuelConsumed",
+				"(Lnet/minecraft/tileentity/TileEntityFurnace;)V", false));
+		method.instructions.insert(target, hook);
+		return AsmUtil.write(node);
+	}
+
+	private static byte[] patchEntityRenderer(byte[] basicClass)
+	{
+		ClassNode node = AsmUtil.read(basicClass);
+		MethodNode method = findMethod(node, "setupFog", "(IF)V");
+		if (method == null)
+		{
+			method = findMethod(node, "func_78468_a", "(IF)V");
+		}
+		if (method == null)
+		{
+			return basicClass;
+		}
+		String farField = null;
+		for (org.objectweb.asm.tree.FieldNode field : node.fields)
+		{
+			if ("F".equals(field.desc) && ("farPlaneDistance".equals(field.name) || "field_78530_s".equals(field.name)))
+			{
+				farField = field.name;
+				break;
+			}
+		}
+		if (farField == null)
+		{
+			return basicClass;
+		}
+		boolean changed = false;
+		for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
+		{
+			if (insn.getOpcode() == Opcodes.RETURN)
+			{
+				InsnList call = new InsnList();
+				call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+				call.add(new org.objectweb.asm.tree.FieldInsnNode(Opcodes.GETFIELD,
+						"net/minecraft/client/renderer/EntityRenderer", farField, "F"));
+				call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "applyNetherFogRange", "(F)V", false));
+				method.instructions.insertBefore(insn, call);
+				changed = true;
+			}
+		}
+		return changed ? AsmUtil.write(node) : basicClass;
 	}
 
 	private static byte[] patchWorkbench(byte[] basicClass)
@@ -263,6 +369,71 @@ public final class BNTransformer implements IClassTransformer
 		{
 			return basicClass;
 		}
+		// RF EntityPiglin wears golden armor via maybeWear(...) inside an isAdult() block.
+		// Replace that block head with BetterNether's 2/10/30 roll; when a set is picked
+		// the vanilla block is skipped (matches high-version PiglinMixin + ci.cancel()).
+		AbstractInsnNode firstWear = null;
+		AbstractInsnNode lastWear = null;
+		for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
+		{
+			if (insn instanceof MethodInsnNode)
+			{
+				MethodInsnNode call = (MethodInsnNode) insn;
+				if (PIGLIN.equals(call.owner) && "maybeWear".equals(call.name))
+				{
+					if (firstWear == null)
+					{
+						firstWear = insn;
+					}
+					lastWear = insn;
+				}
+			}
+		}
+		if (firstWear == null || lastWear == null)
+		{
+			return basicClass;
+		}
+		AbstractInsnNode adultCall = null;
+		for (AbstractInsnNode insn = firstWear; insn != null; insn = insn.getPrevious())
+		{
+			if (insn instanceof MethodInsnNode)
+			{
+				MethodInsnNode call = (MethodInsnNode) insn;
+				if (PIGLIN.equals(call.owner) && ("isAdult".equals(call.name) || "func_70631_g_".equals(call.name)))
+				{
+					adultCall = insn;
+					break;
+				}
+			}
+		}
+		if (adultCall == null || adultCall.getPrevious() == null)
+		{
+			return basicClass;
+		}
+		AbstractInsnNode receiver = adultCall.getPrevious();
+		org.objectweb.asm.tree.LabelNode skip = new org.objectweb.asm.tree.LabelNode();
+		method.instructions.insert(lastWear, skip);
+		InsnList test = new InsnList();
+		test.add(new VarInsnNode(Opcodes.ALOAD, 0));
+		test.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "tryApplyPiglinArmor",
+				"(Lnet/minecraft/entity/EntityLivingBase;)Z", false));
+		test.add(new org.objectweb.asm.tree.JumpInsnNode(Opcodes.IFNE, skip));
+		method.instructions.insertBefore(receiver, test);
+		return AsmUtil.write(node);
+	}
+
+	private static byte[] patchPiglinBruteSpawn(byte[] basicClass)
+	{
+		ClassNode node = AsmUtil.read(basicClass);
+		MethodNode method = findMethod(node, "onInitialSpawn", INITIAL_SPAWN_DESC);
+		if (method == null)
+		{
+			method = findMethod(node, "func_180482_a", INITIAL_SPAWN_DESC);
+		}
+		if (method == null)
+		{
+			return basicClass;
+		}
 		boolean changed = false;
 		for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
 		{
@@ -270,7 +441,7 @@ public final class BNTransformer implements IClassTransformer
 			{
 				InsnList call = new InsnList();
 				call.add(new VarInsnNode(Opcodes.ALOAD, 0));
-				call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "applyPiglinArmor",
+				call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "applyPiglinBruteArmor",
 						"(Lnet/minecraft/entity/EntityLivingBase;)V", false));
 				method.instructions.insertBefore(insn, call);
 				changed = true;

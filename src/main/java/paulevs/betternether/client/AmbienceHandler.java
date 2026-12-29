@@ -10,6 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.particle.IParticleFactory;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
@@ -25,6 +27,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import paulevs.betternether.BetterNether;
 import paulevs.betternether.biomes.NetherBiome;
 import paulevs.betternether.biomes.NetherAPIBiomes;
+import paulevs.betternether.config.BNConfig;
 
 /**
  * Client-side high-version biome atmosphere: fog color, ambient loops, random
@@ -58,6 +61,31 @@ public class AmbienceHandler
 			event.fogB = (color & 255) / 255F;
 			event.setCanceled(true);
 		}
+	}
+
+	/**
+	 * Mirrors high-version BetterNether.changeFogDensity / getFogStart / getFogEnd.
+	 * Called from the EntityRenderer.setupFog ASM hook.
+	 */
+	public static void applyFogRange(float farPlaneDistance)
+	{
+		Minecraft mc = Minecraft.getMinecraft();
+		if (mc.world == null || mc.world.provider == null
+				|| mc.world.provider.getDimensionType() != DimensionType.NETHER)
+		{
+			return;
+		}
+		EntityPlayer player = mc.player;
+		if (player == null || player.isInWater() || player.isInLava())
+		{
+			return;
+		}
+		float density = BNConfig.fogDensity;
+		float fogStart = (-0.45F * density + 0.5F) * farPlaneDistance;
+		float fogEnd = (-0.5F * density + 1.0F) * farPlaneDistance;
+		GlStateManager.setFog(GlStateManager.FogMode.LINEAR);
+		GlStateManager.setFogStart(fogStart);
+		GlStateManager.setFogEnd(fogEnd);
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOW, receiveCanceled = true)

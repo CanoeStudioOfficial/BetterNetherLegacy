@@ -33,6 +33,20 @@ public class BlockCincinnasiteFrame extends BlockCincinnasite
     {
         return false;
     }
+
+	/** 1.12 equivalent of high-version getShadeBrightness() = 1.0F. */
+	@Override
+	public float getAmbientOcclusionLightValue(IBlockState state)
+    {
+        return 1.0F;
+    }
+
+	/** 1.12 equivalent of high-version propagatesSkylightDown() = true. */
+	@Override
+	public int getLightOpacity(IBlockState state)
+    {
+        return 0;
+    }
 	
 	@Override
 	public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)

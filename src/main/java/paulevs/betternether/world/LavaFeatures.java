@@ -1,5 +1,8 @@
 package paulevs.betternether.world;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -8,6 +11,12 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkPrimer;
+import net.minecraft.world.gen.ChunkGeneratorHell;
+import net.minecraft.world.gen.ChunkProviderServer;
+import net.minecraft.world.gen.IChunkGenerator;
+import paulevs.betternether.blocks.BlockGloomwispVine;
+import paulevs.betternether.blocks.BlockMagmaFlower;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.config.ConfigLoader;
 import paulevs.betternether.blocks.FunctionalBlocksRegister;
@@ -30,6 +39,13 @@ public final class LavaFeatures
 	private static final IBlockState MOLTEN = FunctionalBlocksRegister.MOLTEN_GLOOMSCULK.getDefaultState();
 	private static final IBlockState VEINED = FunctionalBlocksRegister.VEINED_GLOOMSCULK.getDefaultState();
 	private static final IBlockState BLEACHED = FunctionalBlocksRegister.BLEACHED_GLOOMSCULK.getDefaultState();
+	private static final IBlockState SCULK = lookupModern("retrofuturethewildupdate:sculk");
+
+	private static IBlockState lookupModern(String name)
+	{
+		Block block = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation(name));
+		return block == null ? Blocks.NETHERRACK.getDefaultState() : block.getDefaultState();
+	}
 
 	// MegaLavaLake placement (high version random_spread: spacing 24, separation 8, salt 353194681)
 	private static final int LAKE_SPACING = 24;
@@ -84,19 +100,20 @@ public final class LavaFeatures
 			this.noise = new OpenSimplexNoise(seed);
 			Random random = new Random(seed);
 			double angle = random.nextDouble() * Math.PI * 2D;
-			int count = random.nextBoolean() ? 3 : 2;
+			double d1 = radius * (0.45D + random.nextDouble() * 0.15D);
+			double r1 = radius * (0.55D + random.nextDouble() * 0.15D);
+			boolean third = random.nextBoolean();
+			int count = third ? 3 : 2;
 			this.lobeX = new double[count];
 			this.lobeZ = new double[count];
 			this.lobeR = new double[count];
 			this.lobeX[0] = 0;
 			this.lobeZ[0] = 0;
 			this.lobeR[0] = radius;
-			double d1 = radius * (0.45D + random.nextDouble() * 0.15D);
-			double r1 = radius * (0.55D + random.nextDouble() * 0.15D);
 			this.lobeX[1] = Math.cos(angle) * d1;
 			this.lobeZ[1] = Math.sin(angle) * d1;
 			this.lobeR[1] = r1;
-			if (count == 3)
+			if (third)
 			{
 				double a2 = angle + Math.PI * (0.5D + random.nextDouble() * 0.5D);
 				double d2 = radius * (0.4D + random.nextDouble() * 0.15D);
@@ -137,53 +154,164 @@ public final class LavaFeatures
 		}
 	}
 
+	private static final Lake INVALID_LAKE = new Lake(0, 0, 0, 0, 0, 0);
+	private static long cacheSeed = Long.MIN_VALUE;
+	private static int cacheDim = Integer.MIN_VALUE;
+	private static final Map<Long, Lake> LAKE_CACHE = new LinkedHashMap<Long, Lake>(64, 0.75F, true)
+	{
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<Long, Lake> eldest)
+		{
+			return size() > 128;
+		}
+	};
+
+	/**
+	 * Samples the pre-carver chunk generator base column (equivalent of high-version
+	 * ChunkGenerator#getBaseColumn) so lake placement can probe unloaded terrain.
+	 */
+	private static final class BaseColumns
+	{
+		private final World world;
+		private final Map<Long, ChunkPrimer> primers = new HashMap<Long, ChunkPrimer>();
+		private final ChunkGeneratorHell generator;
+
+		BaseColumns(World world)
+		{
+			this.world = world;
+			ChunkGeneratorHell hell = null;
+			try
+			{
+				if (world.getChunkProvider() instanceof ChunkProviderServer)
+				{
+					IChunkGenerator gen = ((ChunkProviderServer) world.getChunkProvider()).chunkGenerator;
+					if (gen instanceof ChunkGeneratorHell)
+					{
+						hell = (ChunkGeneratorHell) gen;
+					}
+				}
+			}
+			catch (Throwable ignored)
+			{
+			}
+			this.generator = hell;
+		}
+
+		IBlockState get(int x, int y, int z)
+		{
+			if (y < 0 || y >= 256)
+			{
+				return AIR;
+			}
+			if (generator != null)
+			{
+				int cx = x >> 4;
+				int cz = z >> 4;
+				long key = ((long) cx << 32) ^ (cz & 0xffffffffL);
+				ChunkPrimer primer = primers.get(key);
+				if (primer == null)
+				{
+					primer = new ChunkPrimer();
+					synchronized (generator)
+					{
+						generator.prepareHeights(cx, cz, primer);
+						generator.buildSurfaces(cx, cz, primer);
+					}
+					primers.put(key, primer);
+				}
+				return primer.getBlockState(x & 15, y, z & 15);
+			}
+			BlockPos pos = new BlockPos(x, y, z);
+			if (!world.isBlockLoaded(pos))
+			{
+				return null;
+			}
+			return paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
+		}
+	}
+
 	private static Lake getLakeForChunk(World world, int cx, int cz)
 	{
+		long seed = world.getSeed();
+		int dim = world.provider.getDimension();
+		if (seed != cacheSeed || dim != cacheDim)
+		{
+			cacheSeed = seed;
+			cacheDim = dim;
+			LAKE_CACHE.clear();
+		}
 		int cellX = Math.floorDiv(cx, LAKE_SPACING);
 		int cellZ = Math.floorDiv(cz, LAKE_SPACING);
 		for (int ox = -1; ox <= 1; ox++)
 		{
 			for (int oz = -1; oz <= 1; oz++)
 			{
-				Random random = new Random(world.getSeed() ^ ((long) (cellX + ox) * 341873128712L)
-						^ ((long) (cellZ + oz) * 132897987541L) ^ LAKE_SALT);
-				int offsetX = LAKE_SEPARATION + random.nextInt(LAKE_SPACING - LAKE_SEPARATION);
-				int offsetZ = LAKE_SEPARATION + random.nextInt(LAKE_SPACING - LAKE_SEPARATION);
-				int lakeChunkX = (cellX + ox) * LAKE_SPACING + offsetX;
-				int lakeChunkZ = (cellZ + oz) * LAKE_SPACING + offsetZ;
-				int radius = MIN_RADIUS + random.nextInt(MAX_RADIUS - MIN_RADIUS + 1);
-				int depth = MIN_DEPTH + random.nextInt(MAX_DEPTH - MIN_DEPTH + 1);
-				int seed = random.nextInt();
-				int centerX = (lakeChunkX << 4) + 8;
-				int centerZ = (lakeChunkZ << 4) + 8;
-				int surfaceY = findLakeSurface(world, centerX, centerZ);
-				if (surfaceY == Integer.MIN_VALUE) continue;
-				int reach = (int) (Math.ceil(radius * 1.3D * (1D + OUTLINE_WOBBLE)) + SHORE_WIDTH + 2);
-				int minChunkX = (centerX - reach) >> 4;
-				int maxChunkX = (centerX + reach) >> 4;
-				int minChunkZ = (centerZ - reach) >> 4;
-				int maxChunkZ = (centerZ + reach) >> 4;
+				int regionX = cellX + ox;
+				int regionZ = cellZ + oz;
+				long key = ((long) regionX << 32) ^ (regionZ & 0xffffffffL);
+				Lake lake = LAKE_CACHE.get(key);
+				if (lake == null)
+				{
+					lake = computeLake(world, seed, regionX, regionZ);
+					LAKE_CACHE.put(key, lake);
+				}
+				if (lake == INVALID_LAKE)
+				{
+					continue;
+				}
+				int reach = (int) Math.ceil(lake.reach()) + 1;
+				int minChunkX = (lake.centerX - reach) >> 4;
+				int maxChunkX = (lake.centerX + reach) >> 4;
+				int minChunkZ = (lake.centerZ - reach) >> 4;
+				int maxChunkZ = (lake.centerZ + reach) >> 4;
 				if (cx < minChunkX || cx > maxChunkX || cz < minChunkZ || cz > maxChunkZ)
 				{
 					continue;
 				}
-				// Only generate in the Gloomwood
-				BlockPos probe = new BlockPos(centerX, surfaceY, centerZ);
-				if (!"Gloomwood".equals(BNWorldGenerator.getBiome(world, probe).getName()))
-				{
-					continue;
-				}
-				if (!checkLakeRim(world, centerX, surfaceY, centerZ, radius))
-				{
-					continue;
-				}
-				return new Lake(centerX, surfaceY, centerZ, radius, depth, seed);
+				return lake;
 			}
 		}
 		return null;
 	}
 
-	private static boolean checkLakeRim(World world, int centerX, int surfaceY, int centerZ, int radius)
+	private static Lake computeLake(World world, long seed, int regionX, int regionZ)
+	{
+		// Vanilla RandomSpreadStructurePlacement / WorldgenRandom.setLargeFeatureWithSalt
+		Random mix = new Random(seed);
+		long featureSeed = mix.nextLong() + (long) regionX * 341873128712L
+				+ (long) regionZ * 132897987541L + LAKE_SALT;
+		Random random = new Random(featureSeed);
+		int spread = LAKE_SPACING - LAKE_SEPARATION;
+		int offsetX = random.nextInt(spread);
+		int offsetZ = random.nextInt(spread);
+		int lakeChunkX = regionX * LAKE_SPACING + offsetX;
+		int lakeChunkZ = regionZ * LAKE_SPACING + offsetZ;
+		int radius = MIN_RADIUS + random.nextInt(MAX_RADIUS - MIN_RADIUS + 1);
+		int depth = MIN_DEPTH + random.nextInt(MAX_DEPTH - MIN_DEPTH + 1);
+		// LavaLakePiece constructor consumes two ints (genDepth, seed)
+		random.nextInt();
+		int lakeSeed = random.nextInt();
+		int centerX = (lakeChunkX << 4) + 8;
+		int centerZ = (lakeChunkZ << 4) + 8;
+		// Only generate in the Gloomwood
+		if (!"Gloomwood".equals(BNWorldGenerator.getBiome(world, new BlockPos(centerX, 64, centerZ)).getName()))
+		{
+			return INVALID_LAKE;
+		}
+		BaseColumns base = new BaseColumns(world);
+		int surfaceY = findLakeSurface(world, base, centerX, centerZ);
+		if (surfaceY == Integer.MIN_VALUE || surfaceY < 8)
+		{
+			return INVALID_LAKE;
+		}
+		if (!checkLakeRim(world, base, centerX, surfaceY, centerZ, radius))
+		{
+			return INVALID_LAKE;
+		}
+		return new Lake(centerX, surfaceY, centerZ, radius, depth, lakeSeed);
+	}
+
+	private static boolean checkLakeRim(World world, BaseColumns base, int centerX, int surfaceY, int centerZ, int radius)
 	{
 		int reach = (int) (radius * RIM_PROBE_REACH);
 		int diagonal = (int) (reach * 0.7071F);
@@ -193,17 +321,16 @@ public final class LavaFeatures
 				{ -diagonal, -diagonal }, { diagonal, -diagonal },
 				{ -diagonal, diagonal }, { diagonal, diagonal }
 		};
-		BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
 		for (int i = 0; i < columns.length; i++)
 		{
 			int x = centerX + columns[i][0];
 			int z = centerZ + columns[i][1];
-			probe.setPos(x, probeY, z);
-			if (!world.isBlockLoaded(probe))
+			IBlockState state = base.get(x, probeY, z);
+			if (state == null)
 			{
 				continue;
 			}
-			if (paulevs.betternether.world.WorldUtils.getBlockState(world, probe).getBlock() == Blocks.AIR)
+			if (state.getBlock() == Blocks.AIR)
 			{
 				return false;
 			}
@@ -211,27 +338,62 @@ public final class LavaFeatures
 		return true;
 	}
 
-	private static int findLakeSurface(World world, int x, int z)
+	private static int findLakeSurface(World world, BaseColumns base, int x, int z)
+	{
+		for (int y = 108; y >= 8; y--)
+		{
+			IBlockState floor = base.get(x, y, z);
+			if (floor == null)
+			{
+				return findLakeSurfaceLoaded(world, x, z);
+			}
+			if (!floor.isOpaqueCube() || floor.getMaterial().isLiquid())
+			{
+				continue;
+			}
+			boolean room = true;
+			for (int i = 1; i <= HEADROOM; i++)
+			{
+				IBlockState above = base.get(x, y + i, z);
+				if (above == null || above.getBlock() != Blocks.AIR)
+				{
+					room = false;
+					break;
+				}
+			}
+			if (room)
+			{
+				return y;
+			}
+		}
+		return Integer.MIN_VALUE;
+	}
+
+	private static int findLakeSurfaceLoaded(World world, int x, int z)
 	{
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		for (int y = 108; y >= 8; y--)
 		{
 			cursor.setPos(x, y, z);
 			IBlockState floor = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor);
-			if (!TerrainShaper.isNaturalTerrain(floor.getBlock()) && !floor.getMaterial().isSolid()) continue;
-			if (floor.getMaterial() == net.minecraft.block.material.Material.LAVA) continue;
+			if (!floor.isOpaqueCube() || floor.getMaterial().isLiquid())
+			{
+				continue;
+			}
 			boolean room = true;
 			for (int i = 1; i <= HEADROOM; i++)
 			{
 				cursor.setPos(x, y + i, z);
-				Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
-				if (block != Blocks.AIR)
+				if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() != Blocks.AIR)
 				{
 					room = false;
 					break;
 				}
 			}
-			if (room) return y;
+			if (room)
+			{
+				return y;
+			}
 		}
 		return Integer.MIN_VALUE;
 	}
@@ -418,7 +580,7 @@ public final class LavaFeatures
 		{
 			return MOLTEN;
 		}
-		return lake.noise.eval(x * 0.12D, z * 0.12D, -60D) > SCULK_PATCH_THRESHOLD ? VEINED : BLEACHED;
+		return lake.noise.eval(x * 0.12D, z * 0.12D, -60D) > SCULK_PATCH_THRESHOLD ? SCULK : BLEACHED;
 	}
 
 	private static void vegetate(World world, BlockPos.MutableBlockPos ground, Random random, double s, IBlockState groundState)
@@ -445,7 +607,10 @@ public final class LavaFeatures
 				IBlockState stalk = VinesPlantsBlocksRegister.GLOOMWISP_VINE.getDefaultState();
 				for (int i = 0; i < height; i++)
 				{
-					paulevs.betternether.world.WorldUtils.setBlockState(world, above.up(i), stalk, 18);
+					BlockGloomwispVine.TripleShape shape = i == height - 1 ? BlockGloomwispVine.TripleShape.TOP
+							: (i == 0 ? BlockGloomwispVine.TripleShape.BOTTOM : BlockGloomwispVine.TripleShape.MIDDLE);
+					paulevs.betternether.world.WorldUtils.setBlockState(world, above.up(i),
+							stalk.withProperty(BlockGloomwispVine.SHAPE, shape), 18);
 				}
 				return;
 			}
@@ -453,7 +618,8 @@ public final class LavaFeatures
 		IBlockState plant;
 		if (random.nextDouble() < MAX_FLOWER_SHARE * (1D - s))
 		{
-			plant = BlocksRegister.BLOCK_MAGMA_FLOWER.getDefaultState();
+			plant = BlocksRegister.BLOCK_MAGMA_FLOWER.getDefaultState()
+					.withProperty(BlockMagmaFlower.SIZE, 1 + random.nextInt(3));
 		}
 		else
 		{

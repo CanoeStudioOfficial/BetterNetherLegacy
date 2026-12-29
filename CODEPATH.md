@@ -62,9 +62,11 @@ The generated manifest contains `FMLCorePlugin: paulevs.betternether.asm.BNCoreP
 | `net/minecraft/entity/player/EntityPlayer` | `getBedSpawnLocation(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Z)Lnet/minecraft/util/math/BlockPos;` | `BNHooks.hasStatueSpawn` + `BNHooks.getStatueSpawn` | When the stored spawn block is a BN statue, returns the block in front of the statue (using `FACING`, resolving the `TOP` half). Falls back to original logic for all other blocks or blocked fronts. |
 | `com/canoestudio/retrofuturecore/structure/ModernProcessors` | `blockAge(F)Lcom/canoestudio/retrofuturecore/structure/TemplateProcessor;` | `BNHooks.wrapBlockAge` + `BNBlueRuinedPortalProcessor` | Wraps the returned processor. Before running original `block_age`, if the block is `minecraft:obsidian`, the world is the Nether, `generate_blue_ruined_portals` is enabled, and `(x + z) % 3 == 0`, replaces it with BN `blue_obsidian` (85%) or `blue_crying_obsidian` (15%). Other blocks and gamerule-off worlds use original processor. |
 | `com/canoestudio/retrofuturenetherupdate/piglin/PiglinTasks` | `isWearingGold(Lnet/minecraft/entity/EntityLivingBase;)Z` | `BNHooks.isPiglinSafeArmor` | Returns true when `piglinIgnoreNetherArmor` is enabled and the entity wears any `BNItemArmor` piece; otherwise runs original check. |
-| `com/canoestudio/retrofuturenetherupdate/piglin/EntityPiglin` | `onInitialSpawn` / SRG `func_180482_a` `(Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/entity/IEntityLivingData;)Lnet/minecraft/entity/IEntityLivingData;` | `BNHooks.applyPiglinArmor` | Before `ARETURN`, rolls 0-99: <2 flaming ruby, <10 nether ruby, <30 cincinnasite; if chosen and adult, clears armor slots and gives each piece a 10% chance. Gated by `piglinWearNetherArmor`. |
-| `com/canoestudio/retrofuturenetherupdate/piglin/EntityPiglinBrute` | `onInitialSpawn` / SRG `func_180482_a` `(Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/entity/IEntityLivingData;)Lnet/minecraft/entity/IEntityLivingData;` | `BNHooks.applyPiglinArmor` | Same 0-99 set roll; if chosen, gives the matching BN helmet unconditionally (high-version brute behavior). Gated by `piglinWearNetherArmor`. |
-| `net/minecraft/client/renderer/entity/layers/LayerBipedArmor` | `initArmor()V` / SRG `func_177177_a` | `BNHooks.useThinArmor` | When `BNConfig.thinArmor` is true, replaces `modelLeggings` and `modelArmor` with `BNThinArmorModel` (0.5F and 1.0F); when false runs original armor layer initialization. Applies to players and armor stands. |
+| `com/canoestudio/retrofuturenetherupdate/piglin/EntityPiglin` | `onInitialSpawn` / SRG `func_180482_a` `(Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/entity/IEntityLivingData;)Lnet/minecraft/entity/IEntityLivingData;` | `BNHooks.tryApplyPiglinArmor` | Injected at the head of the adult armor block (before vanilla `maybeWear` golden armor and before difficulty equipment enchantment). Rolls 0-99: <2 flaming ruby, <10 nether ruby, <30 cincinnasite; when chosen, each BN piece has a 10% chance and the vanilla armor block is skipped. Gated by `piglinWearNetherArmor`. |
+| `com/canoestudio/retrofuturenetherupdate/piglin/EntityPiglinBrute` | `onInitialSpawn` / SRG `func_180482_a` `(Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/entity/IEntityLivingData;)Lnet/minecraft/entity/IEntityLivingData;` | `BNHooks.applyPiglinBruteArmor` | Before `ARETURN`, same 0-99 set roll; if chosen, gives the matching BN helmet unconditionally (high-version brute behavior). Gated by `piglinWearNetherArmor`. |
+| `net/minecraft/client/renderer/entity/layers/LayerBipedArmor` | `initArmor()V` / SRG `func_177177_a` | `BNHooks.useThinArmor` | When `BNConfig.thinArmor` is true, replaces `modelLeggings` and `modelArmor` with `BNThinArmorModel` (0.5F and 1.0F); when false runs original armor layer initialization. Applies to players and armor stands (matches high-version slim player armor geometry). |
+| `net/minecraft/client/renderer/EntityRenderer` | `setupFog(IF)V` / SRG `func_78468_a` | `BNHooks.applyNetherFogRange` | Before each `RETURN`, calls `AmbienceHandler.applyFogRange(farPlaneDistance)`: in the Nether (not in water/lava) sets linear fog start/end from `BNConfig.fogDensity` using the high-version formula `start = -0.45 * d + 0.5`, `end = -0.5 * d + 1`, scaled by the far plane distance. |
+| `net/minecraft/tileentity/TileEntityFurnace` | `update()V` / SRG `func_73660_a` | `BNHooks.onFurnaceFuelConsumed` | Right after `currentItemBurnTime` is assigned from `getItemBurnTime`, calls `AdvancementEvents.creditCrystalFuel(furnace)`; if the fuel slot holds a gloomsculk crystal/geode and burn time > 0, triggers `BURNED_GLOOMSCULK_CRYSTAL` for the nearest player within 8 blocks. |
 
 ### 3.3 Detailed hook behavior
 
@@ -104,8 +106,20 @@ The generated manifest contains `FMLCorePlugin: paulevs.betternether.asm.BNCoreP
 
 #### Piglin armor compatibility
 - `BNHooks.isPiglinSafeArmor` checks all four armor slots for `BNItemArmor`; gated by `BNConfig.piglinIgnoreNetherArmor`.
-- `BNHooks.applyPiglinArmor` checks RetroFuture `EntityPiglin` / `EntityPiglinBrute`, adult status for regular piglins, rolls 0-99 for set selection, and sets items from `ForgeRegistries.ITEMS` (`betternether:<set>_helmet`, `_chestplate`, `_leggings`, `_boots`).
+- `BNHooks.tryApplyPiglinArmor` checks RetroFuture `EntityPiglin`, adult status, rolls 0-99 for set selection, gives each piece a 10% chance, and returns true so the vanilla golden armor block is skipped (high-version `populateDefaultEquipmentSlots` HEAD + cancel). Items come from `ForgeRegistries.ITEMS` (`betternether:<set>_helmet`, `_chestplate`, `_leggings`, `_boots`).
+- `BNHooks.applyPiglinBruteArmor` handles `EntityPiglinBrute` with the same set roll and gives the matching helmet.
 - Gated by `BNConfig.piglinWearNetherArmor`; runs on the server only.
+
+#### Biome fog and fog density
+- Per-biome fog color is handled by `AmbienceHandler.onFog` through Nether API `NetherAPIFogColorEvent.Nether`; Nether API has no fog-density API, so fog density uses the `EntityRenderer.setupFog` ASM hook instead.
+- `AmbienceHandler.applyFogRange` applies `BNConfig.fogDensity` (default 0.75) in the Nether; `fogStart = (-0.45 * density + 0.5) * far`, `fogEnd = (-0.5 * density + 1) * far`, matching `BetterNether.changeFogDensity` / `getFogStart` / `getFogEnd`.
+
+#### Crystal fuel advancement
+- `AdvancementEvents.onFuelBurnTime` supplies the high-version burn times (1600 / 16000 ticks) when vanilla has no value.
+- The `TileEntityFurnace.update` ASM hook fires exactly when a new fuel item is consumed, replacing the old next-tick furnace scan.
+
+#### Smithing template tooltips
+- `items/ItemBNSmithingTemplate` adds the high-version tooltip lines (`Applies to:` / `Ingredients:`) using the existing `item.smithing_template.<template>.*` localization keys; the three templates are registered with this class in `EquipmentRegister`.
 
 #### Thin armor
 - `BNThinArmorModel extends ModelBiped`, replaces `bipedRightArm` and `bipedLeftArm` with 3-pixel-wide slim arm boxes using texture offset 40,16 and standard armor rotation points.
@@ -768,6 +782,8 @@ Key root files: `build.gradle`, `gradle.properties`, `dependencies.gradle`, `mcp
   - `ItemMap`
   - `EntityPlayer`
   - `LayerBipedArmor`
+  - `EntityRenderer` (new `setupFog` fog-density hook)
+  - `TileEntityFurnace` (new `update` crystal-fuel hook)
   - `CopperGolemTransport` and `$Target`
   - `ModernProcessors`
   - `PiglinTasks`
@@ -777,14 +793,12 @@ Key root files: `build.gradle`, `gradle.properties`, `dependencies.gradle`, `mcp
 
 ## 10. Known Approximations and Remaining Gaps
 
-- `fogDensity` exists in configuration but is not applied to biome fog density.
-- `CrystalFeature` in `FeatureGenerator` is a close approximation of the high-version crystal feature, not line-for-line identical.
-- Crystal fuel advancement triggering scans nearby furnaces after `FurnaceFuelBurnTimeEvent` instead of directly hooking the exact furnace burn tick; multi-furnace edge cases can differ.
-- `cincinnasite_frame` does not replicate high-version `propagatesSkylightDown` / `skipRendering` visual properties.
-- `DeltaFeatureMixin` has no dedicated 1.12 ASM hook; `world/LavaFeatures.java` uses its own replaceable-block checks.
-- Piglin BN armor spawning is applied at the end of `onInitialSpawn`, so BN armor does not receive vanilla difficulty-based enchantments that high-version armor may receive before the end of spawn finalization.
-- Blue ruined portal conversion is applied to all structures using `ModernProcessors.blockAge`, matching the global scope of the high-version `BlockAgeProcessor` mixin; disable `generate_blue_ruined_portals` to restore original RetroFuture behavior.
-- Thin armor uses one shared slim armor model for players and armor stands; it applies to all armor when `thinArmor` is enabled.
+- `CrystalFeature` (`FeatureGenerator.scatterCrystal` / `placeObsidianCrystal`) is line-by-line equivalent to the high-version feature except for the sign convention of the `Vec3` rotation helper (same symmetric distribution).
+- `DeltaFeatureMixin` has no dedicated 1.12 ASM hook because neither 1.12.2 nor RetroFuture provides a `DeltaFeature` class; `world/LavaFeatures.java` keeps its own replaceable-block checks.
+- Blue ruined portal conversion is applied to all structures using `ModernProcessors.blockAge`, matching the global scope of the high-version `BlockAgeProcessor` mixin (RetroFuture only uses `blockAge` in ruined portal pieces/extras); disable `generate_blue_ruined_portals` to restore original RetroFuture behavior.
+- `magma_blob` / `molten_gloomsculk` follow the high-version count / clamped-normal offset / 16x16 stencil / every-layer surface / extend-down structure. The high-version `magma_blob` JSON clamps its horizontal offset to `[-4, -4]`; the port uses the intended `[-4, 4]` range so the feature can actually pass the stencil.
+- Mega Lava Lake uses the exact high-version random-spread seeding/offsets, two `nextInt` draws for `LavaLakePiece`, lobe draw order, base-column surface/rim sampling (pre-carver `ChunkGeneratorHell` primer) and cached per-region lake results.
+- Thin armor uses one shared slim armor model for players and armor stands, matching high-version `PLAYER_SLIM_ARMOR` selection; it applies to all armor when `thinArmor` is enabled.
 - No runtime game launch was performed in this workspace; only compilation and offline bytecode transformation checks were run.
 
 ## 11. Maintenance Notes

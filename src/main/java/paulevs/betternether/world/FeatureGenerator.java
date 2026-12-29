@@ -560,6 +560,11 @@ public final class FeatureGenerator
 			placeLavaChunkScan(world, x0, z0, random, def);
 			return;
 		}
+		if ("magma_blob".equals(def.id) || "molten_gloomsculk".equals(def.id))
+		{
+			placeLavaStencilBlob(world, x0, z0, random, def);
+			return;
+		}
 		for (int i = 0; i < def.count; i++)
 		{
 			int x = x0 + random.nextInt(16);
@@ -657,6 +662,79 @@ public final class FeatureGenerator
 					}
 					LavaFeatures.placeBasinLavaAtFloor(world, wx, y, wz);
 				}
+			}
+		}
+	}
+
+	/**
+	 * High-version magma_blob / molten_gloomsculk: count 1..2 + clamped_normal offset
+	 * + 16x16 stencil mask + every_layer surface + extendDown.
+	 */
+	private static void placeLavaStencilBlob(World world, int x0, int z0, Random random, Def def)
+	{
+		boolean magma = "magma_blob".equals(def.id);
+		int maxOffset = magma ? 4 : 3;
+		int attempts = 1 + random.nextInt(2);
+		for (int a = 0; a < attempts; a++)
+		{
+			int dx = clampedNormal(random, 0.0F, 2.0F, -maxOffset, maxOffset);
+			int dz = clampedNormal(random, 0.0F, 2.0F, -maxOffset, maxOffset);
+			int lx = dx & 15;
+			int lz = dz & 15;
+			if (STENCIL_MASK.charAt(lz * 16 + lx) != '1')
+			{
+				continue;
+			}
+			if (!magma && random.nextInt(4) != 0)
+			{
+				continue;
+			}
+			int wx = x0 + lx;
+			int wz = z0 + lz;
+			for (int y = def.maxY; y >= def.minY; y--)
+			{
+				BlockPos ground = new BlockPos(wx, y, wz);
+				if (!matchesSurface(world, ground, def.surface))
+				{
+					continue;
+				}
+				if (!isAir(world, ground.up()))
+				{
+					continue;
+				}
+				if (!hasFeature(world, ground.up(), def.id))
+				{
+					continue;
+				}
+				if (!magma)
+				{
+					Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, ground).getBlock();
+					if (block != FunctionalBlocksRegister.BLEACHED_GLOOMSCULK
+							&& block != FunctionalBlocksRegister.VEINED_GLOOMSCULK
+							&& block != Blocks.NETHERRACK
+							&& block != SCULK)
+					{
+						continue;
+					}
+				}
+				int depth = random.nextInt(magma ? 4 : 3);
+				IBlockState fill = magma ? Blocks.MAGMA.getDefaultState()
+						: FunctionalBlocksRegister.MOLTEN_GLOOMSCULK.getDefaultState();
+				for (int i = 0; i <= depth; i++)
+				{
+					BlockPos pos = ground.down(i);
+					if (pos.getY() < 5)
+					{
+						break;
+					}
+					IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
+					if (state.getBlock() == Blocks.AIR || state.getMaterial().isLiquid())
+					{
+						break;
+					}
+					paulevs.betternether.world.WorldUtils.setBlockState(world, pos, fill, 18);
+				}
+				break;
 			}
 		}
 	}

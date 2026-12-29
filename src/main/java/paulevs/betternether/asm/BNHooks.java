@@ -454,41 +454,27 @@ public final class BNHooks
 		return false;
 	}
 
-	public static void applyPiglinArmor(EntityLivingBase entity)
+	/**
+	 * High-version PiglinMixin: injected at the head of the armor population block
+	 * (before vanilla golden armor and before difficulty enchantments). Returns true
+	 * when a BetterNether set was selected so the vanilla armor block is skipped.
+	 */
+	public static boolean tryApplyPiglinArmor(EntityLivingBase entity)
 	{
 		if (!BNConfig.piglinWearNetherArmor || entity == null || entity.world == null || entity.world.isRemote)
 		{
-			return;
+			return false;
 		}
-		boolean brute = entity instanceof EntityPiglinBrute;
-		boolean piglin = entity instanceof EntityPiglin;
-		if (!brute && !piglin)
+		if (!(entity instanceof EntityPiglin) || !((EntityPiglin) entity).isAdult())
 		{
-			return;
-		}
-		if (piglin && !((EntityPiglin) entity).isAdult())
-		{
-			return;
+			return false;
 		}
 		Random rand = entity.world.rand;
 		int roll = rand.nextInt(100);
 		String prefix = roll < 2 ? "flaming_ruby" : (roll < 10 ? "nether_ruby" : (roll < 30 ? "cincinnasite" : null));
 		if (prefix == null)
 		{
-			return;
-		}
-		if (brute)
-		{
-			Item helmet = getItem(prefix + "_helmet");
-			if (helmet != null)
-			{
-				entity.setItemStackToSlot(EntityEquipmentSlot.HEAD, new ItemStack(helmet));
-			}
-			return;
-		}
-		for (EntityEquipmentSlot slot : ARMOR_SLOTS)
-		{
-			entity.setItemStackToSlot(slot, ItemStack.EMPTY);
+			return false;
 		}
 		String[] pieces = new String[] { "helmet", "chestplate", "leggings", "boots" };
 		for (int i = 0; i < ARMOR_SLOTS.length; i++)
@@ -502,6 +488,34 @@ public final class BNHooks
 				}
 			}
 		}
+		return true;
+	}
+
+	/**
+	 * High-version PiglinBruteMixin: 2/10/30 roll, always wears the matching helmet.
+	 */
+	public static void applyPiglinBruteArmor(EntityLivingBase entity)
+	{
+		if (!BNConfig.piglinWearNetherArmor || entity == null || entity.world == null || entity.world.isRemote)
+		{
+			return;
+		}
+		if (!(entity instanceof EntityPiglinBrute))
+		{
+			return;
+		}
+		Random rand = entity.world.rand;
+		int roll = rand.nextInt(100);
+		String prefix = roll < 2 ? "flaming_ruby" : (roll < 10 ? "nether_ruby" : (roll < 30 ? "cincinnasite" : null));
+		if (prefix == null)
+		{
+			return;
+		}
+		Item helmet = getItem(prefix + "_helmet");
+		if (helmet != null)
+		{
+			entity.setItemStackToSlot(EntityEquipmentSlot.HEAD, new ItemStack(helmet));
+		}
 	}
 
 	private static Item getItem(String path)
@@ -509,10 +523,39 @@ public final class BNHooks
 		return ForgeRegistries.ITEMS.getValue(new ResourceLocation("betternether", path));
 	}
 
+	// ---- Crystal fuel advancement (TileEntityFurnace.update hook) ----
+
+	public static void onFurnaceFuelConsumed(net.minecraft.tileentity.TileEntityFurnace furnace)
+	{
+		paulevs.betternether.advancements.AdvancementEvents.creditCrystalFuel(furnace);
+	}
+
 	// ---- Thin armor client model ----
 
 	public static boolean useThinArmor()
 	{
 		return BNConfig.thinArmor;
+	}
+
+	// ---- BetterNether fog density (client EntityRenderer.setupFog hook) ----
+
+	private static Method applyFogRange;
+
+	public static void applyNetherFogRange(float farPlaneDistance)
+	{
+		try
+		{
+			Method method = applyFogRange;
+			if (method == null)
+			{
+				Class<?> cls = Class.forName("paulevs.betternether.client.AmbienceHandler");
+				method = cls.getMethod("applyFogRange", float.class);
+				applyFogRange = method;
+			}
+			method.invoke(null, Float.valueOf(farPlaneDistance));
+		}
+		catch (Throwable ignored)
+		{
+		}
 	}
 }

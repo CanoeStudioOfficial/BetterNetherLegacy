@@ -32,7 +32,6 @@ public class AdvancementEvents
 {
 	private static final int COAL_BURN_TICKS = 1600;
 	private static final int COAL_BLOCK_BURN_TICKS = 16000;
-	private static final ThreadLocal<Boolean> CRYSTAL_FUEL_USED = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
 	static
 	{
@@ -86,7 +85,6 @@ public class AdvancementEvents
 		}
 		if (burnTime > 0)
 		{
-			CRYSTAL_FUEL_USED.set(Boolean.TRUE);
 			if (event.getBurnTime() <= 0)
 			{
 				event.setBurnTime(burnTime);
@@ -94,38 +92,38 @@ public class AdvancementEvents
 		}
 	}
 
-	@SubscribeEvent
-	public static void onWorldTick(TickEvent.WorldTickEvent event)
+	/**
+	 * Called from the TileEntityFurnace.update ASM hook right after the fuel burn
+	 * time is assigned, mirroring 26.3 AbstractFurnaceBlockEntityMixin's
+	 * getBurnDuration RETURN hook.
+	 */
+	public static void creditCrystalFuel(TileEntityFurnace furnace)
 	{
-		if (event.phase == TickEvent.Phase.START)
-		{
-			CRYSTAL_FUEL_USED.set(Boolean.FALSE);
-			return;
-		}
-		if (event.world.isRemote || !CRYSTAL_FUEL_USED.get().booleanValue())
+		if (furnace == null || furnace.getWorld() == null || furnace.getWorld().isRemote)
 		{
 			return;
 		}
-		CRYSTAL_FUEL_USED.set(Boolean.FALSE);
-		World world = event.world;
-		for (TileEntity tile : world.loadedTileEntityList)
+		if (furnace.getField(0) <= 0)
 		{
-			if (!(tile instanceof TileEntityFurnace))
-			{
-				continue;
-			}
-			TileEntityFurnace furnace = (TileEntityFurnace) tile;
-			int burnTime = furnace.getField(0);
-			int itemBurnTime = furnace.getField(1);
-			if (burnTime > 0 && burnTime == itemBurnTime)
-			{
-				BlockPos pos = tile.getPos();
-				EntityPlayer player = world.getClosestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 8.0D, false);
-				if (player instanceof EntityPlayerMP)
-				{
-					BNCriterion.BURNED_GLOOMSCULK_CRYSTAL.trigger((EntityPlayerMP) player);
-				}
-			}
+			return;
+		}
+		ItemStack fuel = furnace.getStackInSlot(1);
+		if (fuel.isEmpty())
+		{
+			return;
+		}
+		Item item = fuel.getItem();
+		if (item != Item.getItemFromBlock(VinesPlantsBlocksRegister.GLOOMSCULK_CRYSTAL)
+				&& item != Item.getItemFromBlock(VinesPlantsBlocksRegister.GLOOMSCULK_GEODE_CRYSTAL))
+		{
+			return;
+		}
+		World world = furnace.getWorld();
+		BlockPos pos = furnace.getPos();
+		EntityPlayer player = world.getClosestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 8.0D, false);
+		if (player instanceof EntityPlayerMP)
+		{
+			BNCriterion.BURNED_GLOOMSCULK_CRYSTAL.trigger((EntityPlayerMP) player);
 		}
 	}
 

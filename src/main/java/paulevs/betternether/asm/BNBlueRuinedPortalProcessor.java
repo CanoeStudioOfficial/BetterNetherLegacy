@@ -25,7 +25,7 @@ public final class BNBlueRuinedPortalProcessor implements TemplateProcessor
 	@Override
 	public TemplateBlock process(World world, BlockPos pos, TemplateBlock block, Random random)
 	{
-		if (world == null || pos == null || block == null || random == null)
+		if (world == null || pos == null || block == null)
 		{
 			return block;
 		}
@@ -36,6 +36,10 @@ public final class BNBlueRuinedPortalProcessor implements TemplateProcessor
 		if ((pos.getX() + pos.getZ()) % 3 != 0)
 		{
 			return block;
+		}
+		if (random == null)
+		{
+			random = new Random(net.minecraft.util.math.MathHelper.getPositionRandom(pos));
 		}
 		IBlockState target = random.nextFloat() < 0.15F
 				? BuildingBlocksRegister.BLUE_CRYING_OBSIDIAN.getDefaultState()
