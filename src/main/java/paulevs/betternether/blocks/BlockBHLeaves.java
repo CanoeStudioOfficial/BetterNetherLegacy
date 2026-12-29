@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.BlockLeaves;
-import net.minecraft.client.renderer.BlockRenderLayer;
+import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.block.BlockPlanks;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
