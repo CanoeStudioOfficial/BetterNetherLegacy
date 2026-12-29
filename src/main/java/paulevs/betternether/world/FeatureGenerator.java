@@ -1438,7 +1438,7 @@ public final class FeatureGenerator
 			{
 				valid = gb == Blocks.BONE_BLOCK || gb == BlocksRegister.BLOCK_BONE;
 			}
-			if (!valid)
+			if (!valid || !world.isSideSolid(ground, up ? EnumFacing.UP : EnumFacing.DOWN))
 			{
 				continue;
 			}
@@ -1476,7 +1476,8 @@ public final class FeatureGenerator
 			int dy = trapezoid(random, def.y);
 			int dz = trapezoid(random, def.xz);
 			BlockPos p = base.add(dx, dy, dz);
-			if (!isAir(world, p) || !matchesSurface(world, p.up(), def.surface))
+			if (!isAir(world, p) || !matchesSurface(world, p.up(), def.surface)
+					|| !world.isSideSolid(p.up(), EnumFacing.DOWN))
 			{
 				continue;
 			}
@@ -1528,7 +1529,8 @@ public final class FeatureGenerator
 			int dy = trapezoid(random, def.y);
 			int dz = trapezoid(random, def.xz);
 			BlockPos p = base.add(dx, dy, dz);
-			if (!isAir(world, p) || !matchesSurface(world, p.up(), def.surface))
+			if (!isAir(world, p) || !matchesSurface(world, p.up(), def.surface)
+					|| !world.isSideSolid(p.up(), EnumFacing.DOWN))
 			{
 				continue;
 			}
