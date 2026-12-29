@@ -48,8 +48,9 @@ public class NetherAPIBiomes
 			ctor.setAccessible(true);
 
 			int id = 100;
-			for (NetherBiome legacy : BiomeRegister.BIOME_REGISTRY.values())
+			for (Map.Entry<String, NetherBiome> entry : BiomeRegister.BIOME_REGISTRY.entrySet())
 			{
+				NetherBiome legacy = entry.getValue();
 				if (!(legacy instanceof ConfigurableNetherBiome)) continue;
 				if (WRAPPERS.containsKey(legacy)) continue;
 

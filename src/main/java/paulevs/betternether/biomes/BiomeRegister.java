@@ -43,9 +43,9 @@ public class BiomeRegister
 	public static final NetherBiome BIOME_FLOODED_DELTAS = register("flooded_deltas", new NewNetherBiomes.FloodedDeltas());
 	public static final NetherBiome BIOME_GLOOMWOOD = register("gloomwood", new NewNetherBiomes.Gloomwood());
 	public static final NetherBiome BIOME_MAGMA_LAND = register("magma_land", new NewNetherBiomes.MagmaLand());
-	public static final NetherBiome BIOME_NETHER_GRASSLANDS = register("nether_grasslands", new NewNetherBiomes.NetherGrasslands());
-	public static final NetherBiome BIOME_NETHER_MUSHROOM_FOREST = register("nether_mushroom_forest", new NewNetherBiomes.NetherMushroomForest());
-	public static final NetherBiome BIOME_NETHER_MUSHROOM_FOREST_EDGE = register("nether_mushroom_forest_edge", new NewNetherBiomes.NetherMushroomForestEdge());
+	public static final NetherBiome BIOME_NETHER_GRASSLANDS = register("nether_grasslands", new NewNetherBiomes.ModernNetherGrasslands());
+	public static final NetherBiome BIOME_NETHER_MUSHROOM_FOREST = register("nether_mushroom_forest", new NewNetherBiomes.ModernNetherMushroomForest());
+	public static final NetherBiome BIOME_NETHER_MUSHROOM_FOREST_EDGE = register("nether_mushroom_forest_edge", new NewNetherBiomes.ModernNetherMushroomForestEdge());
 	public static final NetherBiome BIOME_NETHER_SWAMPLAND = register("nether_swampland", new NewNetherBiomes.NetherSwampland());
 	public static final NetherBiome BIOME_NETHER_SWAMPLAND_TERRACES = register("nether_swampland_terraces", new NewNetherBiomes.NetherSwamplandTerraces());
 	public static final NetherBiome BIOME_OLD_FUNGIWOODS = register("old_fungiwoods", new NewNetherBiomes.OldFungiwoods());

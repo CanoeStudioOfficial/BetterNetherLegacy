@@ -129,7 +129,7 @@ public final class FeatureGenerator
 	private static final Block WARPED_ROOTS = modern("retrofuturenetherupdate:warped_roots");
 	private static final Block TWISTING_VINES = modern("retrofuturenetherupdate:twisting_vines");
 	private static final Block TWISTING_VINES_PLANT = modern("retrofuturenetherupdate:twisting_vines_plant");
-	private static final IBlockState GLAZED_BLACK = Blocks.HARDENED_CLAY.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.BLACK);
+	private static final IBlockState GLAZED_BLACK = Blocks.STAINED_HARDENED_CLAY.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.BLACK);
 
 	private static Block modern(String id)
 	{

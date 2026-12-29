@@ -126,8 +126,8 @@ public final class NewNetherBiomes
 		}
 	}
 
-	public static final class NetherGrasslands extends ConfigurableNetherBiome {
-		public NetherGrasslands() {
+	public static final class ModernNetherGrasslands extends ConfigurableNetherBiome {
+		public ModernNetherGrasslands() {
 			super("Nether Grasslands", BlocksRegister.BLOCK_NETHERRACK_MOSS.getDefaultState(),
 					blocks(BlocksRegister.BLOCK_NETHER_GRASS, PlantsBlocksRegister.GLOOMGRASS),
 					null, blocks(PlantsBlocksRegister.CEILING_MUSHROOMS));
@@ -143,8 +143,8 @@ public final class NewNetherBiomes
 		}
 	}
 
-	public static final class NetherMushroomForest extends ConfigurableNetherBiome {
-		public NetherMushroomForest() {
+	public static final class ModernNetherMushroomForest extends ConfigurableNetherBiome {
+		public ModernNetherMushroomForest() {
 			super("Nether Mushroom Forest", BlocksRegister.BLOCK_NETHER_MYCELIUM.getDefaultState(),
 					blocks(PlantsBlocksRegister.MUSHROOM_GRASS, PlantsBlocksRegister.HOOK_MUSHROOM),
 					blocks(VinesPlantsBlocksRegister.WALL_MUSHROOM_BROWN, VinesPlantsBlocksRegister.WALL_MUSHROOM_RED),
@@ -161,8 +161,8 @@ public final class NewNetherBiomes
 		}
 	}
 
-	public static final class NetherMushroomForestEdge extends ConfigurableNetherBiome {
-		public NetherMushroomForestEdge() {
+	public static final class ModernNetherMushroomForestEdge extends ConfigurableNetherBiome {
+		public ModernNetherMushroomForestEdge() {
 			super("Nether Mushroom Forest Edge", BlocksRegister.BLOCK_NETHER_MYCELIUM.getDefaultState(),
 					blocks(PlantsBlocksRegister.MUSHROOM_GRASS), null, blocks(PlantsBlocksRegister.CEILING_MUSHROOMS));
 			setEdgeBiome(true)
