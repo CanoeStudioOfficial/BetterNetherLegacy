@@ -44,7 +44,26 @@ public final class FeatureGenerator
 	private static final int MIN_Y = 4;
 	private static final int MAX_Y = 124;
 	private static final int MAX_LAYERS = 4;
-	private static final String STENCIL_MASK = "0100000100001100000000010000110011100011000100111001111011110001100111000001000010001000000010000000100000001111100011110001101111111001101100010010000011100001001000000100001000110000010000101000100001000010110010001111110101111111000010000110001000001100";
+	// 26.3 placed_feature/lava_pits_sparse.json 与 lava_pits_dense.json 中的 wover:stencil 掩码（16×16 区块列）。
+	// 256 个字符：'1' 表示该区块内对应列允许尝试生成熔岩坑，'0' 表示跳过。
+	// 索引方式：lz * 16 + lx（lz 为 Z 行，lx 为 X 列，均从 0 到 15）。
+	private static final String STENCIL_MASK =
+			"0100000100001100" +
+			"0000000100001100" +
+			"1110001100010011" +
+			"1001111011110001" +
+			"1001110000010000" +
+			"1000100000001000" +
+			"0000100000001111" +
+			"1000111100011011" +
+			"1111100110110001" +
+			"0010000011100001" +
+			"0010000001000010" +
+			"0011000001000010" +
+			"1000100001000010" +
+			"1100100011111101" +
+			"0111111100001000" +
+			"0110001000001100";
 
 	private enum Mode
 	{
@@ -598,6 +617,7 @@ public final class FeatureGenerator
 		{
 			for (int lz = 0; lz < 16; lz++)
 			{
+				// 26.3 的 stencil 掩码过滤：'0' 列不生成熔岩坑
 				if (pit && STENCIL_MASK.charAt(lz * 16 + lx) != '1')
 				{
 					continue;
