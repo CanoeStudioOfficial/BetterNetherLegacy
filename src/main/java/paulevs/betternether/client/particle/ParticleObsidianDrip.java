@@ -70,14 +70,15 @@ public class ParticleObsidianDrip extends Particle
 		TextureAtlasSprite sprite = ObsidianParticleSprites.getSprite(kind);
 		if (sprite != null)
 		{
-			this.setParticleTexture(sprite);
+			// RetroFuture patches Particle#setParticleTexture to require getFXLayer() == 1.
 			this.customAtlas = true;
+			this.setParticleTexture(sprite);
 		}
 		else
 		{
 			// Fallback to the 1.12 drip sprite if the custom atlas sprite is not ready.
-			this.setParticleTextureIndex(113);
 			this.customAtlas = false;
+			this.setParticleTextureIndex(113);
 		}
 	}
 
