@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "#D#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "betternether:quartz_glass_pane"
+    },
+    "D": {
+      "type": "forge:ore_dict",
+      "ore": "dyeCyan"
+    }
+  },
+  "result": {
+    "item": "betternether:quartz_glass_pane_cyan",
+    "count": 8
+  }
+}

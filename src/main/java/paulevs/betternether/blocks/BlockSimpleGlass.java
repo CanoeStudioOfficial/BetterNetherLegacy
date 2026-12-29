@@ -3,6 +3,9 @@ package paulevs.betternether.blocks;
 import net.minecraft.block.BlockGlass;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.BlockRenderLayer;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
 
 public class BlockSimpleGlass extends BlockGlass
@@ -16,5 +19,12 @@ public class BlockSimpleGlass extends BlockGlass
 		this.setSoundType(sound);
 		this.setHardness(hardness);
 		this.setResistance(resistance);
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public BlockRenderLayer getRenderLayer()
+	{
+		return BlockRenderLayer.TRANSLUCENT;
 	}
 }

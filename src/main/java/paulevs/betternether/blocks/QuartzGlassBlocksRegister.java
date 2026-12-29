@@ -33,10 +33,10 @@ public class QuartzGlassBlocksRegister
 	{
 		for (String color : COLORS)
 		{
-			registerBlock(new BlockSimpleGlass("quartz_glass_" + color, Material.GLASS, SoundType.GLASS, 0.3F, 1.5F));
-			registerBlock(new BlockSimpleGlass("quartz_glass_framed_" + color, Material.GLASS, SoundType.GLASS, 0.3F, 1.5F));
-			registerBlock(new BlockSimplePane("quartz_glass_pane_" + color, Material.GLASS, SoundType.GLASS, 0.3F, 1.5F));
-			registerBlock(new BlockSimplePane("quartz_glass_framed_pane_" + color, Material.GLASS, SoundType.GLASS, 0.3F, 1.5F));
+			registerBlock(new BlockSimpleGlass("quartz_glass_" + color, Material.GLASS, SoundType.GLASS, 0.3F, 0.3F));
+			registerBlock(new BlockSimpleGlass("quartz_glass_framed_" + color, Material.GLASS, SoundType.GLASS, 0.3F, 0.3F));
+			registerBlock(new BlockSimplePane("quartz_glass_pane_" + color, Material.GLASS, SoundType.GLASS, 0.3F, 0.3F, false));
+			registerBlock(new BlockSimplePane("quartz_glass_framed_pane_" + color, Material.GLASS, SoundType.GLASS, 0.3F, 0.3F, true));
 		}
 	}
 

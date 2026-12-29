@@ -117,9 +117,17 @@ public class BlocksRegister
 	public static Block BLOCK_POTTED_PLANT;
 	public static Block BLOCK_POTTED_PLANT_2;
 	public static Block BLOCK_CINCINNASITE_FRAME;
+	// Compatibility fields for mods (e.g. Nether API) that still look up the
+	// legacy metadata-based stained glass blocks. They are intentionally left
+	// null because those blocks were replaced by quartz_glass_<color> variants.
+	@Deprecated
+	public static Block BLOCK_QUARTZ_STAINED_GLASS;
+	@Deprecated
+	public static Block BLOCK_QUARTZ_STAINED_GLASS_FRAMED;
+	@Deprecated
+	public static Block BLOCK_QUARTZ_STAINED_GLASS_PANE;
 	public static Block BLOCK_QUARTZ_GLASS;
 	public static Block BLOCK_QUARTZ_GLASS_FRAMED;
-	public static Block BLOCK_QUARTZ_STAINED_GLASS;
 	public static Block BLOCK_CINCINNASITE_BARS;
 	public static Block BLOCK_QUARTZ_GLASS_PANE;
 	public static Block BLOCK_QUARTZ_GLASS_FRAMED_PANE;
@@ -127,8 +135,6 @@ public class BlocksRegister
 	public static Block BLOCK_NETHERRACK_FURNACE;
 	public static Block BLOCK_BONE_REED_DOOR;
 	public static Block BLOCK_BONE_CINCINNASITE_DOOR;
-	public static Block BLOCK_QUARTZ_STAINED_GLASS_FRAMED;
-	public static Block BLOCK_QUARTZ_STAINED_GLASS_PANE;
 	public static Block BLOCK_STALAGNATE_BOWL;
 	public static Block BLOCK_CHEST_OF_DRAWERS;
 	
@@ -247,18 +253,15 @@ public class BlocksRegister
 		BLOCK_POTTED_PLANT = registerNoItem(new BlockPottedPlant(), BLOCK_CINCINNASITE_POT, "BLOCK_POTTED_PLANT");
 		BLOCK_POTTED_PLANT_2 = registerNoItem(new BlockPottedPlant2(), BLOCK_CINCINNASITE_POT, "BLOCK_POTTED_PLANT_2");
 		BLOCK_CINCINNASITE_FRAME = registerBlock(new BlockCincinnasiteFrame("cincinnasite_frame"), BLOCK_CINCINNASITE_FORGED, "BLOCK_CINCINNASITE_FRAME");
-		BLOCK_QUARTZ_GLASS = registerBlock(new BlockQuartzGlass("quartz_glass"), "BLOCK_QUARTZ_GLASS");
-		BLOCK_QUARTZ_GLASS_FRAMED = registerBlock(new BlockQuartzGlass("quartz_glass_framed"), "BLOCK_QUARTZ_GLASS_FRAMED");
-		BLOCK_QUARTZ_STAINED_GLASS = registerColoredBlock(new BlockStainedQuartzGlass("quartz_stained_glass"), "BLOCK_QUARTZ_STAINED_GLASS");
+		BLOCK_QUARTZ_GLASS = registerBlock(new BlockSimpleGlass("quartz_glass", Material.GLASS, SoundType.GLASS, 0.3F, 0.3F), "BLOCK_QUARTZ_GLASS");
+		BLOCK_QUARTZ_GLASS_FRAMED = registerBlock(new BlockSimpleGlass("quartz_glass_framed", Material.GLASS, SoundType.GLASS, 0.3F, 0.3F), "BLOCK_QUARTZ_GLASS_FRAMED");
 		BLOCK_CINCINNASITE_BARS = registerBlock(new CincinnasitePane("cincinnasite_bars"), "BLOCK_CINCINNASITE_BARS");
-		BLOCK_QUARTZ_GLASS_PANE = registerBlock(new ClearQuartzGlassPane("quartz_glass_pane"), "BLOCK_QUARTZ_GLASS_PANE");
-		BLOCK_QUARTZ_GLASS_FRAMED_PANE = registerBlock(new QuartzGlassPane("quartz_glass_framed_pane"), "BLOCK_QUARTZ_GLASS_FRAMED_PANE");
+		BLOCK_QUARTZ_GLASS_PANE = registerBlock(new BlockSimplePane("quartz_glass_pane", Material.GLASS, SoundType.GLASS, 0.3F, 0.3F, true), "BLOCK_QUARTZ_GLASS_PANE");
+		BLOCK_QUARTZ_GLASS_FRAMED_PANE = registerBlock(new BlockSimplePane("quartz_glass_framed_pane", Material.GLASS, SoundType.GLASS, 0.3F, 0.3F, true), "BLOCK_QUARTZ_GLASS_FRAMED_PANE");
 		BLOCK_CINCINNASITE_FORGE = registerBlock(new BlockCincinnasiteForge("cincinnasite_forge"), "BLOCK_CINCINNASITE_FORGE");
 		BLOCK_NETHERRACK_FURNACE = registerBlock(new BlockNetherrackFurnace(), "BLOCK_NETHERRACK_FURNACE");
 		BLOCK_BONE_REED_DOOR = registerBlock(new BlockBNDoor("bone_reed_door", Material.ROCK, SoundType.STONE), "BLOCK_BONE_REED_DOOR");
 		BLOCK_BONE_CINCINNASITE_DOOR = registerBlock(new BlockBNDoor("bone_cincinnasite_door", Material.ROCK, SoundType.STONE), "BLOCK_BONE_CINCINNASITE_DOOR");
-		BLOCK_QUARTZ_STAINED_GLASS_FRAMED = registerColoredBlock(new BlockStainedQuartzGlass("quartz_stained_glass_framed"), "BLOCK_QUARTZ_STAINED_GLASS_FRAMED");
-		BLOCK_QUARTZ_STAINED_GLASS_PANE = registerColoredBlock(new BlockStainedQuartzGlassPane("quartz_stained_glass_pane"), "BLOCK_QUARTZ_STAINED_GLASS_PANE");
 		BLOCK_STALAGNATE_BOWL = registerNoItem(new BlockStalagnateBowl(), "BLOCK_STALAGNATE_BOWL");
 		BLOCK_CHEST_OF_DRAWERS = registerBlock(new BlockChestOfDrawers(), "BLOCK_CHEST_OF_DRAWERS");
 	}
