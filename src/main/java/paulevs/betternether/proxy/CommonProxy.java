@@ -64,7 +64,6 @@ public class CommonProxy
 		ArmorTrimsRegister.register();
 		SoundRegister.register();
 		paulevs.betternether.tab.CreativeTabAssigner.assign();
-		paulevs.betternether.compat.RetroFutureTags.register();
 		paulevs.betternether.loot.BNLootTables.register();
 		MinecraftForge.EVENT_BUS.register(paulevs.betternether.world.NetherGameRules.class);
 		MinecraftForge.EVENT_BUS.register(paulevs.betternether.portals.PortalEventHandler.class);

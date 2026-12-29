@@ -1,0 +1,29 @@
+{
+  "values": [
+    "nether_api:betternether_NetherBiome",
+    "nether_api:betternether_NetherBiomeGravelDesert",
+    "nether_api:betternether_NetherBiomeJungle",
+    "nether_api:betternether_NetherWartForest",
+    "nether_api:betternether_NetherWartForestEdge",
+    "nether_api:betternether_NetherBoneReef",
+    "nether_api:betternether_NetherGrasslands",
+    "nether_api:betternether_NetherMushroomForest",
+    "nether_api:betternether_NetherMushroomForestEdge",
+    "nether_api:betternether_NetherPoorGrasslands",
+    "nether_api:betternether_CrimsonGlowingWoods",
+    "nether_api:betternether_CrimsonPinewood",
+    "nether_api:betternether_FloodedDeltas",
+    "nether_api:betternether_Gloomwood",
+    "nether_api:betternether_MagmaLand",
+    "nether_api:betternether_NetherSwampland",
+    "nether_api:betternether_NetherSwamplandTerraces",
+    "nether_api:betternether_OldFungiwoods",
+    "nether_api:betternether_OldSwampland",
+    "nether_api:betternether_OldWarpedWoods",
+    "nether_api:betternether_PoorNetherGrasslands",
+    "nether_api:betternether_SoulPlain",
+    "nether_api:betternether_SulfuricBoneReef",
+    "nether_api:betternether_UpsideDownForest",
+    "nether_api:betternether_UpsideDownForestCleared"
+  ]
+}

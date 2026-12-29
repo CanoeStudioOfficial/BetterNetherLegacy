@@ -20,6 +20,9 @@ item.stalagnate_bowl_mushroom.name=Mantar Sote
 item.stalagnate_bowl_wart.name=Wart Çorbası
 
 itemGroup.better_nether=Daha İyi Nether
+itemGroup.items=BetterNether: Eşyalar
+itemGroup.blocks=BetterNether: Bloklar
+itemGroup.nature=BetterNether: Doğa
 
 message.spawn_help=§c§lBurada bir üreme noktası belirlemek için Işıktaşı Tozu tutmalısı
 message.spawn_set=§2§lIşınlanma noktan belirlendi

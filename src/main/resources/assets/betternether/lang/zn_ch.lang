@@ -20,6 +20,8 @@ item.stalagnate_bowl_mushroom.name=蘑菇煲
 item.stalagnate_bowl_wart.name=地狱疣汤
 
 itemGroup.better_nether=更好的下界
+itemGroup.blocks=更好的下界：方块
+itemGroup.nature=更好的下界：自然
 
 message.spawn_help=&sect;c&sect;l你必须拿着一块荧石粉来在这里设置重生点
 message.spawn_set=&sect;2&sect;l你的重生点被设置在这里
@@ -143,7 +145,7 @@ item.spawn_egg_jungle_skeleton.name=丛林骷髅刷怪蛋
 entity.skull.name=髑
 item.spawn_egg_skull.name=髑刷怪蛋
 tile.stalagnate_bowl.name=石结木碗
-itemGroup.items=更好的下界
+itemGroup.items=更好的下界：物品
 item.agave_leaf.name=龙舌兰蕨
 item.agave_medicine.name=龙舌兰药汤
 item.herbal_medicine.name=草药汤

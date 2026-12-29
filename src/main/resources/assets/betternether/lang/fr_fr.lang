@@ -17,6 +17,9 @@ item.stalagnate_bowl_mushroom.name=Soupe aux champignons
 item.stalagnate_bowl_wart.name=Soupe aux verrues
 
 itemGroup.better_nether=Meilleur Nether
+itemGroup.items=BetterNether: Objets
+itemGroup.blocks=BetterNether: Blocs
+itemGroup.nature=BetterNether: Nature
 
 message.spawn_help=§c§lVous devez détenir de la poussière de glowstone pour définir votre point de spawn ici
 message.spawn_set= §2§l Votre point de spawn a été défini ici

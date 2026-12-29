@@ -23,9 +23,9 @@ public class BetterNether
 	public static final String NAME = "BetterNether: RotN Edition";
 	public static final String VERSION = "0.1.9.4";
 	
-	public static final CreativeTabs BN_TAB = new BNCreativeTab("better_nether", "nether_grass");
-	public static final CreativeTabs BN_TAB_TERRAIN = new BNCreativeTab("better_nether_terrain", "cincinnasite_block");
-	public static final CreativeTabs BN_TAB_EQUIPMENT = new BNCreativeTab("better_nether_equipment", "cincinnasite_pickaxe");
+	public static final CreativeTabs BN_TAB = new BNCreativeTab("nature", "black_apple");
+	public static final CreativeTabs BN_TAB_TERRAIN = new BNCreativeTab("blocks", "jungle_grass");
+	public static final CreativeTabs BN_TAB_EQUIPMENT = new BNCreativeTab("items", "flaming_ruby_pickaxe");
 	
 	@SidedProxy(clientSide = "paulevs.betternether.proxy.ClientProxy", serverSide = "paulevs.betternether.proxy.CommonProxy")
 	public static CommonProxy proxy;

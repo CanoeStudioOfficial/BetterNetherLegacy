@@ -17,6 +17,9 @@ item.stalagnate_bowl_mushroom.name=Грибной суп
 item.stalagnate_bowl_wart.name=Суп из наростов
 
 itemGroup.better_nether=Улучшенный Нижний Мир
+itemGroup.items=BetterNether: Предметы
+itemGroup.blocks=BetterNether: Блоки
+itemGroup.nature=BetterNether: Природа
 
 message.spawn_help=§c§lВы должны держать светокаменную пыль для установления точки возрождения
 message.spawn_set=§2§lВаша точка возрождения установлена здесь
