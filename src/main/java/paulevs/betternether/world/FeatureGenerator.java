@@ -1400,7 +1400,8 @@ public final class FeatureGenerator
 			{
 				if (isSolid(paulevs.betternether.world.WorldUtils.getBlockState(world, p.offset(dir))))
 				{
-					placer.place(world, p, dir, random);
+					// dir points toward the supporting wall; wall plants face away from it.
+					placer.place(world, p, dir.getOpposite(), random);
 					break;
 				}
 			}
@@ -1438,7 +1439,14 @@ public final class FeatureGenerator
 			{
 				continue;
 			}
-			int height = biasedToBottom(random, minH, maxH);
+			// High-version wover:pillar uses min_height 0 for all stalactite/stalagmite
+			// features: sample max_height (biased_to_bottom), then a height in [0, max].
+			int maxHeight = biasedToBottom(random, minH, maxH);
+			int height = random.nextInt(maxHeight + 1);
+			if (height <= 0)
+			{
+				continue;
+			}
 			boolean blocked = false;
 			for (int h = 0; h < height; h++)
 			{

@@ -1,7 +1,7 @@
-{
+﻿{
     "parent":  "betternether:block/stalactite_5",
     "textures":  {
-                     "particle":  "blocks/glowstone",
-                     "texture":  "blocks/glowstone"
+                     "particle":  "minecraft:blocks/glowstone",
+                     "texture":  "minecraft:blocks/glowstone"
                  }
 }

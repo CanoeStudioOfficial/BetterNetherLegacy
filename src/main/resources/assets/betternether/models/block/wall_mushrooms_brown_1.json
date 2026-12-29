@@ -1,8 +1,8 @@
-{
+﻿{
     "textures": {
-        "particle": "blocks/mushroom_brown_new",
-        "texture": "blocks/mushroom_brown_new",
-        "inside": "blocks/mushroom_block_inside"
+        "particle": "minecraft:blocks/mushroom_brown_new",
+        "texture": "minecraft:blocks/mushroom_brown_new",
+        "inside": "minecraft:blocks/mushroom_block_inside"
     },
     "elements": [
         {
