@@ -35,7 +35,7 @@ public class StructureStalagnate implements IStructure
 		int dist = 0;
 		for (int j = start.getY() + 1; j < 126; j++)
 		{
-			if (chunk.getBlockState(new BlockPos(start.getX(), j, start.getZ())).getBlock() != Blocks.AIR)
+			if (paulevs.betternether.world.WorldUtils.getBlockState(chunk, new BlockPos(start.getX(), j, start.getZ())).getBlock() != Blocks.AIR)
 			{
 				dist = j;
 				break;
@@ -44,7 +44,7 @@ public class StructureStalagnate implements IStructure
 		int h = dist;
 		dist = dist - start.getY();
 		BlockPos result = new BlockPos(start.getX(), h, start.getZ());
-		if (dist < 25 && dist > 2 && ConfigLoader.isTerrain(chunk.getBlockState(result).getBlock()))
+		if (dist < 25 && dist > 2 && ConfigLoader.isTerrain(paulevs.betternether.world.WorldUtils.getBlockState(chunk, result).getBlock()))
 		{
 			return result;
 		}

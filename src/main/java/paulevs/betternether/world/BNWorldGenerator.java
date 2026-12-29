@@ -126,13 +126,13 @@ public class BNWorldGenerator
 		int wx, wy, wz;
 		for (int x = 0; x < 8; x++)
 		{
-			wx = sx | (x << 1);
+			wx = sx + (x << 1);
 			for (int y = 0; y < 64; y++)
 			{
 				wy = (y << 1);
 				for (int z = 0; z < 8; z++)
 				{
-					wz = sz | (z << 1);
+					wz = sz + (z << 1);
 					id = getBiome(world, wx, wy, wz);
 					BIO_ARRAY[x][y][z] = id;
 					if (isEdge(world, id, wx, wy, wz, BIO_ARRAY[x][y][z].getEdgeSize()))
@@ -164,8 +164,10 @@ public class BNWorldGenerator
 		{
 			Random random = new Random(world.getSeed() ^ (new ChunkPos(cx, cz).hashCode() * 49376522L));
 			NetherBiome biome;
-			int sx = (cx << 4) | 8;
-			int sz = (cz << 4) | 8;
+			int baseX = cx << 4;
+			int baseZ = cz << 4;
+			int sx = baseX + 8;
+			int sz = baseZ + 8;
 
 			// High-version terrain height + lava sea and SDF caves
 			TerrainShaper.shapeChunk(world, cx, cz);
@@ -205,15 +207,15 @@ public class BNWorldGenerator
 				}
 			}
 
-			makeBiomeArray(world, sx, sz);
+			makeBiomeArray(world, baseX, baseZ);
 
 			// Total Populator
 			for (int x = 0; x < 16; x++)
 			{
-				int wx = sx + x;
+				int wx = baseX + x;
 				for (int z = 0; z < 16; z++)
 				{
-					int wz = sz + z;
+					int wz = baseZ + z;
 					for (int y = 5; y < 126; y++)
 					{
 						//pos = new BlockPos(wx, y, wz);
@@ -304,8 +306,8 @@ public class BNWorldGenerator
 	{
 		if (hasCleaningPass)
 		{
-			int wx = (cx << 4) | 8;
-			int wz = (cz << 4) | 8;
+			int wx = cx << 4;
+			int wz = cz << 4;
 			HashSet<BlockPos> posToReplace = new HashSet<>();
 			BlockPos up;
 			BlockPos down;
@@ -375,12 +377,12 @@ public class BNWorldGenerator
 
 	private static boolean isAir(World chunk, BlockPos pos)
 	{
-		return chunk.getBlockState(pos).getBlock() == Blocks.AIR;
+		return paulevs.betternether.world.WorldUtils.getBlockState(chunk, pos).getBlock() == Blocks.AIR;
 	}
 
 	private static boolean canReplace(World chunk, BlockPos pos)
 	{
-		return !isAir(chunk, pos) && ConfigLoader.isReplace(chunk.getBlockState(pos).getBlock());
+		return !isAir(chunk, pos) && ConfigLoader.isReplace(paulevs.betternether.world.WorldUtils.getBlockState(chunk, pos).getBlock());
 	}
 
 	private static void spawnOre(IBlockState state, World world, BlockPos pos, Random random)
