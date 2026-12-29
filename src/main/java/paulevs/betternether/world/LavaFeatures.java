@@ -5,9 +5,11 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import paulevs.betternether.blocks.BlocksRegister;
+import paulevs.betternether.config.ConfigLoader;
 import paulevs.betternether.blocks.FunctionalBlocksRegister;
 import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
@@ -22,6 +24,7 @@ public final class LavaFeatures
 	private static final IBlockState LAVA = Blocks.LAVA.getDefaultState();
 	private static final IBlockState MAGMA = Blocks.MAGMA.getDefaultState();
 	private static final IBlockState NETHERRACK = Blocks.NETHERRACK.getDefaultState();
+	private static final IBlockState BASALT = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("retrofuturenetherupdate", "basalt")) != null ? net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("retrofuturenetherupdate", "basalt")).getDefaultState() : Blocks.NETHERRACK.getDefaultState();
 	private static final IBlockState AIR = Blocks.AIR.getDefaultState();
 	private static final IBlockState SOUL_SAND = Blocks.SOUL_SAND.getDefaultState();
 	private static final IBlockState MOLTEN = FunctionalBlocksRegister.MOLTEN_GLOOMSCULK.getDefaultState();
@@ -36,6 +39,8 @@ public final class LavaFeatures
 	private static final int MAX_RADIUS = 18;
 	private static final int MIN_DEPTH = 3;
 	private static final int MAX_DEPTH = 6;
+	private static final double RIM_PROBE_REACH = 1.3D;
+	private static final int MAX_RIM_DROP = 8;
 
 	// LavaLakePiece constants
 	private static final int SHORE_WIDTH = 8;
@@ -148,10 +153,11 @@ public final class LavaFeatures
 				int lakeChunkZ = (cellZ + oz) * LAKE_SPACING + offsetZ;
 				int radius = MIN_RADIUS + random.nextInt(MAX_RADIUS - MIN_RADIUS + 1);
 				int depth = MIN_DEPTH + random.nextInt(MAX_DEPTH - MIN_DEPTH + 1);
-				int surfaceY = 38 + random.nextInt(36);
 				int seed = random.nextInt();
 				int centerX = (lakeChunkX << 4) + 8;
 				int centerZ = (lakeChunkZ << 4) + 8;
+				int surfaceY = findLakeSurface(world, centerX, centerZ);
+				if (surfaceY == Integer.MIN_VALUE) continue;
 				int reach = (int) (Math.ceil(radius * 1.3D * (1D + OUTLINE_WOBBLE)) + SHORE_WIDTH + 2);
 				int minChunkX = (centerX - reach) >> 4;
 				int maxChunkX = (centerX + reach) >> 4;
@@ -167,10 +173,67 @@ public final class LavaFeatures
 				{
 					continue;
 				}
+				if (!checkLakeRim(world, centerX, surfaceY, centerZ, radius))
+				{
+					continue;
+				}
 				return new Lake(centerX, surfaceY, centerZ, radius, depth, seed);
 			}
 		}
 		return null;
+	}
+
+	private static boolean checkLakeRim(World world, int centerX, int surfaceY, int centerZ, int radius)
+	{
+		int reach = (int) (radius * RIM_PROBE_REACH);
+		int diagonal = (int) (reach * 0.7071F);
+		int probeY = surfaceY - MAX_RIM_DROP;
+		int[][] columns = new int[][] {
+				{ -reach, 0 }, { reach, 0 }, { 0, -reach }, { 0, reach },
+				{ -diagonal, -diagonal }, { diagonal, -diagonal },
+				{ -diagonal, diagonal }, { diagonal, diagonal }
+		};
+		BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+		for (int i = 0; i < columns.length; i++)
+		{
+			int x = centerX + columns[i][0];
+			int z = centerZ + columns[i][1];
+			probe.setPos(x, probeY, z);
+			if (!world.isBlockLoaded(probe))
+			{
+				continue;
+			}
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, probe).getBlock() == Blocks.AIR)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static int findLakeSurface(World world, int x, int z)
+	{
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		for (int y = 108; y >= 8; y--)
+		{
+			cursor.setPos(x, y, z);
+			IBlockState floor = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor);
+			if (!TerrainShaper.isNaturalTerrain(floor.getBlock()) && !floor.getMaterial().isSolid()) continue;
+			if (floor.getMaterial() == net.minecraft.block.material.Material.LAVA) continue;
+			boolean room = true;
+			for (int i = 1; i <= HEADROOM; i++)
+			{
+				cursor.setPos(x, y + i, z);
+				Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
+				if (block != Blocks.AIR)
+				{
+					room = false;
+					break;
+				}
+			}
+			if (room) return y;
+		}
+		return Integer.MIN_VALUE;
 	}
 
 	public static void generateMegaLake(World world, int cx, int cz)
@@ -408,23 +471,12 @@ public final class LavaFeatures
 	{
 		if ("flooded_lava_pit".equals(id))
 		{
-			carvePit(world, x, y, z, random, 3 + random.nextInt(3), 2 + random.nextInt(3), true);
+			placeFloodedPit(world, x, y, z, random);
 		}
-		else if ("lava_pits_sparse".equals(id))
+		else if ("lava_pits_sparse".equals(id) || "lava_pits_dense".equals(id)
+				|| "lava_swamp".equals(id) || "lava_terrace".equals(id))
 		{
-			carvePit(world, x, y, z, random, 2 + random.nextInt(2), 1 + random.nextInt(2), false);
-		}
-		else if ("lava_pits_dense".equals(id))
-		{
-			carvePit(world, x, y, z, random, 2 + random.nextInt(3), 1 + random.nextInt(2), false);
-		}
-		else if ("lava_swamp".equals(id))
-		{
-			carvePit(world, x, y, z, random, 4 + random.nextInt(3), 1 + random.nextInt(2), false);
-		}
-		else if ("lava_terrace".equals(id))
-		{
-			carveTerrace(world, x, y, z, random, 4 + random.nextInt(3));
+			placeBasinLava(world, x, y, z);
 		}
 		else if ("magma_blob".equals(id))
 		{
@@ -437,6 +489,99 @@ public final class LavaFeatures
 		else if ("molten_gloomsculk_near_lava".equals(id))
 		{
 			placeMoltenNearLava(world, x, y, z, random);
+		}
+	}
+
+	private static boolean isGroundOrLava(Block b)
+	{
+		return b == Blocks.LAVA || b == Blocks.FLOWING_LAVA || b == Blocks.NETHERRACK
+				|| b == Blocks.SOUL_SAND || b == Blocks.GRAVEL || b == Blocks.MAGMA
+				|| TerrainShaper.isNaturalTerrain(b) || ConfigLoader.isGenTerrain(b);
+	}
+
+	private static boolean isBasin(World world, int x, int y, int z)
+	{
+		BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+		for (EnumFacing dir : EnumFacing.HORIZONTALS)
+		{
+			probe.setPos(x + dir.getXOffset(), y, z + dir.getZOffset());
+			if (!isGroundOrLava(paulevs.betternether.world.WorldUtils.getBlockState(world, probe).getBlock()))
+			{
+				return false;
+			}
+		}
+		for (EnumFacing dir : EnumFacing.HORIZONTALS)
+		{
+			boolean found = false;
+			for (int d = 1; d <= 3; d++)
+			{
+				probe.setPos(x + dir.getXOffset() * d, y + 1, z + dir.getZOffset() * d);
+				if (isGroundOrLava(paulevs.betternether.world.WorldUtils.getBlockState(world, probe).getBlock()))
+				{
+					found = true;
+					break;
+				}
+			}
+			if (!found) return false;
+		}
+		return true;
+	}
+
+	private static void placeBasinLava(World world, int x, int y, int z)
+	{
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		int floorY = findGround(world, cursor, x, y, z);
+		if (floorY == Integer.MIN_VALUE) return;
+		placeBasinLavaAtFloor(world, x, floorY, z);
+	}
+
+	public static void placeBasinLavaAtFloor(World world, int x, int floorY, int z)
+	{
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		cursor.setPos(x, floorY, z);
+		Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
+		if (!TerrainShaper.isNaturalTerrain(block)) return;
+		cursor.setPos(x, floorY + 1, z);
+		if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() != Blocks.AIR) return;
+		if (!isBasin(world, x, floorY, z)) return;
+		cursor.setPos(x, floorY, z);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, LAVA, 18);
+	}
+
+	private static void placeFloodedPit(World world, int x, int y, int z, Random random)
+	{
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		int floorY = findGround(world, cursor, x, y, z);
+		if (floorY == Integer.MIN_VALUE) return;
+		placeFloodedPitAtFloor(world, x, floorY, z, random);
+	}
+
+	public static void placeFloodedPitAtFloor(World world, int x, int floorY, int z, Random random)
+	{
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		cursor.setPos(x, floorY, z);
+		Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
+		if (block == Blocks.LAVA || !TerrainShaper.isNaturalTerrain(block)) return;
+		int length = 1 + random.nextInt(3);
+		for (int i = 1; i <= length; i++)
+		{
+			cursor.setPos(x, floorY - i, z);
+			Block below = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
+			if (TerrainShaper.isNaturalTerrain(below) || below == Blocks.LAVA)
+			{
+				paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, BASALT, 18);
+			}
+		}
+		cursor.setPos(x, floorY + 1, z);
+		if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() != Blocks.AIR) return;
+		cursor.setPos(x, floorY, z);
+		if (isBasin(world, x, floorY, z))
+		{
+			paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, LAVA, 18);
+		}
+		else
+		{
+			paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, random.nextBoolean() ? BASALT : AIR, 18);
 		}
 	}
 

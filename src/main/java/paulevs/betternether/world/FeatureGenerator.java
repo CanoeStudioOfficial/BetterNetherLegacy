@@ -9,9 +9,11 @@ import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockColored;
 import net.minecraft.block.BlockDirectional;
+import net.minecraft.block.BlockGlazedTerracotta;
 import net.minecraft.block.BlockHorizontal;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyDirection;
+import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.properties.PropertyInteger;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -23,6 +25,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.biomes.NetherBiome;
 import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
+import paulevs.betternether.blocks.BlockGloomwispVine;
 import paulevs.betternether.blocks.BlockStalactite;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.blocks.BuildingBlocksRegister;
@@ -41,6 +44,7 @@ public final class FeatureGenerator
 	private static final int MIN_Y = 4;
 	private static final int MAX_Y = 124;
 	private static final int MAX_LAYERS = 4;
+	private static final String STENCIL_MASK = "0100000100001100000000010000110011100011000100111001111011110001100111000001000010001000000010000000100000001111100011110001101111111001101100010010000011100001001000000100001000110000010000101000100001000010110010001111110101111111000010000110001000001100";
 
 	private enum Mode
 	{
@@ -129,7 +133,7 @@ public final class FeatureGenerator
 	private static final Block WARPED_ROOTS = modern("retrofuturenetherupdate:warped_roots");
 	private static final Block TWISTING_VINES = modern("retrofuturenetherupdate:twisting_vines");
 	private static final Block TWISTING_VINES_PLANT = modern("retrofuturenetherupdate:twisting_vines_plant");
-	private static final IBlockState GLAZED_BLACK = Blocks.STAINED_HARDENED_CLAY.getDefaultState().withProperty(BlockColored.COLOR, EnumDyeColor.BLACK);
+	private static final IBlockState GLAZED_BLACK = Blocks.BLACK_GLAZED_TERRACOTTA.getDefaultState().withProperty(BlockGlazedTerracotta.FACING, EnumFacing.NORTH);
 
 	private static Block modern(String id)
 	{
@@ -530,6 +534,13 @@ public final class FeatureGenerator
 
 	private static void placeLavaMode(World world, int x0, int z0, Random random, Def def)
 	{
+		if ("lava_pits_sparse".equals(def.id) || "lava_pits_dense".equals(def.id)
+				|| "lava_swamp".equals(def.id) || "lava_terrace".equals(def.id)
+				|| "flooded_lava_pit".equals(def.id))
+		{
+			placeLavaChunkScan(world, x0, z0, random, def);
+			return;
+		}
 		for (int i = 0; i < def.count; i++)
 		{
 			int x = x0 + random.nextInt(16);
@@ -572,6 +583,59 @@ public final class FeatureGenerator
 						int oz = random.nextInt(3) - 1;
 						LavaFeatures.placeLavaFeature(def.id, world, x + ox, ground.getY() + 1, z + oz, random);
 					}
+				}
+			}
+		}
+	}
+
+	private static void placeLavaChunkScan(World world, int x0, int z0, Random random, Def def)
+	{
+		boolean pit = "lava_pits_sparse".equals(def.id) || "lava_pits_dense".equals(def.id);
+		boolean swamp = "lava_swamp".equals(def.id);
+		boolean flooded = "flooded_lava_pit".equals(def.id);
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		for (int lx = 0; lx < 16; lx++)
+		{
+			for (int lz = 0; lz < 16; lz++)
+			{
+				if (pit && STENCIL_MASK.charAt(lz * 16 + lx) != '1')
+				{
+					continue;
+				}
+				int wx = x0 + lx;
+				int wz = z0 + lz;
+				for (int y = def.maxY; y >= def.minY; y--)
+				{
+					cursor.setPos(wx, y, wz);
+					IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor);
+					if (!TerrainShaper.isNaturalTerrain(state.getBlock()))
+					{
+						continue;
+					}
+					cursor.setPos(wx, y + 1, wz);
+					if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() != Blocks.AIR)
+					{
+						continue;
+					}
+					BlockPos ground = new BlockPos(wx, y, wz);
+					if (!hasFeature(world, ground.up(), def.id))
+					{
+						continue;
+					}
+					if (swamp && !noiseAbove(world, ground, def.noiseMin, 20F, 10F))
+					{
+						continue;
+					}
+					if (flooded)
+					{
+						LavaFeatures.placeFloodedPitAtFloor(world, wx, y, wz, random);
+						continue;
+					}
+					if (pit && def.rarity > 1 && random.nextInt(def.rarity) != 0)
+					{
+						continue;
+					}
+					LavaFeatures.placeBasinLavaAtFloor(world, wx, y, wz);
 				}
 			}
 		}
@@ -992,22 +1056,22 @@ public final class FeatureGenerator
 		}
 		if ("patch_eye_vine".equals(id))
 		{
-			patchVine(world, pos, random, def, BlocksRegister.BLOCK_EYE_VINE, 1, 12, 8, 2.0F);
+			patchVine(world, pos, random, def, BlocksRegister.BLOCK_EYE_VINE, 2, 11, 7, 2.0F);
 			return;
 		}
 		if ("patch_gloomsculk_vine".equals(id))
 		{
-			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.GLOOMSCULK_VINE, 2, 11, 7, 2.0F);
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.GLOOMSCULK_VINE, 4, 13, 9, 2.0F);
 			return;
 		}
 		if ("patch_lumabus_vine".equals(id) || "patch_lumabus_vine_sparse".equals(id))
 		{
-			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.LUMABUS_VINE, 2, 16, 12, 2.3F);
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.LUMABUS_VINE, 5, 23, 12, 3.0F);
 			return;
 		}
 		if ("patch_golden_lumabus_vine".equals(id))
 		{
-			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.GOLDEN_LUMABUS_VINE, 2, 16, 12, 2.3F);
+			patchVine(world, pos, random, def, VinesPlantsBlocksRegister.GOLDEN_LUMABUS_VINE, 4, 25, 14, 3.3F);
 			return;
 		}
 		if ("patch_whispering_gourd_vine".equals(id))
@@ -1331,6 +1395,22 @@ public final class FeatureGenerator
 				BlockPos q = p.down(h);
 				IBlockState state = vine.getDefaultState();
 				state = setBottom(state, h == height - 1);
+				if (height == 1)
+				{
+					state = setShape(state, BlockGloomwispVine.TripleShape.BOTTOM);
+				}
+				else if (h == 0)
+				{
+					state = setShape(state, BlockGloomwispVine.TripleShape.TOP);
+				}
+				else if (h == height - 1)
+				{
+					state = setShape(state, BlockGloomwispVine.TripleShape.BOTTOM);
+				}
+				else
+				{
+					state = setShape(state, BlockGloomwispVine.TripleShape.MIDDLE);
+				}
 				paulevs.betternether.world.WorldUtils.setBlockState(world, q, state, 18);
 			}
 		}
@@ -1428,6 +1508,20 @@ public final class FeatureGenerator
 			if (property.getName().equals("bottom") && property instanceof net.minecraft.block.properties.PropertyBool)
 			{
 				return state.withProperty((net.minecraft.block.properties.PropertyBool) property, bottom);
+			}
+		}
+		return state;
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static IBlockState setShape(IBlockState state, BlockGloomwispVine.TripleShape shape)
+	{
+		for (IProperty property : state.getPropertyKeys())
+		{
+			if (property.getName().equals("shape") && property instanceof PropertyEnum
+					&& ((PropertyEnum) property).getValueClass() == BlockGloomwispVine.TripleShape.class)
+			{
+				return state.withProperty(property, shape);
 			}
 		}
 		return state;
@@ -1674,22 +1768,21 @@ public final class FeatureGenerator
 
 	private static void placeTerracottaClump(World world, BlockPos pos, Random random, boolean ceiling)
 	{
-		placeClump(world, pos, random, GLAZED_BLACK.getBlock(), BASALT, ceiling);
+		placeClump(world, pos, random, GLAZED_BLACK, BASALT, ceiling);
 	}
 
 	private static void patchTerracottaClump(World world, BlockPos base, Random random, boolean ceiling)
 	{
-		BlockPos origin = base.add(random.nextInt(7) - 3, 0, random.nextInt(7) - 3);
-		placeClump(world, origin, random, GLAZED_BLACK.getBlock(), BASALT, ceiling);
+		placeClump(world, base, random, GLAZED_BLACK, BASALT, ceiling);
 	}
 
 	private static void patchBoneClump(World world, BlockPos base, Random random)
 	{
 		BlockPos origin = base.add(random.nextInt(7) - 3, 0, random.nextInt(7) - 3);
-		placeClump(world, origin, random, Blocks.BONE_BLOCK, null, false);
+		placeClump(world, origin, random, Blocks.BONE_BLOCK.getDefaultState(), null, false);
 	}
 
-	private static void placeClump(World world, BlockPos center, Random random, Block fill, Block replaceOnly, boolean ceiling)
+	private static void placeClump(World world, BlockPos center, Random random, IBlockState fill, Block replaceOnly, boolean ceiling)
 	{
 		int radius = 3 + random.nextInt(2);
 		float height = 0.8F + random.nextFloat() * 0.7F;
@@ -1711,11 +1804,11 @@ public final class FeatureGenerator
 				int dy = (int) Math.round(height * (1.0D - dist / radius) * 2.0D);
 				for (int d = 0; d <= dy; d++)
 				{
-					BlockPos p = center.add(dx, ceiling ? d : -d, dz);
+					BlockPos p = center.add(dx, -d, dz);
 					Block current = paulevs.betternether.world.WorldUtils.getBlockState(world, p).getBlock();
 					if (replaceOnly == null ? isTerrain(current) : current == replaceOnly)
 					{
-						paulevs.betternether.world.WorldUtils.setBlockState(world, p, fill.getDefaultState(), 18);
+						paulevs.betternether.world.WorldUtils.setBlockState(world, p, fill, 18);
 					}
 				}
 			}
