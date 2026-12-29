@@ -137,7 +137,6 @@ public final class FeatureGenerator
 	private static final Block SCULK = modern("retrofuturethewildupdate:sculk");
 	private static final Block SCULK_VEIN = modern("retrofuturethewildupdate:sculk_vein");
 	private static final Block SCULK_CATALYST = modern("retrofuturethewildupdate:sculk_catalyst");
-	private static final Block SCULK_SENSOR = modern("retrofuturethewildupdate:sculk_sensor");
 	private static final Block SCULK_SHRIEKER = modern("retrofuturethewildupdate:sculk_shrieker");
 	private static final Block SOUL_SOIL = modern("retrofuturenetherupdate:soul_soil");
 	private static final Block CRIMSON_NYLIUM = modern("retrofuturenetherupdate:crimson_nylium");
@@ -969,7 +968,7 @@ public final class FeatureGenerator
 		}
 		if ("patch_basalt_stalagmite".equals(id) || "patch_basalt_stalagmite_sparse".equals(id))
 		{
-			patchPillar(world, pos, random, def, DecorBlocksRegister.BASALT_STALACTITE, true, 3, 9, 0);
+			patchPillar(world, pos, random, def, DecorBlocksRegister.BASALT_STALACTITE, true, 3, 9, 3);
 			return;
 		}
 		if ("patch_blackstone_stalagmite_on_ground".equals(id))
@@ -1083,7 +1082,7 @@ public final class FeatureGenerator
 		// Vegetation patches
 		if (id.startsWith("vegetation_"))
 		{
-			placeVegetation(id, world, ground, pos, random, def);
+			placeVegetation(id, world, pos, random, def);
 			return;
 		}
 	}
@@ -1123,7 +1122,7 @@ public final class FeatureGenerator
 		}
 		if ("patch_basalt_stalactite".equals(id) || "patch_basalt_stalactite_sparse".equals(id))
 		{
-			patchPillar(world, pos, random, def, DecorBlocksRegister.BASALT_STALACTITE, false, 4, 11, 0);
+			patchPillar(world, pos, random, def, DecorBlocksRegister.BASALT_STALACTITE, false, 4, 11, 3);
 			return;
 		}
 		if ("patch_blackstone_stalactite_on_ceil".equals(id))
@@ -1241,7 +1240,7 @@ public final class FeatureGenerator
 					}
 					else
 					{
-						block = VinesPlantsBlocksRegister.JUNGLE_PLANT;
+						block = PlantsBlocksRegister.JUNGLE_MOSS;
 					}
 					placeFacing(w, p, block, dir);
 				}
@@ -1431,22 +1430,21 @@ public final class FeatureGenerator
 			{
 				valid = gb == BASALT || paulevs.betternether.world.WorldUtils.getBlockState(world, ground).equals(GLAZED_BLACK);
 			}
+			else if (groundKind == 3)
+			{
+				valid = isTerrain(gb) || gb == BASALT;
+			}
 			else
 			{
-				valid = gb == Blocks.BONE_BLOCK;
+				valid = gb == Blocks.BONE_BLOCK || gb == BlocksRegister.BLOCK_BONE;
 			}
 			if (!valid)
 			{
 				continue;
 			}
-			// High-version wover:pillar uses min_height 0 for all stalactite/stalagmite
-			// features: sample max_height (biased_to_bottom), then a height in [0, max].
-			int maxHeight = biasedToBottom(random, minH, maxH);
-			int height = random.nextInt(maxHeight + 1);
-			if (height <= 0)
-			{
-				continue;
-			}
+			// High-version wover:pillar samples max_height directly (min_height is only
+			// a lower clamp, default 0).
+			int height = biasedToBottom(random, minH, maxH);
 			boolean blocked = false;
 			for (int h = 0; h < height; h++)
 			{
@@ -1536,11 +1534,6 @@ public final class FeatureGenerator
 			}
 			setIfAir(world, p, plant.getDefaultState());
 		}
-	}
-
-	private static void placeCeilingPlant(World world, BlockPos pos, Random random, Def def, Block plant)
-	{
-		patchCeilingPlant(world, pos, random, def, plant);
 	}
 
 	// ------------------------------------------------------------------
@@ -1781,80 +1774,6 @@ public final class FeatureGenerator
 		}
 	}
 
-	private static void placeLeafBush(World world, BlockPos pos, Random random, String id)
-	{
-		Block leaves;
-		Block bark;
-		float radius;
-		if ("patch_rubeus_bush".equals(id))
-		{
-			leaves = PlantsBlocksRegister.RUBEUS_LEAVES;
-			bark = named("rubeus_bark");
-			radius = random.nextFloat() * 3F + 1F;
-		}
-		else if ("patch_sakura_bush".equals(id))
-		{
-			leaves = PlantsBlocksRegister.NETHER_SAKURA_LEAVES;
-			bark = named("nether_sakura_bark");
-			radius = random.nextFloat() * 1.5F + 0.5F;
-		}
-		else
-		{
-			leaves = PlantsBlocksRegister.WILLOW_LEAVES;
-			bark = named("willow_bark");
-			radius = random.nextFloat() * 2F + 0.5F;
-		}
-		if (leaves == null || leaves == Blocks.AIR)
-		{
-			return;
-		}
-		if (!isAir(world, pos) || !isAir(world, pos.up()) || !isAir(world, pos.up(15)))
-		{
-			return;
-		}
-		int count = (int) radius;
-		for (int i = 0; i < count; i++)
-		{
-			float fr = radius - i;
-			int ir = (int) Math.ceil(fr);
-			float r2 = fr * fr;
-			for (int x = pos.getX() - ir; x < pos.getX() + ir; x++)
-			{
-				int sqx = x - pos.getX();
-				sqx *= sqx;
-				for (int z = pos.getZ() - ir; z < pos.getZ() + ir; z++)
-				{
-					int sqz = z - pos.getZ();
-					sqz *= sqz;
-					if (sqx + sqz < r2 + random.nextFloat() * radius)
-					{
-						BlockPos p = new BlockPos(x, pos.getY() + i, z);
-						if (isAir(world, p))
-						{
-							paulevs.betternether.world.WorldUtils.setBlockState(world, p, leaves.getDefaultState(), 18);
-						}
-					}
-				}
-			}
-		}
-		if (bark != null && bark != Blocks.AIR)
-		{
-			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, bark.getDefaultState(), 18);
-		}
-		else
-		{
-			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, leaves.getDefaultState(), 18);
-		}
-		for (EnumFacing dir : new EnumFacing[] { EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.EAST, EnumFacing.WEST })
-		{
-			BlockPos p = pos.offset(dir);
-			if (isAir(world, p))
-			{
-				paulevs.betternether.world.WorldUtils.setBlockState(world, p, leaves.getDefaultState(), 18);
-			}
-		}
-	}
-
 	private static void placeBones(World world, BlockPos pos, Random random, boolean jungle)
 	{
 		String[] templates = jungle
@@ -1870,11 +1789,6 @@ public final class FeatureGenerator
 		TreeGenerator.placeNBT(world, ground, random,
 				"upside_down_tree_fallen", "upside_down_tree_needle", "upside_down_tree_root",
 				"upside_down_tree_stump", "upside_down_tree_small_branch");
-	}
-
-	private static void placeTerracottaClump(World world, BlockPos pos, Random random, boolean ceiling)
-	{
-		placeClump(world, pos, random, GLAZED_BLACK, BASALT, ceiling);
 	}
 
 	private static void patchTerracottaClump(World world, BlockPos base, Random random, boolean ceiling)
@@ -2282,14 +2196,16 @@ public final class FeatureGenerator
 	// Vegetation
 	// ------------------------------------------------------------------
 
-	private static void placeVegetation(String id, World world, BlockPos ground, BlockPos pos, Random random, Def def)
+	private static void placeVegetation(String id, World world, BlockPos pos, Random random, Def def)
 	{
-		Surface inner;
-		if ("vegetation_mushroom_forrest".equals(id) || "vegetation_mushroom_forrest_edge".equals(id))
+		if ("vegetation_mushroom_forrest".equals(id) || "vegetation_mushroom_forrest_edge".equals(id)
+				|| "vegetation_nether_poor_grassland".equals(id))
 		{
-			inner = Surface.MYCELIUM;
+			placeSelectorVegetation(id, world, pos, random);
+			return;
 		}
-		else if ("vegetation_crimson_glowing_woods".equals(id) || "vegetation_old_warped_woods".equals(id))
+		Surface inner;
+		if ("vegetation_crimson_glowing_woods".equals(id) || "vegetation_old_warped_woods".equals(id))
 		{
 			inner = Surface.NYLIUM;
 		}
@@ -2339,11 +2255,11 @@ public final class FeatureGenerator
 			{
 				continue;
 			}
-			placeVegetationEntry(id, world, g, p, random);
+			placeVegetationEntry(id, world, p, random);
 		}
 	}
 
-	private static void placeVegetationEntry(String id, World world, BlockPos ground, BlockPos pos, Random random)
+	private static void placeVegetationEntry(String id, World world, BlockPos pos, Random random)
 	{
 		if ("vegetation_crimson_glowing_woods".equals(id))
 		{
@@ -2361,74 +2277,12 @@ public final class FeatureGenerator
 				placeWartSeed(world, pos, random);
 			}
 		}
-		else if ("vegetation_mushroom_forrest".equals(id) || "vegetation_mushroom_forrest_edge".equals(id))
-		{
-			float roll = random.nextFloat();
-			if (roll < 0.2739726F)
-			{
-				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_GRAY_MOLD }, new int[] { 1 });
-			}
-			else if (roll < 0.5205479F)
-			{
-				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_RED_MOLD }, new int[] { 1 });
-			}
-			else if (roll < 0.6575343F)
-			{
-				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_ORANGE_MUSHROOM }, new int[] { 1 });
-			}
-			else if (roll < 0.7397261F)
-			{
-				placeWeighted(world, pos, random, new Block[] { Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM }, new int[] { 1, 1 });
-			}
-			else if (roll < 0.8493151F)
-			{
-				placeWeighted(world, pos, random, new Block[] { CRIMSON_FUNGUS }, new int[] { 1 });
-			}
-			else if (roll < 0.9589041F)
-			{
-				placeWeighted(world, pos, random, new Block[] { WARPED_FUNGUS }, new int[] { 1 });
-			}
-			else
-			{
-				placeWeighted(world, pos, random,
-						new Block[] { PlantsBlocksRegister.SEPIA_BONE_GRASS, PlantsBlocksRegister.BONE_GRASS, VinesPlantsBlocksRegister.JUNGLE_PLANT },
-						new int[] { 1, 1, 1 });
-			}
-		}
 		else if ("vegetation_nether_grasslands".equals(id))
 		{
 			placeWeighted(world, pos, random,
 					new Block[] { BlocksRegister.BLOCK_MAGMA_FLOWER, BlocksRegister.BLOCK_INK_BUSH, Blocks.NETHER_WART,
 							BlocksRegister.BLOCK_NETHER_GRASS, BlocksRegister.BLOCK_BLACK_APPLE, BlocksRegister.BLOCK_WART_SEED },
 					new int[] { 28, 80, 40, 200, 48, 60 });
-		}
-		else if ("vegetation_nether_poor_grassland".equals(id))
-		{
-			float roll = random.nextFloat();
-			if (roll < 0.07017544F)
-			{
-				placeWeighted(world, pos, random, new Block[] { Blocks.NETHER_WART }, new int[] { 1 });
-			}
-			else if (roll < 0.28070176F)
-			{
-				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_MAGMA_FLOWER }, new int[] { 1 });
-			}
-			else if (roll < 0.63157896F)
-			{
-				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_NETHER_GRASS }, new int[] { 1 });
-			}
-			else if (roll < 0.77192984F)
-			{
-				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_INK_BUSH }, new int[] { 1 });
-			}
-			else if (roll < 0.8596491F)
-			{
-				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_BLACK_APPLE }, new int[] { 1 });
-			}
-			else
-			{
-				placeWeighted(world, pos, random, new Block[] { BlocksRegister.BLOCK_WART_SEED }, new int[] { 1 });
-			}
 		}
 		else if ("vegetation_nether_jungle".equals(id))
 		{
@@ -2471,8 +2325,8 @@ public final class FeatureGenerator
 		else if ("vegetation_bone_reef".equals(id))
 		{
 			placeWeighted(world, pos, random,
-					new Block[] { PlantsBlocksRegister.BONE_GRASS, PlantsBlocksRegister.FEATHER_FERN, Blocks.AIR },
-					new int[] { 180, 5, 15 });
+					new Block[] { PlantsBlocksRegister.BONE_GRASS, PlantsBlocksRegister.FEATHER_FERN },
+					new int[] { 180, 20 });
 		}
 		else if ("vegetation_sulfuric_bone_reef".equals(id))
 		{
@@ -2534,41 +2388,114 @@ public final class FeatureGenerator
 		{
 			return;
 		}
-		if (selected == BlocksRegister.BLOCK_EGG_PLANT)
-		{
-			BNWorldGenerator.eggPlantGen.generate(world, pos, random);
-		}
-		else if (selected == BlocksRegister.BLOCK_INK_BUSH)
-		{
-			BNWorldGenerator.inkBushGen.generate(world, pos, random);
-		}
-		else if (selected == BlocksRegister.BLOCK_BLACK_APPLE)
-		{
-			BNWorldGenerator.blackAppleGen.generate(world, pos, random);
-		}
-		else if (selected == BlocksRegister.BLOCK_MAGMA_FLOWER)
-		{
-			BNWorldGenerator.magmaFlowerGen.generate(world, pos, random);
-		}
-		else if (selected == BlocksRegister.BLOCK_ORANGE_MUSHROOM)
-		{
-			BNWorldGenerator.orangeMushroomGen.generate(world, pos, random);
-		}
-		else if (selected == BlocksRegister.BLOCK_RED_MOLD)
-		{
-			BNWorldGenerator.redMoldGen.generate(world, pos, random);
-		}
-		else if (selected == BlocksRegister.BLOCK_GRAY_MOLD)
-		{
-			BNWorldGenerator.grayMoldGen.generate(world, pos, random);
-		}
-		else if (selected == BlocksRegister.BLOCK_WART_SEED)
+		if (selected == BlocksRegister.BLOCK_WART_SEED)
 		{
 			placeWartSeed(world, pos, random);
 		}
 		else
 		{
+			// 26.3 vegetation features place a single block per patch attempt;
+			// aged plants pick age 0..3 uniformly (old structure generators created clusters).
 			setIfAir(world, pos, randomAgeState(selected, random));
+		}
+	}
+
+	private static void placeSelectorVegetation(String id, World world, BlockPos pos, Random random)
+	{
+		if ("vegetation_mushroom_forrest".equals(id) || "vegetation_mushroom_forrest_edge".equals(id))
+		{
+			if (random.nextFloat() < 0.2739726F)
+			{
+				patchSpecies(world, pos, random, 140, 8, 3, Surface.MYCELIUM,
+						new Block[] { BlocksRegister.BLOCK_GRAY_MOLD }, new int[] { 1 });
+			}
+			else if (random.nextFloat() < 0.24657534F)
+			{
+				patchSpecies(world, pos, random, 96, 7, 3, Surface.MYCELIUM,
+						new Block[] { BlocksRegister.BLOCK_RED_MOLD }, new int[] { 1 });
+			}
+			else if (random.nextFloat() < 0.1369863F)
+			{
+				patchSpecies(world, pos, random, 96, 7, 3, Surface.MYCELIUM,
+						new Block[] { BlocksRegister.BLOCK_ORANGE_MUSHROOM }, new int[] { 1 });
+			}
+			else if (random.nextFloat() < 0.08219178F)
+			{
+				patchSpecies(world, pos, random, 96, 7, 6, Surface.MYCELIUM,
+						new Block[] { Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM }, new int[] { 1, 1 });
+			}
+			else if (random.nextFloat() < 0.10958904F)
+			{
+				patchSpecies(world, pos, random, 96, 7, 6, Surface.MYCELIUM,
+						new Block[] { CRIMSON_FUNGUS }, new int[] { 1 });
+			}
+			else if (random.nextFloat() < 0.10958904F)
+			{
+				patchSpecies(world, pos, random, 96, 7, 6, Surface.MYCELIUM,
+						new Block[] { WARPED_FUNGUS }, new int[] { 1 });
+			}
+			else
+			{
+				patchSpecies(world, pos, random, 96, 7, 6, Surface.MYCELIUM,
+						new Block[] { PlantsBlocksRegister.SEPIA_BONE_GRASS, PlantsBlocksRegister.BONE_GRASS,
+								VinesPlantsBlocksRegister.JUNGLE_PLANT },
+						new int[] { 1, 1, 1 });
+			}
+		}
+		else if ("vegetation_nether_poor_grassland".equals(id))
+		{
+			if (random.nextFloat() < 0.07017544F)
+			{
+				patchSpecies(world, pos, random, 96, 7, 3, Surface.TERRAIN,
+						new Block[] { Blocks.NETHER_WART }, new int[] { 1 });
+			}
+			else if (random.nextFloat() < 0.21052632F)
+			{
+				patchSpecies(world, pos, random, 96, 7, 3, Surface.TERRAIN,
+						new Block[] { BlocksRegister.BLOCK_MAGMA_FLOWER }, new int[] { 1 });
+			}
+			else if (random.nextFloat() < 0.3508772F)
+			{
+				patchSpecies(world, pos, random, 96, 7, 3, Surface.TERRAIN,
+						new Block[] { BlocksRegister.BLOCK_NETHER_GRASS }, new int[] { 1 });
+			}
+			else if (random.nextFloat() < 0.14035088F)
+			{
+				patchSpecies(world, pos, random, 96, 7, 3, Surface.TERRAIN,
+						new Block[] { BlocksRegister.BLOCK_INK_BUSH }, new int[] { 1 });
+			}
+			else if (random.nextFloat() < 0.0877193F)
+			{
+				patchSpecies(world, pos, random, 96, 7, 3, Surface.TERRAIN,
+						new Block[] { BlocksRegister.BLOCK_BLACK_APPLE }, new int[] { 1 });
+			}
+			else
+			{
+				patchSpecies(world, pos, random, 96, 7, 3, Surface.TERRAIN,
+						new Block[] { BlocksRegister.BLOCK_WART_SEED }, new int[] { 1 });
+			}
+		}
+	}
+
+	private static void patchSpecies(World world, BlockPos base, Random random, int tries, int xz, int y,
+			Surface inner, Block[] blocks, int[] weights)
+	{
+		for (int i = 0; i < tries; i++)
+		{
+			int dx = trapezoid(random, xz);
+			int dy = trapezoid(random, y);
+			int dz = trapezoid(random, xz);
+			BlockPos p = base.add(dx, dy, dz);
+			if (!isAir(world, p))
+			{
+				continue;
+			}
+			BlockPos g = p.down();
+			if (!matchesSurface(world, g, inner))
+			{
+				continue;
+			}
+			placeWeighted(world, p, random, blocks, weights);
 		}
 	}
 
@@ -2817,19 +2744,6 @@ public final class FeatureGenerator
 			}
 		}
 		return false;
-	}
-
-	private static BlockPos findFloorBelow(World world, BlockPos pos)
-	{
-		for (int y = pos.getY(); y >= MIN_Y; y--)
-		{
-			BlockPos p = new BlockPos(pos.getX(), y, pos.getZ());
-			if (isSolid(paulevs.betternether.world.WorldUtils.getBlockState(world, p)) && isAir(world, p.up()))
-			{
-				return p;
-			}
-		}
-		return null;
 	}
 
 	private static int biasedToBottom(Random random, int min, int max)
