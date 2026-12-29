@@ -154,4 +154,16 @@ public class BlockBHComposter extends Block
 		}
 		return 0.0F;
 	}
+
+	@Override
+	public boolean isOpaqueCube(IBlockState state)
+	{
+		return false;
+	}
+
+	@Override
+	public boolean isFullCube(IBlockState state)
+	{
+		return false;
+	}
 }

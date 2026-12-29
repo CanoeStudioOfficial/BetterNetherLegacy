@@ -52,6 +52,24 @@ public class BlockGloomsculkGeode extends Block
 	}
 
 	@Override
+	public boolean isOpaqueCube(IBlockState state)
+	{
+		return false;
+	}
+
+	@Override
+	public boolean isFullCube(IBlockState state)
+	{
+		return false;
+	}
+
+	@Override
+	public float getAmbientOcclusionLightValue(IBlockState state)
+	{
+		return 1.0F;
+	}
+
+	@Override
 	public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
 	{
 		// Silk Touch drops are handled by vanilla harvestBlock via getSilkTouchDrop; no other drop.

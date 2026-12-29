@@ -109,8 +109,7 @@
                         14,
                         8
                     ],
-                    "texture": "#stem",
-                    "cullface": "up"
+                    "texture": "#stem"
                 },
                 "north": {
                     "uv": [
@@ -180,8 +179,7 @@
                         13,
                         13
                     ],
-                    "texture": "#stem",
-                    "cullface": "up"
+                    "texture": "#stem"
                 },
                 "south": {
                     "uv": [
@@ -242,8 +240,7 @@
                         9,
                         8
                     ],
-                    "texture": "#stem",
-                    "cullface": "up"
+                    "texture": "#stem"
                 },
                 "north": {
                     "uv": [
@@ -313,8 +310,7 @@
                         9,
                         14
                     ],
-                    "texture": "#stem",
-                    "cullface": "up"
+                    "texture": "#stem"
                 },
                 "north": {
                     "uv": [
@@ -384,8 +380,7 @@
                         7,
                         16
                     ],
-                    "texture": "#stem",
-                    "cullface": "up"
+                    "texture": "#stem"
                 },
                 "south": {
                     "uv": [
@@ -447,8 +442,7 @@
                         3,
                         13
                     ],
-                    "texture": "#stem",
-                    "cullface": "up"
+                    "texture": "#stem"
                 },
                 "north": {
                     "uv": [
@@ -510,8 +504,7 @@
                         5,
                         4
                     ],
-                    "texture": "#stem",
-                    "cullface": "up"
+                    "texture": "#stem"
                 },
                 "north": {
                     "uv": [
@@ -581,8 +574,7 @@
                         14,
                         14
                     ],
-                    "texture": "#stem",
-                    "cullface": "up"
+                    "texture": "#stem"
                 },
                 "north": {
                     "uv": [
@@ -652,8 +644,7 @@
                         13,
                         3
                     ],
-                    "texture": "#stem",
-                    "cullface": "up"
+                    "texture": "#stem"
                 },
                 "north": {
                     "uv": [
@@ -715,8 +706,7 @@
                         15,
                         7
                     ],
-                    "texture": "#stem",
-                    "cullface": "up"
+                    "texture": "#stem"
                 },
                 "north": {
                     "uv": [

@@ -11,6 +11,7 @@ public class TileEntityRegister
 		registerTE("cincinnasite_forge", TileEntityForge.class);
 		registerTE("netherrack_furnace", TileEntityNetherrackFurnace.class);
 		registerTE("universal_chest", TileEntityChestUniversal.class);
+		registerTE("bh_chest", TileEntityBHChest.class);
 	}
 	
 	private static void registerTE(String name, Class<? extends TileEntity> te)

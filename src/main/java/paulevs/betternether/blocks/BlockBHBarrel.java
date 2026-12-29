@@ -21,6 +21,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import paulevs.betternether.BetterNether;
+import paulevs.betternether.tileentities.TileEntityBHChest;
 
 public class BlockBHBarrel extends Block implements ITileEntityProvider
 {
@@ -80,7 +81,7 @@ public class BlockBHBarrel extends Block implements ITileEntityProvider
 	@Override
 	public TileEntity createNewTileEntity(World worldIn, int meta)
 	{
-		return new TileEntityChest();
+		return new TileEntityBHChest();
 	}
 
 	@Override

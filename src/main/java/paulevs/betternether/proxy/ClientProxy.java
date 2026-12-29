@@ -20,11 +20,13 @@ import paulevs.betternether.blocks.StructuresBlocksRegister;
 import paulevs.betternether.blocks.StalagnateWartBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.blocks.WoodsBlocksRegister;
+import paulevs.betternether.client.EmptyTileEntityRenderer;
 import paulevs.betternether.client.particle.ObsidianParticleSprites;
 import paulevs.betternether.entities.render.EntityRenderRegister;
 import paulevs.betternether.items.ItemsRegister;
 import paulevs.betternether.items.BoatsRegister;
 import paulevs.betternether.items.EquipmentRegister;
+import paulevs.betternether.tileentities.TileEntityBHChest;
 import paulevs.betternether.tileentities.TileEntityBHSign;
 
 public class ClientProxy extends CommonProxy
@@ -38,6 +40,7 @@ public class ClientProxy extends CommonProxy
 		MinecraftForge.EVENT_BUS.register(EquipmentRegister.class);
 		EntityRenderRegister.register();
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHSign.class, new WoodSignRenderer());
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHChest.class, new EmptyTileEntityRenderer());
 	}
 
 	@Override

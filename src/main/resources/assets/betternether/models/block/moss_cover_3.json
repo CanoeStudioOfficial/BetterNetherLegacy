@@ -1,73 +1,69 @@
 {
-    "textures":  {
-                     "particle":  "betternether:blocks/moss_top",
-                     "texture":  "betternether:blocks/moss_side",
-                     "top":  "betternether:blocks/moss_top"
-                 },
-    "elements":  [
-                     {
-                         "__comment":  "Box1",
-                         "from":  [
-                                      -0.02,
-                                      -9,
-                                      -0.02
-                                  ],
-                         "to":  [
-                                    16.02,
-                                    1,
-                                    16.02
-                                ],
-                         "faces":  {
-                                       "up":  {
-                                                  "uv":  [
-                                                             0,
-                                                             0,
-                                                             16,
-                                                             16
-                                                         ],
-                                                  "texture":  "#top"
-                                              },
-                                       "north":  {
-                                                     "uv":  [
-                                                                16,
-                                                                0,
-                                                                0,
-                                                                10
-                                                            ],
-                                                     "texture":  "#texture",
-                                                     "cullface":  "north"
-                                                 },
-                                       "south":  {
-                                                     "uv":  [
-                                                                16,
-                                                                0,
-                                                                0,
-                                                                10
-                                                            ],
-                                                     "texture":  "#texture",
-                                                     "cullface":  "south"
-                                                 },
-                                       "west":  {
-                                                    "uv":  [
-                                                               16,
-                                                               0,
-                                                               0,
-                                                               10
-                                                           ],
-                                                    "texture":  "#texture",
-                                                    "cullface":  "west"
-                                                },
-                                       "east":  {
-                                                    "uv":  [
-                                                               16,
-                                                               0,
-                                                               0,
-                                                               10
-                                                           ],
-                                                    "texture":  "#texture",
-                                                    "cullface":  "east"
-                                                }
-                                   }
-                     }
-                 ]
+    "textures": {
+        "particle": "betternether:blocks/moss_top",
+        "texture": "betternether:blocks/moss_side",
+        "top": "betternether:blocks/moss_top"
+    },
+    "elements": [
+        {
+            "__comment": "Box1",
+            "from": [
+                -0.02,
+                -9,
+                -0.02
+            ],
+            "to": [
+                16.02,
+                1,
+                16.02
+            ],
+            "faces": {
+                "up": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "texture": "#top"
+                },
+                "north": {
+                    "uv": [
+                        16,
+                        0,
+                        0,
+                        10
+                    ],
+                    "texture": "#texture"
+                },
+                "south": {
+                    "uv": [
+                        16,
+                        0,
+                        0,
+                        10
+                    ],
+                    "texture": "#texture"
+                },
+                "west": {
+                    "uv": [
+                        16,
+                        0,
+                        0,
+                        10
+                    ],
+                    "texture": "#texture"
+                },
+                "east": {
+                    "uv": [
+                        16,
+                        0,
+                        0,
+                        10
+                    ],
+                    "texture": "#texture"
+                }
+            }
+        }
+    ]
 }

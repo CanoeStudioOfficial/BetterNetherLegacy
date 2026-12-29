@@ -91,4 +91,10 @@ public class BlockBHShelf extends BlockBHHorizontal implements ITileEntityProvid
 		TileEntity te = worldIn.getTileEntity(pos);
 		return te instanceof TileEntityBHShelf ? ((TileEntityBHShelf) te).getFilledSlots() : 0;
 	}
+
+	@Override
+	public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
+	{
+		return true;
+	}
 }

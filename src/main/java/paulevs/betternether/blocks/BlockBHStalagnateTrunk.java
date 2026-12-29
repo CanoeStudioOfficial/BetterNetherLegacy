@@ -13,6 +13,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
@@ -22,6 +23,7 @@ import paulevs.betternether.BetterNether;
 public class BlockBHStalagnateTrunk extends Block
 {
 	public static final PropertyEnum<BlockBHGiantMold.TripleShape> SHAPE = BlockBHGiantMold.SHAPE;
+	private static final AxisAlignedBB TRUNK_BOX = new AxisAlignedBB(0.3125D, 0.0D, 0.3125D, 0.6875D, 1.0D, 0.6875D);
 
 	public BlockBHStalagnateTrunk(String name)
 	{
@@ -73,6 +75,24 @@ public class BlockBHStalagnateTrunk extends Block
 
 	@Override
 	public boolean canDropFromExplosion(Explosion explosionIn)
+	{
+		return false;
+	}
+
+	@Override
+	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
+	{
+		return TRUNK_BOX;
+	}
+
+	@Override
+	public boolean isOpaqueCube(IBlockState state)
+	{
+		return false;
+	}
+
+	@Override
+	public boolean isFullCube(IBlockState state)
 	{
 		return false;
 	}
