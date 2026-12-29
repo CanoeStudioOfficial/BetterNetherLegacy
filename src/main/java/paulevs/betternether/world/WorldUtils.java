@@ -1,25 +1,60 @@
 package paulevs.betternether.world;
 
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 /**
- * Isolates World/IChunk.setBlockState calls from Nether API's legacy BetterNether ASM
- * transformer, which rewrites every setBlockState call in the biomes and structures.plants
- * packages and corrupts the already-3-argument calls used by this port.
+ * Safe world access helpers for world generation. They never load/populate
+ * neighbouring chunks and always skip observer/neighbour updates (flag 18).
  */
 public final class WorldUtils
 {
 	private WorldUtils() {}
 
+	public static IBlockState getBlockState(World world, BlockPos pos)
+	{
+		if (!world.isBlockLoaded(pos))
+		{
+			return Blocks.AIR.getDefaultState();
+		}
+		return world.getBlockState(pos);
+	}
+
+	public static IBlockState getBlockState(net.minecraft.world.IBlockAccess access, BlockPos pos)
+	{
+		if (access instanceof World)
+		{
+			return getBlockState((World) access, pos);
+		}
+		return access.getBlockState(pos);
+	}
+
+	public static boolean isAirBlock(World world, BlockPos pos)
+	{
+		if (!world.isBlockLoaded(pos))
+		{
+			return false;
+		}
+		return world.isAirBlock(pos);
+	}
+
 	public static boolean setBlockState(World world, BlockPos pos, IBlockState state)
 	{
-		return world.setBlockState(pos, state);
+		if (!world.isBlockLoaded(pos))
+		{
+			return false;
+		}
+		return world.setBlockState(pos, state, 18);
 	}
 
 	public static boolean setBlockState(World world, BlockPos pos, IBlockState state, int flags)
 	{
-		return world.setBlockState(pos, state, flags);
+		if (!world.isBlockLoaded(pos))
+		{
+			return false;
+		}
+		return world.setBlockState(pos, state, 18);
 	}
 }

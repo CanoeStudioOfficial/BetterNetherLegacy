@@ -188,7 +188,7 @@ public class ConfigurableNetherBiome extends NetherBiome
 	@Override
 	public void genSurfColumn(World world, BlockPos pos, Random random)
 	{
-		IBlockState current = world.getBlockState(pos);
+		IBlockState current = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 		if (!canReplaceSurface(current.getBlock()))
 		{
 			return;
@@ -217,7 +217,7 @@ public class ConfigurableNetherBiome extends NetherBiome
 			for (int i = 1; i < this.surfaceDepth; i++)
 			{
 				BlockPos below = pos.down(i);
-				if (below.getY() > 0 && canReplaceSurface(world.getBlockState(below).getBlock()))
+				if (below.getY() > 0 && canReplaceSurface(paulevs.betternether.world.WorldUtils.getBlockState(world, below).getBlock()))
 				{
 					WorldUtils.setBlockState(world, below, this.subsurface, 2);
 				}
@@ -232,7 +232,7 @@ public class ConfigurableNetherBiome extends NetherBiome
 		{
 			return;
 		}
-		if (!canReplaceSurface(world.getBlockState(pos).getBlock()))
+		if (!canReplaceSurface(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock()))
 		{
 			return;
 		}

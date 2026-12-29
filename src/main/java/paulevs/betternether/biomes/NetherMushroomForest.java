@@ -32,7 +32,7 @@ public class NetherMushroomForest extends NetherBiome
 	@Override
 	public void genFloorObjects(World world, BlockPos pos, Random random)
 	{
-		if (random.nextFloat() <= plantDensity && world.getBlockState(pos).getBlock() == BlocksRegister.BLOCK_NETHER_MYCELIUM || world.getBlockState(pos).getBlock() == Blocks.MYCELIUM)
+		if (random.nextFloat() <= plantDensity && paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == BlocksRegister.BLOCK_NETHER_MYCELIUM || paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == Blocks.MYCELIUM)
 		{
 			if (BNWorldGenerator.hasRedMushroomGen && random.nextInt(7) == 0)
 				BNWorldGenerator.redMushroomGen.generate(world, pos, random);
@@ -55,7 +55,7 @@ public class NetherMushroomForest extends NetherBiome
 	@Override
 	public void genWallObjects(World world, BlockPos origin, BlockPos pos, Random random)
 	{
-		if (random.nextFloat() <= plantDensity && BNWorldGenerator.hasLucisGen && random.nextInt(4) == 0 && ConfigLoader.isTerrain(world.getBlockState(origin).getBlock()))
+		if (random.nextFloat() <= plantDensity && BNWorldGenerator.hasLucisGen && random.nextInt(4) == 0 && ConfigLoader.isTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, origin).getBlock()))
 			BNWorldGenerator.lucisGen.generate(world, pos, random);
 	}
 }

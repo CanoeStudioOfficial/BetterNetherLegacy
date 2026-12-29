@@ -23,20 +23,20 @@ public class StructureLucis implements IStructure {
 		IBlockState corner = BlocksRegister.BLOCK_LUCIS_MUSHROOM.getDefaultState().withProperty(BlockLucisMushroom.SHAPE, BlockLucisMushroom.EnumShape.CORNER);
 
 		if (random.nextInt(3) == 0) {
-			if (world.isAirBlock(pos))
+			if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos))
 				WorldUtils.setBlockState(world, pos, center);
 
 			Map<EnumFacing, BlockLucisMushroom.EnumDir> facingMapping = createFacingMapping();
 
 			for (EnumFacing facing : EnumFacing.HORIZONTALS) {
 				BlockPos offsetPos = pos.offset(facing);
-				if (world.isAirBlock(offsetPos))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, offsetPos))
 					WorldUtils.setBlockState(world, offsetPos, side.withProperty(BlockLucisMushroom.FACING, facingMapping.get(facing)));
 			}
 
 			for (EnumFacing cornerFacing : EnumFacing.HORIZONTALS) {
 				BlockPos offsetPos = pos.offset(cornerFacing).offset(cornerFacing.rotateY());
-				if (world.isAirBlock(offsetPos))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, offsetPos))
 					WorldUtils.setBlockState(world, offsetPos, corner.withProperty(BlockLucisMushroom.FACING, facingMapping.get(cornerFacing.getOpposite())));
 			}
 
@@ -46,7 +46,7 @@ public class StructureLucis implements IStructure {
 
 			for (EnumFacing facing : EnumFacing.HORIZONTALS) {
 				BlockPos offsetPos = pos.offset(facing);
-				if (world.getBlockState(offsetPos).isFullBlock()) {
+				if (paulevs.betternether.world.WorldUtils.getBlockState(world, offsetPos).isFullBlock()) {
 					pos = offsetPos;
 					offset = true;
 					offsetFacing = facing;
@@ -61,7 +61,7 @@ public class StructureLucis implements IStructure {
 
 			for (EnumFacing cornerFacing : EnumFacing.HORIZONTALS) {
 				BlockPos offsetPos = pos.offset(cornerFacing.rotateYCCW());
-				if (world.isAirBlock(offsetPos))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, offsetPos))
 					WorldUtils.setBlockState(world, offsetPos, corner.withProperty(BlockLucisMushroom.FACING, cornerFacingMapping.get(cornerFacing.getOpposite())));
 			}
 		}

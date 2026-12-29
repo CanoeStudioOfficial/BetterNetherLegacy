@@ -72,7 +72,7 @@ public class NetherSakuraFeature {
                                 updateSDFFrom(context.POS, context);
                             }
                         }
-                        if (isTreeLog(world.getBlockState(context.POS).getBlock())) {
+                        if (isTreeLog(paulevs.betternether.world.WorldUtils.getBlockState(world, context.POS).getBlock())) {
                             TreeFeatureSupport.setWithUpdate(
                                     world,
                                     context.POS,
@@ -116,7 +116,7 @@ public class NetherSakuraFeature {
             int dist = entry.getValue();
             final BlockPos logPos = entry.getKey();
 
-            IBlockState currentState = world.getBlockState(logPos);
+            IBlockState currentState = paulevs.betternether.world.WorldUtils.getBlockState(world, logPos);
             // 1.12.2 的树叶没有 DISTANCE 属性，只保留高版本的阈值逻辑：移除距离大于 7 的树叶。
             if (currentState.getBlock() instanceof BlockLeaves) {
                 if (dist > 7) {
@@ -156,7 +156,7 @@ public class NetherSakuraFeature {
             r2 *= r2;
             context.POS2.setPos(pos.getX(), pos.getY() - cy, pos.getZ());
             if (!TreeFeatureSupport.isReplaceable(world, context.POS2)
-                    && !isTreeLog(world.getBlockState(context.POS2).getBlock())) return;
+                    && !isTreeLog(paulevs.betternether.world.WorldUtils.getBlockState(world, context.POS2).getBlock())) return;
             for (int cx = start; cx <= radius; cx++) {
                 int cx2 = cx * cx;
                 for (int cz = start; cz <= radius; cz++) {
@@ -172,7 +172,7 @@ public class NetherSakuraFeature {
     }
 
     private boolean canReplace(World world, BlockPos pos) {
-        IBlockState state = world.getBlockState(pos);
+        IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
         return TreeFeatureSupport.isNetherGround(state) || TreeFeatureSupport.isReplaceable(world, pos);
     }
 

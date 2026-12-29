@@ -101,7 +101,7 @@ public final class TreeGenerator
 
 	private static boolean isReplaceable(World world, BlockPos pos)
 	{
-		IBlockState state = world.getBlockState(pos);
+		IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 		Block block = state.getBlock();
 		return block == Blocks.AIR || block == Blocks.NETHER_WART || state.getMaterial().isReplaceable()
 				|| state.getMaterial() == net.minecraft.block.material.Material.PLANTS
@@ -112,7 +112,7 @@ public final class TreeGenerator
 	{
 		if (isReplaceable(world, pos))
 		{
-			world.setBlockState(pos, state, 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
 		}
 	}
 
@@ -120,18 +120,18 @@ public final class TreeGenerator
 	{
 		if (isReplaceable(world, pos))
 		{
-			world.setBlockState(pos, state, 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
 		}
 	}
 
 	private static void setLog(World world, BlockPos pos, IBlockState state)
 	{
-		IBlockState current = world.getBlockState(pos);
+		IBlockState current = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 		if (current.getBlock() == Blocks.AIR || current.getMaterial() == net.minecraft.block.material.Material.PLANTS
 				|| current.getMaterial() == net.minecraft.block.material.Material.VINE
 				|| current.getBlock() instanceof BlockLeaves)
 		{
-			world.setBlockState(pos, state, 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
 		}
 	}
 
@@ -166,7 +166,7 @@ public final class TreeGenerator
 		{
 			return false;
 		}
-		if (world.getBlockState(ground.up()).getBlock() != Blocks.AIR)
+		if (paulevs.betternether.world.WorldUtils.getBlockState(world, ground.up()).getBlock() != Blocks.AIR)
 		{
 			return false;
 		}
@@ -351,7 +351,7 @@ public final class TreeGenerator
 					}
 					if (isReplaceable(world, pos))
 					{
-						world.setBlockState(pos, block.getDefaultState(), 2);
+						paulevs.betternether.world.WorldUtils.setBlockState(world, pos, block.getDefaultState(), 18);
 						placed.add(pos);
 					}
 				}
@@ -365,14 +365,14 @@ public final class TreeGenerator
 					.withProperty(BlockBHGiantLucis.EAST, isLucis(world, pos.east()))
 					.withProperty(BlockBHGiantLucis.WEST, isLucis(world, pos.west()))
 					.withProperty(BlockBHGiantLucis.UP, isLucis(world, pos.up()))
-					.withProperty(BlockBHGiantLucis.DOWN, isLucis(world, pos.down()) || !world.getBlockState(pos.down()).getMaterial().isReplaceable());
-			world.setBlockState(pos, state, 2);
+					.withProperty(BlockBHGiantLucis.DOWN, isLucis(world, pos.down()) || !paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down()).getMaterial().isReplaceable());
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
 		}
 	}
 
 	private static boolean isLucis(World world, BlockPos pos)
 	{
-		return world.getBlockState(pos).getBlock() == VinesPlantsBlocksRegister.GIANT_LUCIS;
+		return paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == VinesPlantsBlocksRegister.GIANT_LUCIS;
 	}
 
 	public static boolean generateWillowBush(World world, BlockPos pos, Random random)

@@ -47,9 +47,9 @@ public class StructureAltar implements IStructureWorld {
 	}
 
 	private boolean shouldGenerateAltar(World world, BlockPos pos) {
-		IBlockState downState = world.getBlockState(pos.down());
-		IBlockState state = world.getBlockState(pos);
-		IBlockState upState = world.getBlockState(pos.up());
+		IBlockState downState = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down());
+		IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
+		IBlockState upState = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.up());
 		return ConfigLoader.isGenTerrain(downState.getBlock()) &&
 				state.getBlock() == Blocks.AIR &&
 				upState.getBlock() == Blocks.AIR;

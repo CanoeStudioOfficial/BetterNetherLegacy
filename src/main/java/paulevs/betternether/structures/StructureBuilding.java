@@ -30,7 +30,7 @@ public class StructureBuilding extends StructureNBT implements IStructureWorld {
 			for (int y = -start.getY(); y < size.getY(); y++) {
 				for (int z = -start.getZ(); z < size.getZ() - start.getZ(); z++) {
 					BlockPos currentPos = pos.add(x, y, z);
-					IBlockState currentState = world.getBlockState(currentPos);
+					IBlockState currentState = paulevs.betternether.world.WorldUtils.getBlockState(world, currentPos);
 					if (currentState.getBlock() == airState) {
 						airCount++;
 					}

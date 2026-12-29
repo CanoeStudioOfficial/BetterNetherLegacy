@@ -21,7 +21,7 @@ public class StructureBlackApple implements IStructure {
 
 	@Override
 	public void generate(World world, BlockPos pos, Random random) {
-		Block under = world.getBlockState(pos).getBlock();
+		Block under = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (ConfigLoader.isTerrain(under) || under == Blocks.SOUL_SAND) {
 			IBlockState state = BlocksRegister.BLOCK_BLACK_APPLE.getDefaultState();
 			BlockPos airPos = null;
@@ -37,11 +37,11 @@ public class StructureBlackApple implements IStructure {
 
 				for (int j = 0; j < INNER_LOOP_ITERATIONS; j++) {
 					npos = new BlockPos(x, y - j, z);
-					under = world.getBlockState(npos.down()).getBlock();
+					under = paulevs.betternether.world.WorldUtils.getBlockState(world, npos.down()).getBlock();
 
 					if ((ConfigLoader.isTerrain(under) || under == Blocks.SOUL_SAND) &&
-							(world.getBlockState(pos).getBlock() == Blocks.AIR ||
-									world.getBlockState(pos).getMaterial() != lavaMaterial)) {
+							(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == Blocks.AIR ||
+									paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getMaterial() != lavaMaterial)) {
 						airPos = npos;
 						break;
 					}
@@ -51,7 +51,7 @@ public class StructureBlackApple implements IStructure {
 					// Batch block state modifications
 					IBlockState[] states = new IBlockState[INNER_LOOP_ITERATIONS];
 					for (int j = 0; j < INNER_LOOP_ITERATIONS; j++) {
-						states[j] = world.getBlockState(airPos.add(0, -j, 0));
+						states[j] = paulevs.betternether.world.WorldUtils.getBlockState(world, airPos.add(0, -j, 0));
 					}
 					for (int j = 0; j < INNER_LOOP_ITERATIONS; j++) {
 						if (states[j].getMaterial().isReplaceable()) {

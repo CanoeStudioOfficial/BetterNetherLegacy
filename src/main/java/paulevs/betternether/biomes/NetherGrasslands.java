@@ -27,7 +27,7 @@ public class NetherGrasslands extends NetherBiome
 	@Override
 	public void genFloorObjects(World world, BlockPos pos, Random random)
 	{
-		Block ground = world.getBlockState(pos).getBlock();
+		Block ground = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (random.nextFloat() <= plantDensity && ConfigLoader.isGenTerrain(ground) || ground == Blocks.SOUL_SAND)
 		{
 			boolean reeds = false;

@@ -21,7 +21,7 @@ public class StructureGrayMold implements IStructure {
 
 	@Override
 	public void generate(World world, BlockPos pos, Random random) {
-		Block under = world.getBlockState(pos).getBlock();
+		Block under = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (under instanceof BlockNetherMycelium) {
 			IBlockState grayMoldState = BlocksRegister.BLOCK_GRAY_MOLD.getDefaultState();
 			for (int i = 0; i < ITERATION_COUNT; i++) {
@@ -31,8 +31,8 @@ public class StructureGrayMold implements IStructure {
 				for (int j = 0; j < MAX_HEIGHT_OFFSET; j++) {
 					BlockPos npos = new BlockPos(x, y - j, z);
 					if (npos.getY() > MAX_HEIGHT) {
-						Block underBlock = world.getBlockState(npos.down()).getBlock();
-						if (underBlock == BlocksRegister.BLOCK_NETHER_MYCELIUM && world.isAirBlock(npos)) {
+						Block underBlock = paulevs.betternether.world.WorldUtils.getBlockState(world, npos.down()).getBlock();
+						if (underBlock == BlocksRegister.BLOCK_NETHER_MYCELIUM && paulevs.betternether.world.WorldUtils.isAirBlock(world, npos)) {
 							WorldUtils.setBlockState(world, npos, grayMoldState);
 						}
 					} else {

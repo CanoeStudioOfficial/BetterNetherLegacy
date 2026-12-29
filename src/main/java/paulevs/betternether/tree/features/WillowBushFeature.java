@@ -24,7 +24,7 @@ public class WillowBushFeature
 	/** 高版本 ContextFeature#place 主体。 */
 	public boolean place(World world, BlockPos pos, Random random)
 	{
-		if (!world.isAirBlock(pos) || !world.isAirBlock(pos.up()) || !world.isAirBlock(pos.up(15)))
+		if (!paulevs.betternether.world.WorldUtils.isAirBlock(world, pos) || !paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up()) || !paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(15)))
 			return false;
 
 		final TreeGenContext context = new TreeGenContext();
@@ -99,7 +99,7 @@ public class WillowBushFeature
 
 	private void setIfAir(World world, BlockPos pos, IBlockState state)
 	{
-		if (world.isAirBlock(pos) || world.getBlockState(pos).getBlock() instanceof BlockBHGrass)
+		if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos) || paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() instanceof BlockBHGrass)
 			TreeFeatureSupport.setWithoutUpdate(world, pos, state);
 	}
 }

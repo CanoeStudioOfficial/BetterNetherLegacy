@@ -25,7 +25,7 @@ public class WillowTreeFeature
 	/** 高版本 ContextFeature#place：只接受下界地面。 */
 	public boolean place(World world, BlockPos pos, Random random, int maxHeight)
 	{
-		if (!TreeFeatureSupport.isNetherGround(world.getBlockState(pos.down())))
+		if (!TreeFeatureSupport.isNetherGround(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down())))
 			return false;
 		return grow(world, pos, random);
 	}
@@ -46,9 +46,9 @@ public class WillowTreeFeature
 		final IBlockState trunkTop = TreeFeatureSupport.willowTrunk(BlockGloomwispVine.TripleShape.TOP);
 		TreeFeatureSupport.setWithUpdate(world, pos, trunkBottom);
 		for (int h = 1; h < h2; h++)
-			if (world.isAirBlock(pos.up(h)))
+			if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(h)))
 				TreeFeatureSupport.setWithUpdate(world, pos.up(h), trunkMiddle);
-		if (world.isAirBlock(pos.up(h2)))
+		if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(h2)))
 			TreeFeatureSupport.setWithUpdate(world, pos.up(h2), trunkTop);
 
 		for (int i = 0; i < 4; i++)
@@ -91,7 +91,7 @@ public class WillowTreeFeature
 							? preDir.rotateY()
 							: preDir.rotateYCCW();
 			BlockPos p = bpos.offset(dir);
-			if (world.isAirBlock(p))
+			if (paulevs.betternether.world.WorldUtils.isAirBlock(world, p))
 			{
 				bpos.setPos(p.getX(), p.getY(), p.getZ());
 				if (distManhattan(bpos, center) > length)
@@ -116,17 +116,17 @@ public class WillowTreeFeature
 				{
 					EnumFacing right = dir.rotateY();
 					BlockPos p2 = bpos.offset(right);
-					if (world.isAirBlock(p2))
+					if (paulevs.betternether.world.WorldUtils.isAirBlock(world, p2))
 						branch(world, p2, length, random, right, center, level + 1);
 					right = right.getOpposite();
 					p2 = bpos.offset(right);
-					if (world.isAirBlock(p2))
+					if (paulevs.betternether.world.WorldUtils.isAirBlock(world, p2))
 						branch(world, p2, length, random, right, center, level + 1);
 				}
 
 				EnumFacing dir2 = HOR[random.nextInt(4)];
 				BlockPos p2 = bpos.offset(dir2);
-				if (world.isAirBlock(p2))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, p2))
 					TreeFeatureSupport.setWithUpdate(world, p2, leaves());
 
 				preDir = dir;
@@ -135,21 +135,21 @@ public class WillowTreeFeature
 
 		if (random.nextBoolean())
 		{
-			if (world.isAirBlock(bpos))
+			if (paulevs.betternether.world.WorldUtils.isAirBlock(world, bpos))
 				TreeFeatureSupport.setWithUpdate(world, bpos, leavesDefault());
 		}
 	}
 
 	private void vine(World world, BlockPos pos, int length)
 	{
-		if (!world.isAirBlock(pos))
+		if (!paulevs.betternether.world.WorldUtils.isAirBlock(world, pos))
 			return;
 
 		final Block branch = VinesPlantsBlocksRegister.WILLOW_BRANCH;
 		for (int i = 0; i < length; i++)
 		{
 			BlockPos p = pos.down(i);
-			if (world.isAirBlock(p.down()))
+			if (paulevs.betternether.world.WorldUtils.isAirBlock(world, p.down()))
 				TreeFeatureSupport.setWithUpdate(
 						world,
 						p,

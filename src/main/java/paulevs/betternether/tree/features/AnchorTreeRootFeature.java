@@ -73,7 +73,7 @@ public class AnchorTreeRootFeature
 		{
 			// 高层 blockBox 在 1.12.2 中无界，原本被注释掉的 blockBox.contains 检查同样不启用
 			if (bpos.getY() < minBuildHeight || bpos.getY() > MAX_HEIGHT - 2) continue;
-			if (!TreeFeatureSupport.isNetherGround(state = world.getBlockState(bpos)) && !canReplace(world, bpos)) continue;
+			if (!TreeFeatureSupport.isNetherGround(state = paulevs.betternether.world.WorldUtils.getBlockState(world, bpos)) && !canReplace(world, bpos)) continue;
 			boolean blockUp;
 			boolean blockDown = true;
 			if ((blockUp = context.BLOCKS.contains(bpos.up())) && (blockDown = context.BLOCKS.contains(bpos.down())))
@@ -123,19 +123,19 @@ public class AnchorTreeRootFeature
 
 			IBlockState wallState = AnchorTreeFeature.wallPlants[random.nextInt(AnchorTreeFeature.wallPlants.length)].getDefaultState();
 			BlockPos _pos = bpos.north();
-			if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && world.isAirBlock(_pos))
+			if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && paulevs.betternether.world.WorldUtils.isAirBlock(world, _pos))
 				TreeFeatureSupport.setWithUpdate(world, _pos, AnchorTreeFeature.wallPlantState(wallState, EnumFacing.NORTH));
 
 			_pos = bpos.south();
-			if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && world.isAirBlock(_pos))
+			if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && paulevs.betternether.world.WorldUtils.isAirBlock(world, _pos))
 				TreeFeatureSupport.setWithUpdate(world, _pos, AnchorTreeFeature.wallPlantState(wallState, EnumFacing.SOUTH));
 
 			_pos = bpos.east();
-			if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && world.isAirBlock(_pos))
+			if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && paulevs.betternether.world.WorldUtils.isAirBlock(world, _pos))
 				TreeFeatureSupport.setWithUpdate(world, _pos, AnchorTreeFeature.wallPlantState(wallState, EnumFacing.EAST));
 
 			_pos = bpos.west();
-			if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && world.isAirBlock(_pos))
+			if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && paulevs.betternether.world.WorldUtils.isAirBlock(world, _pos))
 				TreeFeatureSupport.setWithUpdate(world, _pos, AnchorTreeFeature.wallPlantState(wallState, EnumFacing.WEST));
 
 			if (blockUp && !blockDown && random.nextInt(16) == 0)
@@ -174,7 +174,7 @@ public class AnchorTreeRootFeature
 
 	private static boolean canReplace(World world, BlockPos pos)
 	{
-		IBlockState state = world.getBlockState(pos);
+		IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 		Block block = state.getBlock();
 		return TreeFeatureSupport.isReplaceable(world, pos)
 				|| block == VinesPlantsBlocksRegister.GIANT_LUCIS
@@ -303,7 +303,7 @@ public class AnchorTreeRootFeature
 			}
 			else
 			{
-				IBlockState state = world.getBlockState(pos);
+				IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 				if (state.getBlock() == BlocksRegister.BLOCK_LUCIS_SPORE)
 				{
 					EnumFacing facing = state.getValue(BlockLucisSpore.FACING);
@@ -312,11 +312,11 @@ public class AnchorTreeRootFeature
 				}
 				else
 				{
-					if (!world.isAirBlock(pos.north()))
+					if (!paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.north()))
 					{
 						pos = pos.north();
 					}
-					else if (!world.isAirBlock(pos.east()))
+					else if (!paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.east()))
 					{
 						pos = pos.east();
 					}
@@ -338,7 +338,7 @@ public class AnchorTreeRootFeature
 
 	private static boolean canLucisReplace(World world, BlockPos pos)
 	{
-		IBlockState state = world.getBlockState(pos);
+		IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 		return state.getBlock() == BlocksRegister.BLOCK_LUCIS_SPORE || TreeFeatureSupport.isReplaceable(world, pos);
 	}
 
@@ -346,7 +346,7 @@ public class AnchorTreeRootFeature
 	{
 		for (EnumFacing dir : TreeFeatureSupport.HORIZONTAL)
 		{
-			IBlockState state = world.getBlockState(pos.offset(dir));
+			IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.offset(dir));
 			if (isNetherrack(state) || isAnchorTreeLog(state.getBlock()))
 			{
 				return true;

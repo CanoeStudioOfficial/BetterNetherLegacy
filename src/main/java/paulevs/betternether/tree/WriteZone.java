@@ -42,7 +42,7 @@ public interface WriteZone {
 
         @Override
         public boolean setBlock(World level, BlockPos pos, IBlockState state, int flags) {
-            return level.setBlockState(pos, state, flags);
+            return paulevs.betternether.world.WorldUtils.setBlockState(level, pos, state, flags);
         }
     };
 
@@ -78,6 +78,6 @@ public interface WriteZone {
      */
     default boolean setBlock(World level, BlockPos pos, IBlockState state, int flags) {
         if (!contains(pos.getX(), pos.getZ())) return false;
-        return level.setBlockState(pos, state, flags);
+        return paulevs.betternether.world.WorldUtils.setBlockState(level, pos, state, flags);
     }
 }

@@ -28,11 +28,11 @@ public class NetherBiomeGravelDesert extends NetherBiome {
 
 	@Override
 	public void genFloorObjects(World world, BlockPos pos, Random random) {
-		if (random.nextFloat() <= plantDensity && world.getBlockState(pos).getBlock() == Blocks.GRAVEL && ((random.nextInt(16) == 0 || getFeatureNoise(pos) > 0.3))) {
+		if (random.nextFloat() <= plantDensity && paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == Blocks.GRAVEL && ((random.nextInt(16) == 0 || getFeatureNoise(pos) > 0.3))) {
 			if (BlocksRegister.BLOCK_NETHER_CACTUS != Blocks.AIR && random.nextInt(8) == 0) {
 				int h = 1 + random.nextInt(3);
 				for (int i = 1; i < h; i++) {
-					if (world.getBlockState(pos.up(i)).getBlock() != Blocks.AIR) {
+					if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.up(i)).getBlock() != Blocks.AIR) {
 						h = i;
 						break;
 					}

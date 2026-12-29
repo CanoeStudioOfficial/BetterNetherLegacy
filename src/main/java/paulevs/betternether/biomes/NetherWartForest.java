@@ -22,13 +22,13 @@ public class NetherWartForest extends NetherBiome
 	@Override
 	public void genFloorObjects(World world, BlockPos pos, Random random)
 	{
-			if (random.nextFloat() <= plantDensity && world.getBlockState(pos).getBlock() == Blocks.SOUL_SAND)
+			if (random.nextFloat() <= plantDensity && paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == Blocks.SOUL_SAND)
 			{
 				if (BNWorldGenerator.hasWartTreeGen && random.nextInt(15) == 0)
 				{
 					BNWorldGenerator.wartTreeGen.generate(world, pos, random);
 				}
-				else if (BNWorldGenerator.hasWartsGen && random.nextInt(3) == 0 && world.getBlockState(pos).getBlock() == Blocks.SOUL_SAND && world.getBlockState(pos.up()).getBlock() == Blocks.AIR)
+				else if (BNWorldGenerator.hasWartsGen && random.nextInt(3) == 0 && paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == Blocks.SOUL_SAND && paulevs.betternether.world.WorldUtils.getBlockState(world, pos.up()).getBlock() == Blocks.AIR)
 					WorldUtils.setBlockState(world, pos.up(), Blocks.NETHER_WART.getDefaultState().withProperty(BlockNetherWart.AGE, Integer.valueOf(random.nextInt(4))));
 		}
 	}

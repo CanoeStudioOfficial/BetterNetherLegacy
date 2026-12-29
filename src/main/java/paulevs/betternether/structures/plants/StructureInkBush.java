@@ -21,7 +21,7 @@ public class StructureInkBush implements IStructure {
 
 	@Override
 	public void generate(World world, BlockPos pos, Random random) {
-		Block under = world.getBlockState(pos).getBlock();
+		Block under = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (ConfigLoader.isTerrain(under) || under == Blocks.SOUL_SAND) {
 			IBlockState state = BlocksRegister.BLOCK_INK_BUSH.getDefaultState();
 			BlockPos airPos = null;
@@ -41,11 +41,11 @@ public class StructureInkBush implements IStructure {
 							airPos = npos;
 						}
 
-						Block underBlock = world.getBlockState(npos.down()).getBlock();
+						Block underBlock = paulevs.betternether.world.WorldUtils.getBlockState(world, npos.down()).getBlock();
 						if ((ConfigLoader.isTerrain(underBlock) || underBlock == Blocks.SOUL_SAND) &&
-								(world.getBlockState(airPos).getBlock() == Blocks.AIR ||
-										world.getBlockState(airPos).getMaterial() != lavaMaterial)) {
-							if (world.getBlockState(npos).getMaterial().isReplaceable()) {
+								(paulevs.betternether.world.WorldUtils.getBlockState(world, airPos).getBlock() == Blocks.AIR ||
+										paulevs.betternether.world.WorldUtils.getBlockState(world, airPos).getMaterial() != lavaMaterial)) {
+							if (paulevs.betternether.world.WorldUtils.getBlockState(world, npos).getMaterial().isReplaceable()) {
 								WorldUtils.setBlockState(world, npos, state);
 							}
 							break;

@@ -19,7 +19,7 @@ public class StructureEggPlant implements IStructure
 	@Override
 	public void generate(World world, BlockPos pos, Random random)
 	{
-		Block under = world.getBlockState(pos).getBlock();
+		Block under = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (ConfigLoader.isTerrain(under) || under == Blocks.SOUL_SAND)
 		{
 			IBlockState state = BlocksRegister.BLOCK_EGG_PLANT.getDefaultState();
@@ -33,10 +33,10 @@ public class StructureEggPlant implements IStructure
 					BlockPos npos = new BlockPos(x, y - j, z);
 					if (npos.getY() > 31)
 					{
-						under = world.getBlockState(npos.down()).getBlock();
-						if ((ConfigLoader.isTerrain(under) || under == Blocks.SOUL_SAND) && (world.getBlockState(pos).getBlock() == Blocks.AIR || world.getBlockState(pos).getMaterial() != Material.LAVA))
+						under = paulevs.betternether.world.WorldUtils.getBlockState(world, npos.down()).getBlock();
+						if ((ConfigLoader.isTerrain(under) || under == Blocks.SOUL_SAND) && (paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == Blocks.AIR || paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getMaterial() != Material.LAVA))
 						{
-							if (world.getBlockState(npos).getMaterial().isReplaceable())
+							if (paulevs.betternether.world.WorldUtils.getBlockState(world, npos).getMaterial().isReplaceable())
 								WorldUtils.setBlockState(world, npos, state);
 							break;
 						}

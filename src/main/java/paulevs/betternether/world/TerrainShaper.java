@@ -54,7 +54,7 @@ public final class TerrainShaper
 				for (int y = 5; y <= 100; y++)
 				{
 					cursor.setPos(wx, y, wz);
-					if (isNaturalTerrain(world.getBlockState(cursor).getBlock()))
+					if (isNaturalTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock()))
 					{
 						floorY = y;
 					}
@@ -67,7 +67,7 @@ public final class TerrainShaper
 				for (int y = 124; y >= 28; y--)
 				{
 					cursor.setPos(wx, y, wz);
-					if (isNaturalTerrain(world.getBlockState(cursor).getBlock()))
+					if (isNaturalTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock()))
 					{
 						ceilY = y;
 					}
@@ -92,10 +92,10 @@ public final class TerrainShaper
 								break;
 							}
 							cursor.setPos(wx, y, wz);
-							Block block = world.getBlockState(cursor).getBlock();
+							Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
 							if (block == Blocks.AIR || block == Blocks.LAVA)
 							{
-								world.setBlockState(cursor, NETHERRACK, 2);
+								paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, NETHERRACK, 18);
 							}
 						}
 					}
@@ -109,9 +109,9 @@ public final class TerrainShaper
 								break;
 							}
 							cursor.setPos(wx, y, wz);
-							if (isNaturalTerrain(world.getBlockState(cursor).getBlock()))
+							if (isNaturalTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock()))
 							{
-								world.setBlockState(cursor, AIR, 2);
+								paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, AIR, 18);
 							}
 						}
 					}
@@ -130,9 +130,9 @@ public final class TerrainShaper
 								break;
 							}
 							cursor.setPos(wx, y, wz);
-							if (isNaturalTerrain(world.getBlockState(cursor).getBlock()))
+							if (isNaturalTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock()))
 							{
-								world.setBlockState(cursor, AIR, 2);
+								paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, AIR, 18);
 							}
 						}
 					}
@@ -146,10 +146,10 @@ public final class TerrainShaper
 								break;
 							}
 							cursor.setPos(wx, y, wz);
-							Block block = world.getBlockState(cursor).getBlock();
+							Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
 							if (block == Blocks.AIR)
 							{
-								world.setBlockState(cursor, NETHERRACK, 2);
+								paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, NETHERRACK, 18);
 							}
 						}
 					}
@@ -159,9 +159,9 @@ public final class TerrainShaper
 				for (int y = 5; y <= LAVA_SEA_LEVEL; y++)
 				{
 					cursor.setPos(wx, y, wz);
-					if (world.getBlockState(cursor).getBlock() == Blocks.AIR)
+					if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() == Blocks.AIR)
 					{
-						world.setBlockState(cursor, LAVA, 2);
+						paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, LAVA, 18);
 					}
 				}
 			}

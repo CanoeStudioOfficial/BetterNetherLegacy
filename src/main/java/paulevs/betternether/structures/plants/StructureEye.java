@@ -25,8 +25,8 @@ public class StructureEye implements IStructure {
 		if(world.getBiome(pos) == Biomes.HELL && world.getBiome(pos.up()) == Biomes.HELL
 				&& world.getBiome(pos.up(2)) == Biomes.HELL) {
 
-			Block upBlock = world.getBlockState(pos.up()).getBlock();
-			Block upUpBlock = world.getBlockState(pos.up(2)).getBlock();
+			Block upBlock = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.up()).getBlock();
+			Block upUpBlock = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.up(2)).getBlock();
 
 			if(ConfigLoader.isTerrain(upBlock) && ConfigLoader.isTerrain(upUpBlock)) {
 			int height = random.nextInt(19) + MIN_STALK_HEIGHT;
@@ -39,7 +39,7 @@ public class StructureEye implements IStructure {
 			boolean interrupted = false;
 			for (int y = 1; y < height; y++) {
 				BlockPos downPos = pos.down(y);
-				if (world.getBlockState(downPos).getBlock() != Blocks.AIR) {
+				if (paulevs.betternether.world.WorldUtils.getBlockState(world, downPos).getBlock() != Blocks.AIR) {
 					stalkHeight = y;
 					interrupted = true;
 					break;

@@ -29,7 +29,7 @@ public class NetherMushroomForestEdge extends NetherMushroomForest
 	{
 		if (random.nextFloat() <= plantDensity)
 		{
-			if (world.getBlockState(pos).getBlock() == BlocksRegister.BLOCK_NETHER_MYCELIUM || world.getBlockState(pos).getBlock() == Blocks.MYCELIUM)
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == BlocksRegister.BLOCK_NETHER_MYCELIUM || paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == Blocks.MYCELIUM)
 			{
 				if (BNWorldGenerator.hasRedMushroomGen && random.nextInt(27) == 0)
 					BNWorldGenerator.redMushroomGen.generate(world, pos, random);
@@ -47,7 +47,7 @@ public class NetherMushroomForestEdge extends NetherMushroomForest
 					else
 						WorldUtils.setBlockState(world, pos.up(), Blocks.BROWN_MUSHROOM.getDefaultState());
 			}
-			else if (ConfigLoader.isTerrain(world.getBlockState(pos).getBlock()) && random.nextBoolean() && BlocksRegister.BLOCK_NETHER_GRASS != Blocks.AIR)
+			else if (ConfigLoader.isTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock()) && random.nextBoolean() && BlocksRegister.BLOCK_NETHER_GRASS != Blocks.AIR)
 			{
 				WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_NETHER_GRASS.getDefaultState());
 			}

@@ -26,7 +26,7 @@ public class RubeusBushFeature {
     }
 
     private boolean place(World world, BlockPos pos, Random random, int maxHeight, TreeGenContext context) {
-        if (!world.isAirBlock(pos) || !world.isAirBlock(pos.up()) || !world.isAirBlock(pos.up(15)))
+        if (!paulevs.betternether.world.WorldUtils.isAirBlock(world, pos) || !paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up()) || !paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(15)))
             return false;
 
         IBlockState leaves = TreeFeatureSupport.leavesState(PlantsBlocksRegister.RUBEUS_LEAVES, true);
@@ -71,7 +71,7 @@ public class RubeusBushFeature {
     }
 
     private void setIfAir(World world, BlockPos pos, IBlockState state) {
-        if (world.isAirBlock(pos))
+        if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos))
             TreeFeatureSupport.setWithoutUpdate(world, pos, state);
     }
 }

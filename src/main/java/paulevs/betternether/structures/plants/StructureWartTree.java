@@ -22,11 +22,11 @@ public class StructureWartTree implements IStructure {
 	public void generate(World world, BlockPos pos, Random random) {
 		int height = 5 + random.nextInt(5);
 
-		boolean b1 = world.getBlockState(new BlockPos(pos.getX() - 4, pos.getY() + 5, pos.getZ())).getBlock() == Blocks.AIR;
-		boolean b2 = world.getBlockState(new BlockPos(pos.getX() + 4, pos.getY() + 5, pos.getZ())).getBlock() == Blocks.AIR;
-		boolean b3 = world.getBlockState(new BlockPos(pos.getX(), pos.getY() + 5, pos.getZ() - 4)).getBlock() == Blocks.AIR;
-		boolean b4 = world.getBlockState(new BlockPos(pos.getX(), pos.getY() + 5, pos.getZ() + 4)).getBlock() == Blocks.AIR;
-		boolean b5 = world.getBlockState(new BlockPos(pos.getX(), pos.getY() + height, pos.getZ())).getBlock() == Blocks.AIR;
+		boolean b1 = paulevs.betternether.world.WorldUtils.getBlockState(world, new BlockPos(pos.getX() - 4, pos.getY() + 5, pos.getZ())).getBlock() == Blocks.AIR;
+		boolean b2 = paulevs.betternether.world.WorldUtils.getBlockState(world, new BlockPos(pos.getX() + 4, pos.getY() + 5, pos.getZ())).getBlock() == Blocks.AIR;
+		boolean b3 = paulevs.betternether.world.WorldUtils.getBlockState(world, new BlockPos(pos.getX(), pos.getY() + 5, pos.getZ() - 4)).getBlock() == Blocks.AIR;
+		boolean b4 = paulevs.betternether.world.WorldUtils.getBlockState(world, new BlockPos(pos.getX(), pos.getY() + 5, pos.getZ() + 4)).getBlock() == Blocks.AIR;
+		boolean b5 = paulevs.betternether.world.WorldUtils.getBlockState(world, new BlockPos(pos.getX(), pos.getY() + height, pos.getZ())).getBlock() == Blocks.AIR;
 
 		if (b1 && b2 && b3 && b4 && b5) {
 			int h2 = height >>> 1;
@@ -72,7 +72,7 @@ public class StructureWartTree implements IStructure {
 						for (int y = 0; y < width; y++) {
 							int py = y + height;
 							BlockPos position = new BlockPos(px, py, pz);
-							if (world.getBlockState(position) != WART) {
+							if (paulevs.betternether.world.WorldUtils.getBlockState(world, position) != WART) {
 								WorldUtils.setBlockState(world, position, WART);
 							}
 						}
@@ -87,20 +87,20 @@ public class StructureWartTree implements IStructure {
 	}
 
 	private void placeRandomSeed(World world, BlockPos pos) {
-		if (world.getBlockState(pos).getBlock() == Blocks.AIR) {
+		if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() == Blocks.AIR) {
 			if (BlocksRegister.BLOCK_WART_SEED == Blocks.AIR) {
 				return;
 			}
 			IBlockState seed = BlocksRegister.BLOCK_WART_SEED.getDefaultState().withProperty(BlockDirectional.FACING, EnumFacing.UP);
-			if (world.getBlockState(pos.north()).isFullBlock()) {
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.north()).isFullBlock()) {
 				seed = seed.withProperty(BlockDirectional.FACING, EnumFacing.SOUTH);
-			} else if (world.getBlockState(pos.south()).isFullBlock()) {
+			} else if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.south()).isFullBlock()) {
 				seed = seed.withProperty(BlockDirectional.FACING, EnumFacing.NORTH);
-			} else if (world.getBlockState(pos.east()).isFullBlock()) {
+			} else if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.east()).isFullBlock()) {
 				seed = seed.withProperty(BlockDirectional.FACING, EnumFacing.WEST);
-			} else if (world.getBlockState(pos.west()).isFullBlock()) {
+			} else if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.west()).isFullBlock()) {
 				seed = seed.withProperty(BlockDirectional.FACING, EnumFacing.EAST);
-			} else if (world.getBlockState(pos.up()).isFullBlock()) {
+			} else if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.up()).isFullBlock()) {
 				seed = seed.withProperty(BlockDirectional.FACING, EnumFacing.DOWN);
 			}
 			WorldUtils.setBlockState(world, pos, seed);

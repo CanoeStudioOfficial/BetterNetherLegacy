@@ -157,7 +157,7 @@ public class AnchorTreeFeature
 							on.getX() + (int) Math.round(dx * step),
 							on.getY(),
 							on.getZ() + (int) Math.round(dz * step));
-					if (world.isAirBlock(probe))
+					if (paulevs.betternether.world.WorldUtils.isAirBlock(world, probe))
 					{
 						at = probe;
 						break;
@@ -211,7 +211,7 @@ public class AnchorTreeFeature
 		int pd = TreeFeatureSupport.downRay(world, down, MAX_HEIGHT) + 1;
 		for (int i = 0; i < 5; i++)
 		{
-			Block block = world.getBlockState(down.down(pd + i)).getBlock();
+			Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, down.down(pd + i)).getBlock();
 			if (block == Blocks.NETHER_BRICK || block == BlocksRegister.BLOCK_NETHER_BRICK_TILE_LARGE || block == BlocksRegister.BLOCK_NETHER_BRICK_TILE_SMALL)
 				return false;
 		}
@@ -264,9 +264,9 @@ public class AnchorTreeFeature
 
 		for (BlockPos bpos : context.BLOCKS)
 		{
-			state = world.getBlockState(bpos);
+			state = paulevs.betternether.world.WorldUtils.getBlockState(world, bpos);
 			// 树苗生长只写空气，避免破坏玩家周围建筑；自然生成只写地狱地面或可替换方块
-			if (airOnly ? !world.isAirBlock(bpos) : (!TreeFeatureSupport.isNetherGround(state) && !TreeFeatureSupport.isReplaceable(world, bpos)))
+			if (airOnly ? !paulevs.betternether.world.WorldUtils.isAirBlock(world, bpos) : (!TreeFeatureSupport.isNetherGround(state) && !TreeFeatureSupport.isReplaceable(world, bpos)))
 				continue;
 			boolean blockUp = true;
 			if ((blockUp = context.BLOCKS.contains(bpos.up())) && context.BLOCKS.contains(bpos.down()))
@@ -289,7 +289,7 @@ public class AnchorTreeFeature
 
 			if (bpos.getY() > HEIGHT_64)
 			{
-				if (!blockUp && (airOnly ? world.isAirBlock(bpos.up()) : TreeFeatureSupport.isReplaceable(world, bpos.up())))
+				if (!blockUp && (airOnly ? paulevs.betternether.world.WorldUtils.isAirBlock(world, bpos.up()) : TreeFeatureSupport.isReplaceable(world, bpos.up())))
 				{
 					TreeFeatureSupport.setWithoutUpdate(world, bpos.up(), PlantsBlocksRegister.MOSS_COVER.getDefaultState());
 				}
@@ -298,19 +298,19 @@ public class AnchorTreeFeature
 				{
 					IBlockState wallState = wallPlants[random.nextInt(wallPlants.length)].getDefaultState();
 					BlockPos _pos = bpos.north();
-					if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && world.isAirBlock(_pos))
+					if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && paulevs.betternether.world.WorldUtils.isAirBlock(world, _pos))
 						TreeFeatureSupport.setWithoutUpdate(world, _pos, wallPlantState(wallState, EnumFacing.NORTH));
 
 					_pos = bpos.south();
-					if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && world.isAirBlock(_pos))
+					if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && paulevs.betternether.world.WorldUtils.isAirBlock(world, _pos))
 						TreeFeatureSupport.setWithoutUpdate(world, _pos, wallPlantState(wallState, EnumFacing.SOUTH));
 
 					_pos = bpos.east();
-					if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && world.isAirBlock(_pos))
+					if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && paulevs.betternether.world.WorldUtils.isAirBlock(world, _pos))
 						TreeFeatureSupport.setWithoutUpdate(world, _pos, wallPlantState(wallState, EnumFacing.EAST));
 
 					_pos = bpos.west();
-					if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && world.isAirBlock(_pos))
+					if (random.nextInt(8) == 0 && !context.BLOCKS.contains(_pos) && paulevs.betternether.world.WorldUtils.isAirBlock(world, _pos))
 						TreeFeatureSupport.setWithoutUpdate(world, _pos, wallPlantState(wallState, EnumFacing.WEST));
 				}
 			}
@@ -531,7 +531,7 @@ public class AnchorTreeFeature
 	 */
 	protected static void makeMushroom(World world, BlockPos pos, double radius, boolean airOnly)
 	{
-		if (airOnly ? !world.isAirBlock(pos) : !TreeFeatureSupport.isReplaceable(world, pos)) return;
+		if (airOnly ? !paulevs.betternether.world.WorldUtils.isAirBlock(world, pos) : !TreeFeatureSupport.isReplaceable(world, pos)) return;
 
 		int x1 = MathHelper.floor(pos.getX() - radius);
 		int z1 = MathHelper.floor(pos.getZ() - radius);
@@ -551,7 +551,7 @@ public class AnchorTreeFeature
 				if (px2 + pz2 <= radius)
 				{
 					BlockPos p = new BlockPos(x, pos.getY(), z);
-					if (airOnly ? world.isAirBlock(p) : TreeFeatureSupport.isReplaceable(world, p))
+					if (airOnly ? paulevs.betternether.world.WorldUtils.isAirBlock(world, p) : TreeFeatureSupport.isReplaceable(world, p))
 					{
 						placed.add(p);
 					}
@@ -561,10 +561,10 @@ public class AnchorTreeFeature
 
 		for (BlockPos p : placed)
 		{
-			boolean north = world.getBlockState(p.north()).getBlock() != VinesPlantsBlocksRegister.GIANT_LUCIS;
-			boolean south = world.getBlockState(p.south()).getBlock() != VinesPlantsBlocksRegister.GIANT_LUCIS;
-			boolean east = world.getBlockState(p.east()).getBlock() != VinesPlantsBlocksRegister.GIANT_LUCIS;
-			boolean west = world.getBlockState(p.west()).getBlock() != VinesPlantsBlocksRegister.GIANT_LUCIS;
+			boolean north = paulevs.betternether.world.WorldUtils.getBlockState(world, p.north()).getBlock() != VinesPlantsBlocksRegister.GIANT_LUCIS;
+			boolean south = paulevs.betternether.world.WorldUtils.getBlockState(world, p.south()).getBlock() != VinesPlantsBlocksRegister.GIANT_LUCIS;
+			boolean east = paulevs.betternether.world.WorldUtils.getBlockState(world, p.east()).getBlock() != VinesPlantsBlocksRegister.GIANT_LUCIS;
+			boolean west = paulevs.betternether.world.WorldUtils.getBlockState(world, p.west()).getBlock() != VinesPlantsBlocksRegister.GIANT_LUCIS;
 			IBlockState state = VinesPlantsBlocksRegister.GIANT_LUCIS.getDefaultState();
 			// 高层 HugeMushroomBlock 只写四个水平连接属性，UP/DOWN 保持默认 true
 			TreeFeatureSupport.setWithoutUpdate(world, p, state

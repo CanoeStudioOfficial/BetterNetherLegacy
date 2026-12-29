@@ -65,7 +65,7 @@ public class OldWillowTree
 		// natural=false 时只允许替换空气，natural=true 时允许替换地面与可替换方块。
 		final boolean airOnly = !natural;
 
-		world.setBlockToAir(pos);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, net.minecraft.init.Blocks.AIR.getDefaultState());
 		float scale = TreeFeatureSupport.randRange(0.7F, 1.3F, random);
 		int minCount = scale < 1 ? 3 : 4;
 		int maxCount = scale < 1 ? 5 : 7;
@@ -105,12 +105,12 @@ public class OldWillowTree
 
 				if (CURVE_Y[i] <= 0)
 				{
-					if (!isGround(world.getBlockState(context.POS.setPos(x2, y2, z2))))
+					if (!isGround(paulevs.betternether.world.WorldUtils.getBlockState(world, context.POS.setPos(x2, y2, z2))))
 					{
 						boolean noGround = true;
 						for (int d = 1; d < 3; d++)
 						{
-							if (isGround(world.getBlockState(context.POS.setPos(x2, y2 - d, z2))))
+							if (isGround(paulevs.betternether.world.WorldUtils.getBlockState(world, context.POS.setPos(x2, y2 - d, z2))))
 							{
 								y2 -= d;
 								noGround = false;
@@ -138,8 +138,8 @@ public class OldWillowTree
 
 		for (BlockPos bpos : context.BLOCKS)
 		{
-			state = world.getBlockState(bpos);
-			if (airOnly ? world.isAirBlock(bpos) : (TreeFeatureSupport.isNetherGround(state) || TreeFeatureSupport.isReplaceable(world, bpos)))
+			state = paulevs.betternether.world.WorldUtils.getBlockState(world, bpos);
+			if (airOnly ? paulevs.betternether.world.WorldUtils.isAirBlock(world, bpos) : (TreeFeatureSupport.isNetherGround(state) || TreeFeatureSupport.isReplaceable(world, bpos)))
 			{
 				if (!context.BLOCKS.contains(bpos.up()) || !context.BLOCKS.contains(bpos.down()))
 					TreeFeatureSupport.setWithUpdate(world, bpos, TreeFeatureSupport.bark("willow"));
@@ -154,7 +154,7 @@ public class OldWillowTree
 						// 每个方向都消耗一次随机数，保持随机序列与高版本一致。
 						if (random.nextInt(8) != 0) continue;
 						final BlockPos sidePos = bpos.offset(side);
-						if (context.BLOCKS.contains(sidePos) || !world.isAirBlock(sidePos)) continue;
+						if (context.BLOCKS.contains(sidePos) || !paulevs.betternether.world.WorldUtils.isAirBlock(world, sidePos)) continue;
 						IBlockState placed = state.getBlock() instanceof BlockBHHorizontal
 								? state.withProperty(BlockBHHorizontal.FACING, side)
 								: state;
@@ -175,7 +175,7 @@ public class OldWillowTree
 		int length = TreeFeatureSupport.upRay(world, pos, MAX_SEARCH_LENGTH + 2);
 		if (length >= MAX_SEARCH_LENGTH)
 		{
-			if (isGround(world.getBlockState(pos.down())) && noObjNear(world, pos, config))
+			if (isGround(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down())) && noObjNear(world, pos, config))
 				return grow(world, pos, random, config.natural);
 		}
 		return false;
@@ -205,7 +205,7 @@ public class OldWillowTree
 			for (int z = z1; z <= z2; z++)
 			{
 				POS.setPos(x, pos.getY(), z);
-				if (isInside(x - pos.getX(), z - pos.getZ(), config) && isStructure(world.getBlockState(POS)))
+				if (isInside(x - pos.getX(), z - pos.getZ(), config) && isStructure(paulevs.betternether.world.WorldUtils.getBlockState(world, POS)))
 					return false;
 			}
 		}
@@ -326,7 +326,7 @@ public class OldWillowTree
 					if (cx2 + cy2_out + cz2 < r2 && cx2 + cy2_in + cz2 > r2)
 					{
 						POS.setPos(pos.getX() + cx, py, pos.getZ() + cz);
-						if (airOnly ? world.isAirBlock(POS) : TreeFeatureSupport.isReplaceable(world, POS))
+						if (airOnly ? paulevs.betternether.world.WorldUtils.isAirBlock(world, POS) : TreeFeatureSupport.isReplaceable(world, POS))
 						{
 							if (airOnly) TreeFeatureSupport.setWithUpdate(world, POS, leaves);
 							if (random.nextBoolean())
@@ -347,7 +347,7 @@ public class OldWillowTree
 								}
 							}
 							else if (random.nextBoolean() && (airOnly
-									? world.isAirBlock(POS.down())
+									? paulevs.betternether.world.WorldUtils.isAirBlock(world, POS.down())
 									: TreeFeatureSupport.isReplaceable(world, POS.down())))
 							{
 								TreeFeatureSupport.setWithUpdate(world, POS.down(), leaves);

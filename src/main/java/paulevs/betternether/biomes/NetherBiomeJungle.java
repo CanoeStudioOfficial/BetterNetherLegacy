@@ -24,7 +24,7 @@ public class NetherBiomeJungle extends NetherBiome
 	@Override
 	public void genFloorObjects(World world, BlockPos pos, Random random)
 	{
-		Block ground = world.getBlockState(pos).getBlock();
+		Block ground = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (ConfigLoader.isTerrain(ground) || ground == Blocks.SOUL_SAND)
 		{
 			boolean reeds = false;
@@ -47,7 +47,7 @@ public class NetherBiomeJungle extends NetherBiome
 	@Override
 	public void genWallObjects(World world, BlockPos origin, BlockPos pos, Random random)
 	{
-		if (random.nextFloat() <= plantDensity && BNWorldGenerator.hasLucisGen && random.nextInt(4) == 0 && ConfigLoader.isTerrain(world.getBlockState(origin).getBlock()))
+		if (random.nextFloat() <= plantDensity && BNWorldGenerator.hasLucisGen && random.nextInt(4) == 0 && ConfigLoader.isTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, origin).getBlock()))
 			BNWorldGenerator.lucisGen.generate(world, pos, random);
 	}
 

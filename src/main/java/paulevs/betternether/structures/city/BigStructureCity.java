@@ -85,11 +85,11 @@ public class BigStructureCity extends BigStructure
 					{
 						int wz = z + sz;
 						BlockPos pos = new BlockPos(wx, y, wz);
-						Block b = world.getBlockState(pos).getBlock();
+						Block b = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 						if (b == Blocks.FLOWING_LAVA)
-							world.setBlockState(pos, AIR);
+							paulevs.betternether.world.WorldUtils.setBlockState(world, pos, AIR);
 						else if (b == Blocks.LAVA)
-							world.setBlockState(pos, NETHERRACK);
+							paulevs.betternether.world.WorldUtils.setBlockState(world, pos, NETHERRACK);
 					}
 				}
 			}*/
@@ -100,9 +100,9 @@ public class BigStructureCity extends BigStructure
 					for (int z = 0; z < 16; z++) {
 						int wz = z + sz;
 						BlockPos pos = new BlockPos(wx, y, wz);
-						IBlockState blockState = world.getBlockState(pos);
+						IBlockState blockState = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 						if (blockState.getBlock() == Blocks.FLOWING_LAVA) {
-							world.setBlockState(pos, LAVA, 2 | 16);
+							paulevs.betternether.world.WorldUtils.setBlockState(world, pos, LAVA, 2 | 16);
 						}
 					}
 				}

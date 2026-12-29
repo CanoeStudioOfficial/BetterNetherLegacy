@@ -45,7 +45,7 @@ public class WartTreeFeature
 	/** 高版本 NonOverlappingFeature#place：检查灵魂沙地面与周围是否有同结构。 */
 	public boolean place(World world, BlockPos pos, Random random, int maxHeight)
 	{
-		if (isGround(world.getBlockState(pos.down())) && noObjNear(world, pos, config))
+		if (isGround(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down())) && noObjNear(world, pos, config))
 		{
 			return grow(world, pos, random, config);
 		}
@@ -60,16 +60,16 @@ public class WartTreeFeature
 
 	protected boolean grow(World world, BlockPos pos, Random random, NaturalTreeConfiguration config)
 	{
-		if (world.isAirBlock(pos.up(1)) && world.isAirBlock(pos.up(2)))
+		if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(1)) && paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(2)))
 		{
-			if (world.isAirBlock(pos.up(2).north())
-					&& world.isAirBlock(pos.up(2).south())
-					&& world.isAirBlock(pos.up(2).east())
-					&& world.isAirBlock(pos.up(2).west()))
-				if (world.isAirBlock(pos.up(3).north(2))
-						&& world.isAirBlock(pos.up(3).south(2))
-						&& world.isAirBlock(pos.up(3).east(2))
-						&& world.isAirBlock(pos.up(3).west(2)))
+			if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(2).north())
+					&& paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(2).south())
+					&& paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(2).east())
+					&& paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(2).west()))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(3).north(2))
+						&& paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(3).south(2))
+						&& paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(3).east(2))
+						&& paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(3).west(2)))
 				{
 					TreeGenContext context = new TreeGenContext();
 					int height = 5 + random.nextInt(5);
@@ -144,7 +144,7 @@ public class WartTreeFeature
 								{
 									int py = y + height;
 									context.POS.setPos(px, py, pz);
-									if (world.isAirBlock(context.POS))
+									if (paulevs.betternether.world.WorldUtils.isAirBlock(world, context.POS))
 									{
 										TreeFeatureSupport.setWithUpdate(world, context.POS, WART_BLOCK);
 										for (int i = 0; i < 4; i++)
@@ -168,17 +168,17 @@ public class WartTreeFeature
 		IBlockState seed = BlocksRegister.BLOCK_WART_SEED.getDefaultState();
 		if (isReplaceable(world, pos))
 		{
-			if (isWart(world.getBlockState(pos.up())))
+			if (isWart(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.up())))
 				seed = seed.withProperty(BlockWartSeed.FACING, EnumFacing.DOWN);
-			else if (isWart(world.getBlockState(pos.down())))
+			else if (isWart(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down())))
 				seed = seed.withProperty(BlockWartSeed.FACING, EnumFacing.UP);
-			else if (isWart(world.getBlockState(pos.north())))
+			else if (isWart(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.north())))
 				seed = seed.withProperty(BlockWartSeed.FACING, EnumFacing.SOUTH);
-			else if (isWart(world.getBlockState(pos.south())))
+			else if (isWart(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.south())))
 				seed = seed.withProperty(BlockWartSeed.FACING, EnumFacing.NORTH);
-			else if (isWart(world.getBlockState(pos.east())))
+			else if (isWart(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.east())))
 				seed = seed.withProperty(BlockWartSeed.FACING, EnumFacing.WEST);
-			else if (isWart(world.getBlockState(pos.west())))
+			else if (isWart(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.west())))
 				seed = seed.withProperty(BlockWartSeed.FACING, EnumFacing.EAST);
 			TreeFeatureSupport.setWithUpdate(world, pos, seed);
 		}
@@ -186,7 +186,7 @@ public class WartTreeFeature
 
 	private boolean isReplaceable(World world, BlockPos pos)
 	{
-		IBlockState state = world.getBlockState(pos);
+		IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 		Block block = state.getBlock();
 		return TreeFeatureSupport.isReplaceable(world, pos)
 				|| block == BlocksRegister.BLOCK_WART_SEED
@@ -225,7 +225,7 @@ public class WartTreeFeature
 			for (int z = z1; z <= z2; z++)
 			{
 				POS.setPos(x, pos.getY(), z);
-				if (isInside(x - pos.getX(), z - pos.getZ(), config) && isStructure(world.getBlockState(POS)))
+				if (isInside(x - pos.getX(), z - pos.getZ(), config) && isStructure(paulevs.betternether.world.WorldUtils.getBlockState(world, POS)))
 					return false;
 			}
 		}

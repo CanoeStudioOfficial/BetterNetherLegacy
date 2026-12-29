@@ -409,7 +409,7 @@ public final class FeatureGenerator
 				for (int d = 1; d <= 5; d++)
 				{
 					BlockPos ceiling = new BlockPos(x, y + d, z);
-					if (isSolid(world.getBlockState(ceiling)) && isAir(world, ceiling.down()) && matchesSurface(world, ceiling, def.surface))
+					if (isSolid(paulevs.betternether.world.WorldUtils.getBlockState(world, ceiling)) && isAir(world, ceiling.down()) && matchesSurface(world, ceiling, def.surface))
 					{
 						BlockPos pos = ceiling.down();
 						if (hasFeature(world, pos, def.id) && random.nextInt(def.rarity) == 0)
@@ -480,7 +480,7 @@ public final class FeatureGenerator
 				for (int d = 1; d <= 16; d++)
 				{
 					BlockPos probe = origin.offset(facing, d);
-					if (isSolid(world.getBlockState(probe)))
+					if (isSolid(paulevs.betternether.world.WorldUtils.getBlockState(world, probe)))
 					{
 						wallDir = facing;
 						wallPos = probe.offset(facing.getOpposite());
@@ -700,7 +700,7 @@ public final class FeatureGenerator
 			{
 				public void place(World w, BlockPos g, BlockPos p, Random r)
 				{
-					Block b = w.getBlockState(g).getBlock();
+					Block b = paulevs.betternether.world.WorldUtils.getBlockState(w, g).getBlock();
 					if (b == Blocks.GRAVEL || b == Blocks.SAND)
 					{
 						placeCactusColumn(w, p, r);
@@ -826,15 +826,15 @@ public final class FeatureGenerator
 		// Gloomwood sculk / geode / crystal features
 		if ("gloomsculk_geode_floor".equals(id))
 		{
-			if (isSculkLike(world.getBlockState(ground).getBlock()) || isTerrain(world.getBlockState(ground).getBlock()))
+			if (isSculkLike(paulevs.betternether.world.WorldUtils.getBlockState(world, ground).getBlock()) || isTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, ground).getBlock()))
 			{
-				world.setBlockState(ground, FunctionalBlocksRegister.GLOOMSCULK_GEODE.getDefaultState(), 2);
+				paulevs.betternether.world.WorldUtils.setBlockState(world, ground, FunctionalBlocksRegister.GLOOMSCULK_GEODE.getDefaultState(), 18);
 			}
 			return;
 		}
 		if ("gloomsculk_geode_on_floor".equals(id))
 		{
-			if (isSculkLike(world.getBlockState(ground).getBlock()))
+			if (isSculkLike(paulevs.betternether.world.WorldUtils.getBlockState(world, ground).getBlock()))
 			{
 				setIfAir(world, pos, FunctionalBlocksRegister.GLOOMSCULK_GEODE.getDefaultState());
 			}
@@ -847,7 +847,7 @@ public final class FeatureGenerator
 		}
 		if ("sculk_vein_floor".equals(id))
 		{
-			if (isSculkLike(world.getBlockState(ground).getBlock()))
+			if (isSculkLike(paulevs.betternether.world.WorldUtils.getBlockState(world, ground).getBlock()))
 			{
 				setIfAir(world, pos, sculkVeinState());
 			}
@@ -855,7 +855,7 @@ public final class FeatureGenerator
 		}
 		if ("sculk_hidden".equals(id))
 		{
-			if (isSculkLike(world.getBlockState(ground).getBlock()))
+			if (isSculkLike(paulevs.betternether.world.WorldUtils.getBlockState(world, ground).getBlock()))
 			{
 				placeScatteredSculk(world, pos, random, false);
 			}
@@ -863,7 +863,7 @@ public final class FeatureGenerator
 		}
 		if ("sculk_top".equals(id))
 		{
-			if (isSculkLike(world.getBlockState(ground).getBlock()))
+			if (isSculkLike(paulevs.betternether.world.WorldUtils.getBlockState(world, ground).getBlock()))
 			{
 				placeScatteredSculk(world, pos, random, true);
 			}
@@ -906,9 +906,9 @@ public final class FeatureGenerator
 		}
 		if ("replace_soul_sandstone".equals(id))
 		{
-			if (world.getBlockState(ground).getBlock() == BuildingBlocksRegister.SOUL_SANDSTONE)
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, ground).getBlock() == BuildingBlocksRegister.SOUL_SANDSTONE)
 			{
-				world.setBlockState(ground, Blocks.SOUL_SAND.getDefaultState(), 2);
+				paulevs.betternether.world.WorldUtils.setBlockState(world, ground, Blocks.SOUL_SAND.getDefaultState(), 18);
 			}
 			return;
 		}
@@ -1027,10 +1027,10 @@ public final class FeatureGenerator
 		}
 		if ("gloomsculk_geode_ceiling".equals(id))
 		{
-			Block b = world.getBlockState(ceiling).getBlock();
+			Block b = paulevs.betternether.world.WorldUtils.getBlockState(world, ceiling).getBlock();
 			if (isSculkLike(b) || isTerrain(b))
 			{
-				world.setBlockState(ceiling, FunctionalBlocksRegister.GLOOMSCULK_GEODE.getDefaultState(), 2);
+				paulevs.betternether.world.WorldUtils.setBlockState(world, ceiling, FunctionalBlocksRegister.GLOOMSCULK_GEODE.getDefaultState(), 18);
 			}
 			return;
 		}
@@ -1041,7 +1041,7 @@ public final class FeatureGenerator
 		}
 		if ("sculk_vein_ceiling".equals(id))
 		{
-			if (isSculkLike(world.getBlockState(ceiling).getBlock()))
+			if (isSculkLike(paulevs.betternether.world.WorldUtils.getBlockState(world, ceiling).getBlock()))
 			{
 				setIfAir(world, pos, sculkVeinState());
 			}
@@ -1236,7 +1236,7 @@ public final class FeatureGenerator
 			}
 			for (EnumFacing dir : EnumFacing.HORIZONTALS)
 			{
-				if (isSolid(world.getBlockState(p.offset(dir))))
+				if (isSolid(paulevs.betternether.world.WorldUtils.getBlockState(world, p.offset(dir))))
 				{
 					placer.place(world, p, dir, random);
 					break;
@@ -1258,7 +1258,7 @@ public final class FeatureGenerator
 				continue;
 			}
 			BlockPos ground = up ? p.down() : p.up();
-			Block gb = world.getBlockState(ground).getBlock();
+			Block gb = paulevs.betternether.world.WorldUtils.getBlockState(world, ground).getBlock();
 			boolean valid;
 			if (groundKind == 0)
 			{
@@ -1266,7 +1266,7 @@ public final class FeatureGenerator
 			}
 			else if (groundKind == 1)
 			{
-				valid = gb == BASALT || world.getBlockState(ground).equals(GLAZED_BLACK);
+				valid = gb == BASALT || paulevs.betternether.world.WorldUtils.getBlockState(world, ground).equals(GLAZED_BLACK);
 			}
 			else
 			{
@@ -1295,7 +1295,7 @@ public final class FeatureGenerator
 			{
 				BlockPos q = up ? p.up(h) : p.down(h);
 				int size = Math.min(7, height - 1 - h);
-				world.setBlockState(q, stateBlock.getDefaultState().withProperty(BlockStalactite.SIZE, size), 2);
+				paulevs.betternether.world.WorldUtils.setBlockState(world, q, stateBlock.getDefaultState().withProperty(BlockStalactite.SIZE, size), 18);
 			}
 		}
 	}
@@ -1331,7 +1331,7 @@ public final class FeatureGenerator
 				BlockPos q = p.down(h);
 				IBlockState state = vine.getDefaultState();
 				state = setBottom(state, h == height - 1);
-				world.setBlockState(q, state, 2);
+				paulevs.betternether.world.WorldUtils.setBlockState(world, q, state, 18);
 			}
 		}
 	}
@@ -1387,12 +1387,12 @@ public final class FeatureGenerator
 			}
 		}
 		IBlockState base = block.getDefaultState();
-		world.setBlockState(pos, withShape(base, "bottom"), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, withShape(base, "bottom"), 18);
 		for (int h = 1; h <= middle; h++)
 		{
-			world.setBlockState(pos.up(h), withShape(base, "middle"), 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(h), withShape(base, "middle"), 18);
 		}
-		world.setBlockState(pos.up(middle + 1), withShape(base, "top"), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(middle + 1), withShape(base, "top"), 18);
 		return true;
 	}
 
@@ -1450,12 +1450,12 @@ public final class FeatureGenerator
 			}
 		}
 		IBlockState state = block.getDefaultState();
-		world.setBlockState(pos, withShape(state, "bottom"), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, withShape(state, "bottom"), 18);
 		for (int h = 1; h <= middle; h++)
 		{
-			world.setBlockState(pos.up(h), withShape(state, "middle"), 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(h), withShape(state, "middle"), 18);
 		}
-		world.setBlockState(pos.up(height - 1), withShape(state, "top"), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(height - 1), withShape(state, "top"), 18);
 	}
 
 	private static void placeReedColumn(World world, BlockPos pos, Random random)
@@ -1477,9 +1477,9 @@ public final class FeatureGenerator
 		IBlockState state = block.getDefaultState();
 		for (int h = 0; h < stems; h++)
 		{
-			world.setBlockState(pos.up(h), withShape(state, "bottom"), 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(h), withShape(state, "bottom"), 18);
 		}
-		world.setBlockState(pos.up(height - 1), withShape(state, "top"), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(height - 1), withShape(state, "top"), 18);
 	}
 
 	private static void placeCactusColumn(World world, BlockPos pos, Random random)
@@ -1501,9 +1501,9 @@ public final class FeatureGenerator
 		IBlockState state = block.getDefaultState();
 		for (int h = 0; h < stems; h++)
 		{
-			world.setBlockState(pos.up(h), withShape(state, "side"), 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(h), withShape(state, "side"), 18);
 		}
-		world.setBlockState(pos.up(height - 1), withShape(state, "top"), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(height - 1), withShape(state, "top"), 18);
 	}
 
 	private static void placeTwistingVines(World world, BlockPos pos, Random random)
@@ -1512,7 +1512,7 @@ public final class FeatureGenerator
 		{
 			return;
 		}
-		Block ground = world.getBlockState(pos.down()).getBlock();
+		Block ground = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down()).getBlock();
 		if (ground != WARPED_NYLIUM)
 		{
 			return;
@@ -1527,12 +1527,12 @@ public final class FeatureGenerator
 			}
 			if (!isAir(world, p.up()))
 			{
-				world.setBlockState(p, TWISTING_VINES.getDefaultState(), 2);
+				paulevs.betternether.world.WorldUtils.setBlockState(world, p, TWISTING_VINES.getDefaultState(), 18);
 				return;
 			}
-			world.setBlockState(p, TWISTING_VINES_PLANT.getDefaultState(), 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, p, TWISTING_VINES_PLANT.getDefaultState(), 18);
 		}
-		world.setBlockState(pos.up(Math.max(0, h - 1)), TWISTING_VINES.getDefaultState(), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(Math.max(0, h - 1)), TWISTING_VINES.getDefaultState(), 18);
 	}
 
 	private static void placeGloomwispVine(World world, BlockPos pos, Random random, boolean head)
@@ -1550,7 +1550,7 @@ public final class FeatureGenerator
 			{
 				break;
 			}
-			world.setBlockState(p, vine.getDefaultState(), 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, p, vine.getDefaultState(), 18);
 		}
 	}
 
@@ -1560,7 +1560,7 @@ public final class FeatureGenerator
 		{
 			return;
 		}
-		world.setBlockState(pos, Blocks.NETHER_WART_BLOCK.getDefaultState(), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, Blocks.NETHER_WART_BLOCK.getDefaultState(), 18);
 		Block seed = BlocksRegister.BLOCK_WART_SEED;
 		if (seed != null && seed != Blocks.AIR)
 		{
@@ -1575,7 +1575,7 @@ public final class FeatureGenerator
 					{
 						state = state.withProperty(BlockDirectional.FACING, dir);
 					}
-					world.setBlockState(p, state, 2);
+					paulevs.betternether.world.WorldUtils.setBlockState(world, p, state, 18);
 				}
 			}
 		}
@@ -1631,7 +1631,7 @@ public final class FeatureGenerator
 						BlockPos p = new BlockPos(x, pos.getY() + i, z);
 						if (isAir(world, p))
 						{
-							world.setBlockState(p, leaves.getDefaultState(), 2);
+							paulevs.betternether.world.WorldUtils.setBlockState(world, p, leaves.getDefaultState(), 18);
 						}
 					}
 				}
@@ -1639,18 +1639,18 @@ public final class FeatureGenerator
 		}
 		if (bark != null && bark != Blocks.AIR)
 		{
-			world.setBlockState(pos, bark.getDefaultState(), 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, bark.getDefaultState(), 18);
 		}
 		else
 		{
-			world.setBlockState(pos, leaves.getDefaultState(), 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, leaves.getDefaultState(), 18);
 		}
 		for (EnumFacing dir : new EnumFacing[] { EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.EAST, EnumFacing.WEST })
 		{
 			BlockPos p = pos.offset(dir);
 			if (isAir(world, p))
 			{
-				world.setBlockState(p, leaves.getDefaultState(), 2);
+				paulevs.betternether.world.WorldUtils.setBlockState(world, p, leaves.getDefaultState(), 18);
 			}
 		}
 	}
@@ -1712,10 +1712,10 @@ public final class FeatureGenerator
 				for (int d = 0; d <= dy; d++)
 				{
 					BlockPos p = center.add(dx, ceiling ? d : -d, dz);
-					Block current = world.getBlockState(p).getBlock();
+					Block current = paulevs.betternether.world.WorldUtils.getBlockState(world, p).getBlock();
 					if (replaceOnly == null ? isTerrain(current) : current == replaceOnly)
 					{
-						world.setBlockState(p, fill.getDefaultState(), 2);
+						paulevs.betternether.world.WorldUtils.setBlockState(world, p, fill.getDefaultState(), 18);
 					}
 				}
 			}
@@ -1736,7 +1736,7 @@ public final class FeatureGenerator
 				continue;
 			}
 			BlockPos support = up ? p.down() : p.up();
-			Block sb = world.getBlockState(support).getBlock();
+			Block sb = paulevs.betternether.world.WorldUtils.getBlockState(world, support).getBlock();
 			if (!isSculkLike(sb) && !isTerrain(sb))
 			{
 				continue;
@@ -1754,7 +1754,7 @@ public final class FeatureGenerator
 					state = setEnumProperty(state, (PropertyDirection) property, up ? "up" : "down");
 				}
 			}
-			world.setBlockState(p, state, 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, p, state, 18);
 		}
 	}
 
@@ -1766,7 +1766,7 @@ public final class FeatureGenerator
 			return;
 		}
 		BlockPos g = p.down();
-		if (!isSculkLike(world.getBlockState(g).getBlock()))
+		if (!isSculkLike(paulevs.betternether.world.WorldUtils.getBlockState(world, g).getBlock()))
 		{
 			return;
 		}
@@ -1803,10 +1803,10 @@ public final class FeatureGenerator
 		for (int i = 0; i < 2; i++)
 		{
 			BlockPos p = ceiling.add(random.nextInt(3) - 1, random.nextInt(2) - 1, random.nextInt(3) - 1);
-			Block b = world.getBlockState(p).getBlock();
+			Block b = paulevs.betternether.world.WorldUtils.getBlockState(world, p).getBlock();
 			if (b == SCULK || b == Blocks.NETHERRACK)
 			{
-				world.setBlockState(p, debris.getDefaultState(), 2);
+				paulevs.betternether.world.WorldUtils.setBlockState(world, p, debris.getDefaultState(), 18);
 			}
 		}
 	}
@@ -1820,7 +1820,7 @@ public final class FeatureGenerator
 		boolean wall = false;
 		for (EnumFacing dir : EnumFacing.HORIZONTALS)
 		{
-			if (world.getBlockState(pos.offset(dir)).getBlock() == Blocks.NETHER_BRICK)
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.offset(dir)).getBlock() == Blocks.NETHER_BRICK)
 			{
 				wall = true;
 				break;
@@ -1848,11 +1848,11 @@ public final class FeatureGenerator
 						continue;
 					}
 					Block b = dist > radius - 0.6D ? Blocks.NETHER_WART_BLOCK : Blocks.RED_MUSHROOM_BLOCK;
-					world.setBlockState(p, b.getDefaultState(), 2);
+					paulevs.betternether.world.WorldUtils.setBlockState(world, p, b.getDefaultState(), 18);
 				}
 			}
 		}
-		world.setBlockState(pos, Blocks.NETHER_WART_BLOCK.getDefaultState(), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, Blocks.NETHER_WART_BLOCK.getDefaultState(), 18);
 	}
 
 	public static boolean placeBigBrownMushroom(World world, BlockPos pos, Random random)
@@ -1886,21 +1886,21 @@ public final class FeatureGenerator
 		{
 			return false;
 		}
-		world.setBlockState(pos, mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.BOTTOM), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.BOTTOM), 18);
 		for (int y = 1; y < size; y++)
 		{
-			world.setBlockState(pos.up(y), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.MIDDLE), 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(y), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.MIDDLE), 18);
 		}
 		BlockPos top = pos.up(size);
-		world.setBlockState(top, mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.TOP), 3);
-		world.setBlockState(top.north(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_N), 2);
-		world.setBlockState(top.south(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_S), 2);
-		world.setBlockState(top.east(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_E), 2);
-		world.setBlockState(top.west(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_W), 2);
-		world.setBlockState(top.north().east(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_N), 2);
-		world.setBlockState(top.north().west(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_W), 2);
-		world.setBlockState(top.south().east(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_E), 2);
-		world.setBlockState(top.south().west(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_S), 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, top, mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.TOP), 18);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, top.north(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_N), 18);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, top.south(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_S), 18);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, top.east(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_E), 18);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, top.west(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.SIDE_W), 18);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, top.north().east(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_N), 18);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, top.north().west(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_W), 18);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, top.south().east(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_E), 18);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, top.south().west(), mushroom.getDefaultState().withProperty(paulevs.betternether.blocks.BlockBrownLargeMushroom.SHAPE, paulevs.betternether.blocks.BlockBrownLargeMushroom.EnumShape.CORNER_S), 18);
 		return true;
 	}
 
@@ -1973,7 +1973,7 @@ public final class FeatureGenerator
 					}
 					if (block != null && block != Blocks.AIR)
 					{
-						world.setBlockState(cursor, block.getDefaultState(), 2);
+						paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, block.getDefaultState(), 18);
 					}
 				}
 			}
@@ -2052,7 +2052,7 @@ public final class FeatureGenerator
 		Block anchor = named("anchor_tree_bark");
 		for (EnumFacing dir : EnumFacing.HORIZONTALS)
 		{
-			Block b = world.getBlockState(pos.offset(dir)).getBlock();
+			Block b = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.offset(dir)).getBlock();
 			if (b == Blocks.NETHERRACK || (anchor != Blocks.AIR && b == anchor))
 			{
 				return true;
@@ -2076,7 +2076,7 @@ public final class FeatureGenerator
 				break;
 			}
 		}
-		world.setBlockState(pos, state, 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
 	}
 
 	// ------------------------------------------------------------------
@@ -2132,11 +2132,11 @@ public final class FeatureGenerator
 				continue;
 			}
 			if ("vegetation_gloomwood_bleached".equals(id)
-					&& world.getBlockState(g).getBlock() != FunctionalBlocksRegister.BLEACHED_GLOOMSCULK)
+					&& paulevs.betternether.world.WorldUtils.getBlockState(world, g).getBlock() != FunctionalBlocksRegister.BLEACHED_GLOOMSCULK)
 			{
 				continue;
 			}
-			if ("vegetation_gloomwood_sculk".equals(id) && world.getBlockState(g).getBlock() != SCULK)
+			if ("vegetation_gloomwood_sculk".equals(id) && paulevs.betternether.world.WorldUtils.getBlockState(world, g).getBlock() != SCULK)
 			{
 				continue;
 			}
@@ -2477,7 +2477,7 @@ public final class FeatureGenerator
 		for (int i = 0; i < size; i++)
 		{
 			cursor.setPos(x, y, z);
-			Block current = world.getBlockState(cursor).getBlock();
+			Block current = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
 			boolean matches = current == target;
 			if (!matches && "nether_ruby_soul_ore".equals(id))
 			{
@@ -2499,7 +2499,7 @@ public final class FeatureGenerator
 				}
 				if (!skip)
 				{
-					world.setBlockState(cursor, ore.getDefaultState(), 2);
+					paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, ore.getDefaultState(), 18);
 				}
 			}
 			x += random.nextInt(3) - 1;
@@ -2558,7 +2558,7 @@ public final class FeatureGenerator
 
 	private static boolean matchesSurface(World world, BlockPos pos, Surface surface)
 	{
-		IBlockState state = world.getBlockState(pos);
+		IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 		if (!state.getMaterial().isSolid())
 		{
 			return false;
@@ -2590,14 +2590,14 @@ public final class FeatureGenerator
 
 	private static boolean isAir(World world, BlockPos pos)
 	{
-		return world.isAirBlock(pos);
+		return paulevs.betternether.world.WorldUtils.isAirBlock(world, pos);
 	}
 
 	private static void setIfAir(World world, BlockPos pos, IBlockState state)
 	{
-		if (world.isAirBlock(pos))
+		if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos))
 		{
-			world.setBlockState(pos, state, 2);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
 		}
 	}
 
@@ -2611,7 +2611,7 @@ public final class FeatureGenerator
 	{
 		for (EnumFacing dir : EnumFacing.values())
 		{
-			Block b = world.getBlockState(pos.offset(dir)).getBlock();
+			Block b = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.offset(dir)).getBlock();
 			if (b == Blocks.LAVA || b == Blocks.FLOWING_LAVA)
 			{
 				return true;
@@ -2625,7 +2625,7 @@ public final class FeatureGenerator
 		for (int y = pos.getY(); y >= MIN_Y; y--)
 		{
 			BlockPos p = new BlockPos(pos.getX(), y, pos.getZ());
-			if (isSolid(world.getBlockState(p)) && isAir(world, p.up()))
+			if (isSolid(paulevs.betternether.world.WorldUtils.getBlockState(world, p)) && isAir(world, p.up()))
 			{
 				return p;
 			}

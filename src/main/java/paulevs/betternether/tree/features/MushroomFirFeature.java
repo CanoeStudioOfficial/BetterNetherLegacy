@@ -19,7 +19,7 @@ public class MushroomFirFeature
 	/** 高版本 ContextFeature#place：原点位于菌丝上方一格，按世界高度缩放。 */
 	public boolean place(World world, BlockPos pos, Random random, int maxHeight)
 	{
-		IBlockState below = world.getBlockState(pos.down());
+		IBlockState below = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down());
 		if (!TreeFeatureSupport.isMycelium(below))
 			return false;
 
@@ -43,7 +43,7 @@ public class MushroomFirFeature
 		final int RANDOM_BOUND = (int) (5 * scale_factor);
 		int h = 3 + random.nextInt(RANDOM_BOUND);
 		for (int y = 1; y < h; y++)
-			if (!world.isAirBlock(pos.up(y)))
+			if (!paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(y)))
 			{
 				h = y;
 				break;
@@ -74,25 +74,25 @@ public class MushroomFirFeature
 			if (random.nextBoolean())
 			{
 				branch = context.POS.north();
-				if (world.isAirBlock(branch))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, branch))
 					TreeFeatureSupport.setWithUpdate(world, branch, firState(BlockMushroomFir.MushroomFirShape.SIDE_BIG_S));
 			}
 			if (random.nextBoolean())
 			{
 				branch = context.POS.south();
-				if (world.isAirBlock(branch))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, branch))
 					TreeFeatureSupport.setWithUpdate(world, branch, firState(BlockMushroomFir.MushroomFirShape.SIDE_BIG_N));
 			}
 			if (random.nextBoolean())
 			{
 				branch = context.POS.east();
-				if (world.isAirBlock(branch))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, branch))
 					TreeFeatureSupport.setWithUpdate(world, branch, firState(BlockMushroomFir.MushroomFirShape.SIDE_BIG_W));
 			}
 			if (random.nextBoolean())
 			{
 				branch = context.POS.west();
-				if (world.isAirBlock(branch))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, branch))
 					TreeFeatureSupport.setWithUpdate(world, branch, firState(BlockMushroomFir.MushroomFirShape.SIDE_BIG_E));
 			}
 		}
@@ -103,30 +103,30 @@ public class MushroomFirFeature
 			if (random.nextBoolean())
 			{
 				branch = context.POS.north();
-				if (world.isAirBlock(branch))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, branch))
 					TreeFeatureSupport.setWithUpdate(world, branch, firState(BlockMushroomFir.MushroomFirShape.SIDE_SMALL_S));
 			}
 			if (random.nextBoolean())
 			{
 				branch = context.POS.south();
-				if (world.isAirBlock(branch))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, branch))
 					TreeFeatureSupport.setWithUpdate(world, branch, firState(BlockMushroomFir.MushroomFirShape.SIDE_SMALL_N));
 			}
 			if (random.nextBoolean())
 			{
 				branch = context.POS.east();
-				if (world.isAirBlock(branch))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, branch))
 					TreeFeatureSupport.setWithUpdate(world, branch, firState(BlockMushroomFir.MushroomFirShape.SIDE_SMALL_W));
 			}
 			if (random.nextBoolean())
 			{
 				branch = context.POS.west();
-				if (world.isAirBlock(branch))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, branch))
 					TreeFeatureSupport.setWithUpdate(world, branch, firState(BlockMushroomFir.MushroomFirShape.SIDE_SMALL_E));
 			}
 		}
 		context.POS.setY(h);
-		if (world.isAirBlock(context.POS))
+		if (paulevs.betternether.world.WorldUtils.isAirBlock(world, context.POS))
 			TreeFeatureSupport.setWithUpdate(world, context.POS, firState(BlockMushroomFir.MushroomFirShape.END));
 
 		TreeFeatureSupport.cover(

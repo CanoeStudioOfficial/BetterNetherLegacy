@@ -124,12 +124,12 @@ public final class CaveGenerator
 					}
 					int wy = offset + y;
 					cursor.setPos(wx, wy, wz);
-					Block block = world.getBlockState(cursor).getBlock();
+					Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
 					if (!isTerrain(block))
 					{
 						continue;
 					}
-					world.setBlockState(cursor, wy <= 31 ? LAVA : AIR, 2);
+					paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, wy <= 31 ? LAVA : AIR, 18);
 				}
 			}
 		}

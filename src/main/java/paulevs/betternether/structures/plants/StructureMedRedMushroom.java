@@ -17,7 +17,7 @@ import paulevs.betternether.structures.IStructure;
 public class StructureMedRedMushroom implements IStructure {
 	@Override
 	public void generate(World world, BlockPos pos, Random random) {
-		Block under = world.getBlockState(pos).getBlock();
+		Block under = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (ConfigLoader.isTerrain(under) || under == Blocks.SOUL_SAND) {
 			BlockPos[] positions = new BlockPos[10];
 			int count = 0;
@@ -32,7 +32,7 @@ public class StructureMedRedMushroom implements IStructure {
 				for (int j = 0; j < 6; j++) {
 					BlockPos npos = new BlockPos(x, y - j, z);
 					if (npos.getY() > 31) {
-						under = world.getBlockState(npos.down()).getBlock();
+						under = paulevs.betternether.world.WorldUtils.getBlockState(world, npos.down()).getBlock();
 						if (under == BlocksRegister.BLOCK_NETHER_MYCELIUM) {
 							positions[count++] = npos.down();
 							foundValidPosition = true;
@@ -59,7 +59,7 @@ public class StructureMedRedMushroom implements IStructure {
 					int size = 2 + random.nextInt(3);
 
 					for (int y = 1; y <= size; y++) {
-						if (world.getBlockState(npos.up(y)).getBlock() != Blocks.AIR) {
+						if (paulevs.betternether.world.WorldUtils.getBlockState(world, npos.up(y)).getBlock() != Blocks.AIR) {
 							size = y - 1;
 							break;
 						}

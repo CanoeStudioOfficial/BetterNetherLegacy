@@ -16,7 +16,7 @@ import paulevs.betternether.structures.IStructure;
 public class StructureRedMold implements IStructure {
 	@Override
 	public void generate(World world, BlockPos pos, Random random) {
-		Block under = world.getBlockState(pos).getBlock();
+		Block under = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (under instanceof BlockNetherMycelium) {
 			BlockPos[] positions = new BlockPos[32];
 			int count = 0;
@@ -31,8 +31,8 @@ public class StructureRedMold implements IStructure {
 				for (int j = 0; j < 6; j++) {
 					BlockPos npos = new BlockPos(x, y - j, z);
 					if (npos.getY() > 31) {
-						under = world.getBlockState(npos.down()).getBlock();
-						if (under == BlocksRegister.BLOCK_NETHER_MYCELIUM && world.getBlockState(npos).getBlock() == Blocks.AIR) {
+						under = paulevs.betternether.world.WorldUtils.getBlockState(world, npos.down()).getBlock();
+						if (under == BlocksRegister.BLOCK_NETHER_MYCELIUM && paulevs.betternether.world.WorldUtils.getBlockState(world, npos).getBlock() == Blocks.AIR) {
 							positions[count++] = npos;
 							foundValidPosition = true;
 						}

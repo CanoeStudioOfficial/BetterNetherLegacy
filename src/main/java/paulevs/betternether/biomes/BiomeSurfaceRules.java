@@ -79,7 +79,7 @@ public final class BiomeSurfaceRules
 
 	public static void setFloor(World world, BlockPos pos, IBlockState state)
 	{
-		if (state != null && canReplace(world.getBlockState(pos).getBlock()))
+		if (state != null && canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock()))
 		{
 			WorldUtils.setBlockState(world, pos, state, 2);
 		}
@@ -94,7 +94,7 @@ public final class BiomeSurfaceRules
 		for (int i = 1; i <= depth; i++)
 		{
 			BlockPos below = pos.down(i);
-			if (below.getY() > 0 && canReplace(world.getBlockState(below).getBlock()))
+			if (below.getY() > 0 && canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, below).getBlock()))
 			{
 				WorldUtils.setBlockState(world, below, state, 2);
 			}
@@ -103,7 +103,7 @@ public final class BiomeSurfaceRules
 
 	public static void setCeiling(World world, BlockPos pos, IBlockState state)
 	{
-		if (state != null && canReplace(world.getBlockState(pos).getBlock()))
+		if (state != null && canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock()))
 		{
 			WorldUtils.setBlockState(world, pos, state, 2);
 		}
@@ -130,7 +130,7 @@ public final class BiomeSurfaceRules
 
 	public static void floorMix(World world, BlockPos pos, double scale, IBlockState... states)
 	{
-		if (!canReplace(world.getBlockState(pos).getBlock()))
+		if (!canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock()))
 		{
 			return;
 		}

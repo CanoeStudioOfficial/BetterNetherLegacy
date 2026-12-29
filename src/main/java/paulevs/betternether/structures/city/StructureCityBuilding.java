@@ -95,7 +95,7 @@ public class StructureCityBuilding extends StructureNBT
 		template.addBlocksToWorld(world, p, DEFAULT_SETTINGS.copy().setRotation(rotation));
 		for (BlockPos rep : ends)
 		{
-			world.setBlockState(rep.add(pos), AIR);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, rep.add(pos), AIR);
 		}
 		IBlockState state;
 		int d;
@@ -103,17 +103,17 @@ public class StructureCityBuilding extends StructureNBT
 			for (int z = 0; z < bb.z2; z++)
 			{
 				p = pos.add(x, 0, z);
-				state = world.getBlockState(p);
+				state = paulevs.betternether.world.WorldUtils.getBlockState(world, p);
 				if (state.isFullBlock())
 				{
 					for (d = 1; d < pos.getY() - 5; d++)
 					{
-						if (world.getBlockState(p.down(d)).isFullBlock())
+						if (paulevs.betternether.world.WorldUtils.getBlockState(world, p.down(d)).isFullBlock())
 							break;
 					}
 					for (int y = 1; y < d; y++)
 					{
-						world.setBlockState(p.down(y), state);
+						paulevs.betternether.world.WorldUtils.setBlockState(world, p.down(y), state);
 					}
 				}
 			}
@@ -152,7 +152,7 @@ public class StructureCityBuilding extends StructureNBT
 			BlockPos repPos = rep.add(pos);
 			if (repPos.getX() >= boundingBox.minX && repPos.getX() <= boundingBox.maxX)
 				if (repPos.getZ() >= boundingBox.minZ && repPos.getZ() <= boundingBox.maxZ)
-					world.setBlockState(repPos, AIR, 2 | 16);
+					paulevs.betternether.world.WorldUtils.setBlockState(world, repPos, AIR, 2 | 16);
 		}
 		IBlockState state;
 		int d;
@@ -163,17 +163,17 @@ public class StructureCityBuilding extends StructureNBT
 				if (p.getX() >= boundingBox.minX && p.getX() <= boundingBox.maxX)
 					if (p.getZ() >= boundingBox.minZ && p.getZ() <= boundingBox.maxZ)
 					{
-						state = world.getBlockState(p);
+						state = paulevs.betternether.world.WorldUtils.getBlockState(world, p);
 						if (state.isFullBlock())
 						{
 							for (d = 1; d < pos.getY() - 5; d++)
 							{
-								if (world.getBlockState(p.down(d)).isFullBlock())
+								if (paulevs.betternether.world.WorldUtils.getBlockState(world, p.down(d)).isFullBlock())
 									break;
 							}
 							for (int y = 1; y < d; y++)
 							{
-								world.setBlockState(p.down(y), state);
+								paulevs.betternether.world.WorldUtils.setBlockState(world, p.down(y), state);
 							}
 						}
 					}

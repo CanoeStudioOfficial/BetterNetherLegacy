@@ -175,7 +175,7 @@ public class BNWorldGenerator
 			if (random.nextFloat() < structureDensity)
 			{
 				pos = new BlockPos(sx + random.nextInt(8), 32 + random.nextInt(120 - 32), sz + random.nextInt(8));
-				while (world.getBlockState(pos).getBlock() != Blocks.AIR && pos.getY() > 32)
+				while (paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() != Blocks.AIR && pos.getY() > 32)
 				{
 					pos = pos.down();
 				}
@@ -185,7 +185,7 @@ public class BNWorldGenerator
 					boolean terrain = true;
 					for (int y = 1; y < 8; y++)
 					{
-						if (world.getBlockState(pos.up(y)).getBlock() != Blocks.AIR)
+						if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.up(y)).getBlock() != Blocks.AIR)
 						{
 							terrain = false;
 							break;
@@ -193,7 +193,7 @@ public class BNWorldGenerator
 					}
 					if (terrain)
 					{
-						if (globalStructuresLava.size() > 0 && ConfigLoader.getTotalWeightLava() > 0 && world.getBlockState(pos).getMaterial() == Material.LAVA)
+						if (globalStructuresLava.size() > 0 && ConfigLoader.getTotalWeightLava() > 0 && paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getMaterial() == Material.LAVA)
 							calculateWeightedMap(globalStructuresLava, ConfigLoader.getTotalWeightLava(), random).generateLava(world, pos.up(), random);
 						else if (globalStructuresLand.size() > 0 && ConfigLoader.getTotalWeightLand() > 0)
 							calculateWeightedMap(globalStructuresLand, ConfigLoader.getTotalWeightLand(), random).generateSurface(world, pos.up(), random);
@@ -218,13 +218,13 @@ public class BNWorldGenerator
 					{
 						//pos = new BlockPos(wx, y, wz);
 						popPos.setPos(wx, y, wz);
-						if (world.getBlockState(popPos).isFullBlock())
+						if (paulevs.betternether.world.WorldUtils.getBlockState(world, popPos).isFullBlock())
 						{
 
 							biome = getBiomeLocal(x, y, z, random);
 
 							// Ground Generation
-							if (world.getBlockState(popPos.up()).getBlock() == Blocks.AIR)
+							if (paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.up()).getBlock() == Blocks.AIR)
 							{
 								biome.genSurfColumn(world, popPos, random);
 								if (random.nextFloat() <= plantDensity)
@@ -232,7 +232,7 @@ public class BNWorldGenerator
 							}
 
 							// Ceiling Generation
-							else if (world.getBlockState(popPos.down()).getBlock() == Blocks.AIR)
+							else if (paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.down()).getBlock() == Blocks.AIR)
 							{
 								biome.genCeilColumn(world, popPos, random);
 								if (random.nextFloat() <= plantDensity)
@@ -242,10 +242,10 @@ public class BNWorldGenerator
 							// Wall Generation
 							else if (((x + y + z) & 1) == 0)
 							{
-								boolean bNorth = world.getBlockState(popPos.north()).getBlock() == Blocks.AIR;
-								boolean bSouth = world.getBlockState(popPos.south()).getBlock() == Blocks.AIR;
-								boolean bEast = world.getBlockState(popPos.east()).getBlock() == Blocks.AIR;
-								boolean bWest = world.getBlockState(popPos.west()).getBlock() == Blocks.AIR;
+								boolean bNorth = paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.north()).getBlock() == Blocks.AIR;
+								boolean bSouth = paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.south()).getBlock() == Blocks.AIR;
+								boolean bEast = paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.east()).getBlock() == Blocks.AIR;
+								boolean bWest = paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.west()).getBlock() == Blocks.AIR;
 								if (bNorth || bSouth || bEast || bWest)
 								{
 									BlockPos objPos = null;
@@ -257,13 +257,13 @@ public class BNWorldGenerator
 										objPos = popPos.east();
 									else
 										objPos = popPos.west();
-									boolean bDown = world.getBlockState(objPos.up()).getBlock() == Blocks.AIR;
-									boolean bUp = world.getBlockState(objPos.down()).getBlock() == Blocks.AIR;
+									boolean bDown = paulevs.betternether.world.WorldUtils.getBlockState(world, objPos.up()).getBlock() == Blocks.AIR;
+									boolean bUp = paulevs.betternether.world.WorldUtils.getBlockState(world, objPos.down()).getBlock() == Blocks.AIR;
 									if (bDown && bUp)
 									{
 										if (random.nextFloat() <= plantDensity)
 											biome.genWallObjects(world, popPos, objPos, random);
-										if (y < 37 && world.getBlockState(popPos).getBlock() instanceof BlockNetherBrick && random.nextInt(512) == 0)
+										if (y < 37 && paulevs.betternether.world.WorldUtils.getBlockState(world, popPos).getBlock() instanceof BlockNetherBrick && random.nextInt(512) == 0)
 											wartCapGen.generate(world, popPos, random);
 									}
 								}
@@ -365,7 +365,7 @@ public class BNWorldGenerator
 
 			for (BlockPos p : posToReplace)
 			{
-				world.setBlockState(p, state_air);
+				paulevs.betternether.world.WorldUtils.setBlockState(world, p, state_air, 18);
 			}
 		}
 
@@ -388,9 +388,9 @@ public class BNWorldGenerator
 		for (int i = 0; i < 6 + random.nextInt(11); i++)
 		{
 			BlockPos local = pos.add(random.nextInt(3), random.nextInt(3), random.nextInt(3));
-			if (world.getBlockState(local).getBlock() == Blocks.NETHERRACK)
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, local).getBlock() == Blocks.NETHERRACK)
 			{
-				world.setBlockState(local, state);
+				paulevs.betternether.world.WorldUtils.setBlockState(world, local, state, 18);
 			}
 		}
 	}
@@ -469,8 +469,8 @@ public class BNWorldGenerator
 		for (int j = start.getY(); j > 31; j--)
 		{
 			p = new BlockPos(start.getX(), j, start.getZ());
-			b = world.getBlockState(p).getBlock();
-			if (b != Blocks.AIR && (ConfigLoader.isGenTerrain(b) || world.getBlockState(p).getMaterial() == Material.LAVA))
+			b = paulevs.betternether.world.WorldUtils.getBlockState(world, p).getBlock();
+			if (b != Blocks.AIR && (ConfigLoader.isGenTerrain(b) || paulevs.betternether.world.WorldUtils.getBlockState(world, p).getMaterial() == Material.LAVA))
 			{
 				return new BlockPos(start.getX(), j, start.getZ());
 			}

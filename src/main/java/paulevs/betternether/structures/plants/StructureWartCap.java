@@ -40,21 +40,21 @@ public class StructureWartCap implements IStructure {
 		// Batch setBlockState calls
 		for (BlockPos blockPos : blockUpdates) {
 			WorldUtils.setBlockState(world, blockPos, inside);
-			if (world.getBlockState(blockPos.up()).getBlock() == Blocks.AIR)
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, blockPos.up()).getBlock() == Blocks.AIR)
 				WorldUtils.setBlockState(world, blockPos.up(), skin);
-			if (world.getBlockState(blockPos.north()).getBlock() == Blocks.AIR)
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, blockPos.north()).getBlock() == Blocks.AIR)
 				WorldUtils.setBlockState(world, blockPos.north(), skin);
-			if (world.getBlockState(blockPos.south()).getBlock() == Blocks.AIR)
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, blockPos.south()).getBlock() == Blocks.AIR)
 				WorldUtils.setBlockState(world, blockPos.south(), skin);
-			if (world.getBlockState(blockPos.east()).getBlock() == Blocks.AIR)
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, blockPos.east()).getBlock() == Blocks.AIR)
 				WorldUtils.setBlockState(world, blockPos.east(), skin);
-			if (world.getBlockState(blockPos.west()).getBlock() == Blocks.AIR)
+			if (paulevs.betternether.world.WorldUtils.getBlockState(world, blockPos.west()).getBlock() == Blocks.AIR)
 				WorldUtils.setBlockState(world, blockPos.west(), skin);
 		}
 	}
 
 	private void place(World world, BlockPos pos, List<BlockPos> blockUpdates) {
-		IBlockState blockState = world.getBlockState(pos);
+		IBlockState blockState = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 		if (blockState.getBlock() == Blocks.AIR || blockState == skin) {
 			blockUpdates.add(pos); // Add block to blockUpdates list
 		}

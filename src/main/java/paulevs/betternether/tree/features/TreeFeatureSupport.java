@@ -103,22 +103,22 @@ public final class TreeFeatureSupport
 
 	public static void setWithUpdate(World world, BlockPos pos, IBlockState state)
 	{
-		world.setBlockState(pos, state, 3);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 3);
 	}
 
 	public static void setWithoutUpdate(World world, BlockPos pos, IBlockState state)
 	{
-		world.setBlockState(pos, state, 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 2);
 	}
 
 	public static boolean isEmpty(World world, BlockPos pos)
 	{
-		return world.isAirBlock(pos);
+		return paulevs.betternether.world.WorldUtils.isAirBlock(world, pos);
 	}
 
 	public static boolean isReplaceable(World world, BlockPos pos)
 	{
-		IBlockState state = world.getBlockState(pos);
+		IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 		return state.getBlock() == Blocks.AIR || state.getMaterial().isReplaceable()
 				|| state.getMaterial() == Material.PLANTS || state.getMaterial() == Material.VINE
 				|| state.getBlock() == Blocks.NETHER_WART;
@@ -172,7 +172,7 @@ public final class TreeFeatureSupport
 	public static int upRay(World world, BlockPos pos, int maxDist)
 	{
 		int length = 0;
-		for (int j = 1; j < maxDist && world.isAirBlock(pos.up(j)); j++)
+		for (int j = 1; j < maxDist && paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(j)); j++)
 		{
 			length++;
 		}
@@ -182,7 +182,7 @@ public final class TreeFeatureSupport
 	public static int downRay(World world, BlockPos pos, int maxDist)
 	{
 		int length = 0;
-		for (int j = 1; j < maxDist && world.isAirBlock(pos.down(j)); j++)
+		for (int j = 1; j < maxDist && paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.down(j)); j++)
 		{
 			length++;
 		}
@@ -218,7 +218,7 @@ public final class TreeFeatureSupport
 	{
 		Set<BlockPos> points = new HashSet<BlockPos>();
 		Set<BlockPos> points2 = new HashSet<BlockPos>();
-		if (world.getBlockState(center).getBlock() == ground)
+		if (paulevs.betternether.world.WorldUtils.getBlockState(world, center).getBlock() == ground)
 		{
 			points.add(center);
 			points2.add(center);
@@ -231,7 +231,7 @@ public final class TreeFeatureSupport
 						if (random.nextBoolean())
 						{
 							BlockPos pos2 = pos.add(offset);
-							if (random.nextBoolean() && world.getBlockState(pos2).getBlock() == ground && !points.contains(pos2))
+							if (random.nextBoolean() && paulevs.betternether.world.WorldUtils.getBlockState(world, pos2).getBlock() == ground && !points.contains(pos2))
 							{
 								points2.add(pos2);
 							}

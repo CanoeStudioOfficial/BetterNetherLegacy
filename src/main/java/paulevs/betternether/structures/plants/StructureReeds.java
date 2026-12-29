@@ -25,16 +25,16 @@ public class StructureReeds
 
 	private static boolean checkLava(World world, BlockPos pos)
 	{
-		boolean b = world.getBlockState(pos.north()).getBlock() == Blocks.LAVA;
+		boolean b = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.north()).getBlock() == Blocks.LAVA;
 		if (b)
 			return true;
-		b = world.getBlockState(pos.south()).getBlock() == Blocks.LAVA;
+		b = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.south()).getBlock() == Blocks.LAVA;
 		if (b)
 			return true;
-		b = world.getBlockState(pos.east()).getBlock() == Blocks.LAVA;
+		b = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.east()).getBlock() == Blocks.LAVA;
 		if (b)
 			return true;
-		b = world.getBlockState(pos.west()).getBlock() == Blocks.LAVA;
+		b = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.west()).getBlock() == Blocks.LAVA;
 		if (b)
 			return true;
 		return false;

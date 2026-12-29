@@ -76,7 +76,7 @@ public class AnchorTreeBranchFeature
 			final boolean airOnly)
 	{
 		context.clear();
-		world.setBlockToAir(pos);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, net.minecraft.init.Blocks.AIR.getDefaultState());
 		float scale = TreeFeatureSupport.randRange(0.5F, 1F, random);
 		int minCount = scale < 0.75 ? 3 : 4;
 		int maxCount = scale < 0.75 ? 5 : 7;
@@ -183,7 +183,7 @@ public class AnchorTreeBranchFeature
 				state = TreeFeatureSupport.bark("anchor_tree");
 
 			// 树苗路径只写空气，避免枝干穿过玩家周围的建筑
-			if (!airOnly || world.isAirBlock(bpos)) TreeFeatureSupport.setWithUpdate(world, bpos, state);
+			if (!airOnly || paulevs.betternether.world.WorldUtils.isAirBlock(world, bpos)) TreeFeatureSupport.setWithUpdate(world, bpos, state);
 
 			boolean hasLeavesOnLevel = false;
 			for (EnumFacing d : directions)
@@ -196,7 +196,7 @@ public class AnchorTreeBranchFeature
 				for (int i = 1; i <= DECAY_DISTANCE; i++)
 				{
 					context.POS.setPos(bpos.getX() + d.getXOffset() * i, bpos.getY() + d.getYOffset() * i, bpos.getZ() + d.getZOffset() * i);
-					IBlockState currentState = world.getBlockState(context.POS);
+					IBlockState currentState = paulevs.betternether.world.WorldUtils.getBlockState(world, context.POS);
 					// 高层用 BlockStateProperties.DISTANCE 判断树叶；1.12.2 的 BlockBHLeaves 无该属性，改用锚树树叶方块判断
 					if (currentState.getBlock() == PlantsBlocksRegister.ANCHOR_TREE_LEAVES)
 					{
@@ -214,20 +214,20 @@ public class AnchorTreeBranchFeature
 				for (int i = 1; i < max; i++)
 				{
 					context.POS.setPos(bpos.getX() + d.getXOffset() * i, bpos.getY() + d.getYOffset() * i, bpos.getZ() + d.getZOffset() * i);
-					IBlockState currentState = world.getBlockState(context.POS);
+					IBlockState currentState = paulevs.betternether.world.WorldUtils.getBlockState(world, context.POS);
 					if (currentState.getBlock() == VinesPlantsBlocksRegister.ANCHOR_TREE_VINE || currentState.getBlock() == Blocks.AIR)
 					{
 						TreeFeatureSupport.setWithUpdate(world, context.POS, leaves);
 
 						// 把向上的藤蔓替换成树叶
 						BlockPos vpos = context.POS.up();
-						currentState = world.getBlockState(vpos);
+						currentState = paulevs.betternether.world.WorldUtils.getBlockState(world, vpos);
 
 						while (currentState.getBlock() == VinesPlantsBlocksRegister.ANCHOR_TREE_VINE)
 						{
 							safeSet(world, vpos, leaves);
 							vpos = vpos.up();
-							currentState = world.getBlockState(vpos);
+							currentState = paulevs.betternether.world.WorldUtils.getBlockState(world, vpos);
 						}
 					}
 				}
@@ -250,7 +250,7 @@ public class AnchorTreeBranchFeature
 	 */
 	private static void safeSetIfAir(World world, BlockPos pos, IBlockState state, boolean airOnly)
 	{
-		if (!airOnly || world.isAirBlock(pos)) safeSet(world, pos, state);
+		if (!airOnly || paulevs.betternether.world.WorldUtils.isAirBlock(world, pos)) safeSet(world, pos, state);
 	}
 
 	public static void safeSet(World world, BlockPos pos, IBlockState state)
@@ -273,7 +273,7 @@ public class AnchorTreeBranchFeature
 			final int dist = entry.getValue().byteValue();
 			final BlockPos logPos = entry.getKey();
 
-			IBlockState currentState = world.getBlockState(logPos);
+			IBlockState currentState = paulevs.betternether.world.WorldUtils.getBlockState(world, logPos);
 			if (currentState.getBlock() == PlantsBlocksRegister.ANCHOR_TREE_LEAVES)
 			{
 				// 高层放置的树叶默认 DISTANCE = 7
@@ -289,13 +289,13 @@ public class AnchorTreeBranchFeature
 					safeSet(world, logPos, Blocks.AIR.getDefaultState());
 
 					BlockPos pos = logPos.down();
-					currentState = world.getBlockState(pos);
+					currentState = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 
 					while (currentState.getBlock() == VinesPlantsBlocksRegister.ANCHOR_TREE_VINE)
 					{
 						safeSet(world, pos, Blocks.AIR.getDefaultState());
 						pos = pos.down();
-						currentState = world.getBlockState(pos);
+						currentState = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
 					}
 				}
 			}
@@ -425,7 +425,7 @@ public class AnchorTreeBranchFeature
 					{
 						int pz = pos.getZ() + cz;
 						context.POS.setPos(px, py, pz);
-						if (airOnly ? world.isAirBlock(context.POS) : TreeFeatureSupport.isReplaceable(world, context.POS))
+						if (airOnly ? paulevs.betternether.world.WorldUtils.isAirBlock(world, context.POS) : TreeFeatureSupport.isReplaceable(world, context.POS))
 						{
 							int length = TreeFeatureSupport.downRay(world, context.POS, HEIGHT_17);
 							if (length < 5)
@@ -468,7 +468,7 @@ public class AnchorTreeBranchFeature
 
 	private static boolean canReplace(World world, BlockPos pos)
 	{
-		return TreeFeatureSupport.isNetherGround(world.getBlockState(pos)) || TreeFeatureSupport.isReplaceable(world, pos);
+		return TreeFeatureSupport.isNetherGround(paulevs.betternether.world.WorldUtils.getBlockState(world, pos)) || TreeFeatureSupport.isReplaceable(world, pos);
 	}
 
 	private static float nextFloat(Random random, float d)

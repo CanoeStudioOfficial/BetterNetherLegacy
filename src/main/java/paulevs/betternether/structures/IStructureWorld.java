@@ -15,15 +15,15 @@ public interface IStructureWorld {
 
 	default void setBlockAndNotifyAdequately(World world, BlockPos pos, IBlockState state) {
 		if (IStructureWorld.doBlockNotify) {
-			world.setBlockState(pos, state, 3);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 3);
 		} else {
-			int flag = net.minecraftforge.common.ForgeModContainer.fixVanillaCascading ? 2 | 16 : 2; //Forge: With bit 5 unset, it will notify neighbors and load adjacent chunks.
-			world.setBlockState(pos, state, flag);
+			int flag = 18; // send to clients, skip observer/neighbor updates during worldgen
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, flag);
 		}
 	}
 
 	default boolean isTopSolid(World world, BlockPos pos) {
-		return world.getBlockState(pos).isSideSolid(world, pos, EnumFacing.UP);
+		return paulevs.betternether.world.WorldUtils.getBlockState(world, pos).isSideSolid(world, pos, EnumFacing.UP);
 	}
 
 	default float getAirFraction(World world, BlockPos pos, Rotation rotation) {

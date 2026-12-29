@@ -46,7 +46,7 @@ public class NetherBoneReef extends NetherGrasslands {
 
 	@Override
 	public void genFloorObjects(World world, BlockPos pos, Random random) {
-		Block ground = world.getBlockState(pos).getBlock();
+		Block ground = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (random.nextFloat() <= plantDensity) {
 			if (ConfigLoader.isGenTerrain(ground) || ground == Blocks.SOUL_SAND) {
 				if (random.nextInt(20) == 0) {
@@ -67,7 +67,7 @@ public class NetherBoneReef extends NetherGrasslands {
 	@Override
 	public void genWallObjects(World world, BlockPos origin, BlockPos pos, Random random) {
 		if (random.nextFloat() <= plantDensity && BlocksRegister.BLOCK_BONE_MUSHROOM != Blocks.AIR && random.nextBoolean() &&
-				(world.getBlockState(origin).getBlock() == Blocks.BONE_BLOCK || world.getBlockState(origin).getBlock() == BlocksRegister.BLOCK_BONE)) {
+				(paulevs.betternether.world.WorldUtils.getBlockState(world, origin).getBlock() == Blocks.BONE_BLOCK || paulevs.betternether.world.WorldUtils.getBlockState(world, origin).getBlock() == BlocksRegister.BLOCK_BONE)) {
 			BlockPos dir = pos.subtract(origin);
 			EnumFacing facing = EnumFacing.getFacingFromVector(dir.getX(), dir.getY(), dir.getZ());
 			int age = random.nextInt(3);

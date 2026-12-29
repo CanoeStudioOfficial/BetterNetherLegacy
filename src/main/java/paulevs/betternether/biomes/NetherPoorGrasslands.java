@@ -34,7 +34,7 @@ public class NetherPoorGrasslands extends NetherGrasslands
 	@Override
 	public void genFloorObjects(World world, BlockPos pos, Random random)
 	{
-		Block ground = world.getBlockState(pos).getBlock();
+		Block ground = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (random.nextFloat() <= plantDensity && (ground instanceof BlockNetherrack || ground instanceof BlockTerrain || ground == Blocks.SOUL_SAND))
 		{
 			boolean reeds = false;

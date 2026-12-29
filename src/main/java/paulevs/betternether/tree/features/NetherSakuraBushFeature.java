@@ -25,7 +25,7 @@ public class NetherSakuraBushFeature {
     }
 
     private boolean place(World world, BlockPos pos, Random random, int maxHeight, TreeGenContext context) {
-        if (!world.isAirBlock(pos) || !world.isAirBlock(pos.up()) || !world.isAirBlock(pos.up(15)))
+        if (!paulevs.betternether.world.WorldUtils.isAirBlock(world, pos) || !paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up()) || !paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(15)))
             return false;
 
         IBlockState leaves = TreeFeatureSupport.leavesState(PlantsBlocksRegister.NETHER_SAKURA_LEAVES, true);

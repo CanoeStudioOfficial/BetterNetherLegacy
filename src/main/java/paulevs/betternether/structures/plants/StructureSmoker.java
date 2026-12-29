@@ -16,7 +16,7 @@ import paulevs.betternether.structures.IStructure;
 public class StructureSmoker implements IStructure {
 	@Override
 	public void generate(World world, BlockPos pos, Random random) {
-		Block under = world.getBlockState(pos).getBlock();
+		Block under = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
 		if (ConfigLoader.isGenTerrain(under) || under == Blocks.SOUL_SAND) {
 			BlockPos[] positions = new BlockPos[8];
 			int count = 0;
@@ -32,12 +32,12 @@ public class StructureSmoker implements IStructure {
 				for (int j = 0; j < 6; j++) {
 					BlockPos npos = new BlockPos(x, y - j, z);
 					if (npos.getY() > 31) {
-						under = world.getBlockState(npos.down()).getBlock();
+						under = paulevs.betternether.world.WorldUtils.getBlockState(world, npos.down()).getBlock();
 						if (ConfigLoader.isGenTerrain(under) || under == Blocks.SOUL_SAND) {
 							int h = 1 + random.nextInt(5);
 							for (int k = 0; k < h; k++) {
 								BlockPos cp = npos.up(k);
-								if (world.getBlockState(cp).getBlock() == Blocks.AIR) {
+								if (paulevs.betternether.world.WorldUtils.getBlockState(world, cp).getBlock() == Blocks.AIR) {
 									positions[count++] = cp;
 								} else {
 									break;

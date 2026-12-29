@@ -21,7 +21,7 @@ public class JellyfishMushroomFeature
 	/** 高版本 ContextFeature#place：原点必须为空气且下方为菌岩类地面。 */
 	public boolean place(World world, BlockPos pos, Random random, int maxHeight)
 	{
-		if (world.isAirBlock(pos) && isNylium(world.getBlockState(pos.down())))
+		if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos) && isNylium(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down())))
 		{
 			growHere(world, pos, random);
 			return true;
@@ -31,7 +31,7 @@ public class JellyfishMushroomFeature
 
 	public void growHere(World world, BlockPos pos, Random random)
 	{
-		if (random.nextBoolean() && world.isAirBlock(pos.up()))
+		if (random.nextBoolean() && paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up()))
 			growMedium(world, pos);
 		else
 			growSmall(world, pos);
@@ -39,7 +39,7 @@ public class JellyfishMushroomFeature
 
 	public void growSmall(World world, BlockPos pos)
 	{
-		Block down = world.getBlockState(pos.down()).getBlock();
+		Block down = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down()).getBlock();
 		BlockBHJellyfishMushroom.JellyShape visual = down == PlantsBlocksRegister.MUSHROOM_GRASS
 				? BlockBHJellyfishMushroom.JellyShape.NORMAL
 				: down == PlantsBlocksRegister.SEPIA_MUSHROOM_GRASS
@@ -50,7 +50,7 @@ public class JellyfishMushroomFeature
 
 	public void growMedium(World world, BlockPos pos)
 	{
-		Block down = world.getBlockState(pos.down()).getBlock();
+		Block down = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down()).getBlock();
 		BlockBHJellyfishMushroom.JellyShape visual = down == PlantsBlocksRegister.MUSHROOM_GRASS
 				? BlockBHJellyfishMushroom.JellyShape.NORMAL
 				: down == PlantsBlocksRegister.SEPIA_MUSHROOM_GRASS

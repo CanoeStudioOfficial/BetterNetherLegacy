@@ -23,7 +23,7 @@ public class SoulLilyFeature
 		final float scale_factor = maxHeight / 128.0f;
 		final int RANDOM_BOUND = (int) (6 * scale_factor);
 
-		if (world.getBlockState(pos.down()).getBlock() == Blocks.SOUL_SAND)
+		if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down()).getBlock() == Blocks.SOUL_SAND)
 		{
 			int x = pos.getX();
 			int z = pos.getZ();
@@ -34,8 +34,8 @@ public class SoulLilyFeature
 				context.POS.setPos(x, y - j, z);
 				if (context.POS.getY() > 31)
 				{
-					Block under = world.getBlockState(context.POS.down()).getBlock();
-					if (under == Blocks.SOUL_SAND && world.isAirBlock(context.POS))
+					Block under = paulevs.betternether.world.WorldUtils.getBlockState(world, context.POS.down()).getBlock();
+					if (under == Blocks.SOUL_SAND && paulevs.betternether.world.WorldUtils.isAirBlock(world, context.POS))
 					{
 						growTree(world, context.POS, random);
 					}
@@ -58,11 +58,11 @@ public class SoulLilyFeature
 
 	private boolean growTree(World world, BlockPos pos, Random random)
 	{
-		if (world.getBlockState(pos.down()).getBlock() == Blocks.SOUL_SAND)
+		if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down()).getBlock() == Blocks.SOUL_SAND)
 		{
-			if (world.isAirBlock(pos.up()))
+			if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up()))
 			{
-				if (world.isAirBlock(pos.up(2)) && isAirSides(world, pos.up(2)))
+				if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.up(2)) && isAirSides(world, pos.up(2)))
 				{
 					growBig(world, pos);
 				}
@@ -112,7 +112,7 @@ public class SoulLilyFeature
 
 	private boolean isAirSides(World world, BlockPos pos)
 	{
-		return world.isAirBlock(pos.north()) && world.isAirBlock(pos.south())
-				&& world.isAirBlock(pos.east()) && world.isAirBlock(pos.west());
+		return paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.north()) && paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.south())
+				&& paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.east()) && paulevs.betternether.world.WorldUtils.isAirBlock(world, pos.west());
 	}
 }

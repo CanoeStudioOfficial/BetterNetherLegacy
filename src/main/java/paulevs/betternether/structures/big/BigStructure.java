@@ -105,7 +105,7 @@ public class BigStructure
 						if (state != null)
 						{
 							//System.out.println(state.getBlock().getLocalizedName());
-							world.setBlockState(new BlockPos(wx, y, wz), state, 16 | 2);
+							paulevs.betternether.world.WorldUtils.setBlockState(world, new BlockPos(wx, y, wz), state, 16 | 2);
 						}
 					}
 				}

@@ -89,8 +89,12 @@ public class EntityFlyingPig extends EntityAnimal
 		this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(6.0D);
 		this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(12.0D);
 		this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.3D);
-		this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(3.0D);
-		this.getEntityAttribute(SharedMonsterAttributes.ARMOR).setBaseValue(1.0D);
+		net.minecraft.entity.ai.attributes.IAttributeInstance attackDamage = this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
+		if (attackDamage == null) attackDamage = this.getAttributeMap().registerAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
+		attackDamage.setBaseValue(3.0D);
+		net.minecraft.entity.ai.attributes.IAttributeInstance armor = this.getEntityAttribute(SharedMonsterAttributes.ARMOR);
+		if (armor == null) armor = this.getAttributeMap().registerAttribute(SharedMonsterAttributes.ARMOR);
+		armor.setBaseValue(1.0D);
 	}
 
 	public boolean isRoosting()

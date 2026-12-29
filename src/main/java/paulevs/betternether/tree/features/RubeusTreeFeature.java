@@ -74,7 +74,7 @@ public class RubeusTreeFeature {
     private boolean place(World world, BlockPos pos, Random random, int maxHeight, NaturalTreeConfiguration config) {
         int length = TreeFeatureSupport.upRay(world, pos, MAX_SEARCH_LENGTH + 2);
         if (length >= MAX_SEARCH_LENGTH) {
-            if (isGround(world.getBlockState(pos.down())) && noObjNear(world, pos, config)) {
+            if (isGround(paulevs.betternether.world.WorldUtils.getBlockState(world, pos.down())) && noObjNear(world, pos, config)) {
                 return grow(world, pos, random, config, new TreeGenContext());
             }
         }
@@ -91,7 +91,7 @@ public class RubeusTreeFeature {
         for (int x = x1; x <= x2; x++) {
             for (int z = z1; z <= z2; z++) {
                 if (isInside(x - pos.getX(), z - pos.getZ(), config)
-                        && isStructure(world.getBlockState(POS.setPos(x, pos.getY(), z))))
+                        && isStructure(paulevs.betternether.world.WorldUtils.getBlockState(world, POS.setPos(x, pos.getY(), z))))
                     return false;
             }
         }
@@ -120,7 +120,7 @@ public class RubeusTreeFeature {
         final Map<BlockPos, Integer> distance = new HashMap<BlockPos, Integer>();
         final ArrayDeque<BlockPos> queue = new ArrayDeque<BlockPos>();
         for (BlockPos log : context.POINTS) {
-            if (isTreeLog(world.getBlockState(log).getBlock())) {
+            if (isTreeLog(paulevs.betternether.world.WorldUtils.getBlockState(world, log).getBlock())) {
                 distance.put(log, 0);
                 queue.add(log);
             }
@@ -133,7 +133,7 @@ public class RubeusTreeFeature {
             for (EnumFacing dir : EnumFacing.values()) {
                 final BlockPos neighbour = current.offset(dir);
                 if (!leaves.contains(neighbour) || distance.containsKey(neighbour)) continue;
-                if (world.getBlockState(neighbour).getBlock() != PlantsBlocksRegister.RUBEUS_LEAVES) continue;
+                if (paulevs.betternether.world.WorldUtils.getBlockState(world, neighbour).getBlock() != PlantsBlocksRegister.RUBEUS_LEAVES) continue;
                 distance.put(neighbour, next);
                 queue.add(neighbour);
             }
@@ -141,13 +141,13 @@ public class RubeusTreeFeature {
 
         final IBlockState cone = PlantsBlocksRegister.RUBEUS_CONE.getDefaultState();
         for (BlockPos leaf : leaves) {
-            final IBlockState state = world.getBlockState(leaf);
+            final IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, leaf);
             if (state.getBlock() != PlantsBlocksRegister.RUBEUS_LEAVES) continue;
             final Integer dist = distance.get(leaf);
             if (dist == null) {
                 TreeFeatureSupport.setWithoutUpdate(world, leaf, Blocks.AIR.getDefaultState());
                 final BlockPos below = leaf.down();
-                if (world.getBlockState(below).getBlock() == cone.getBlock()) {
+                if (paulevs.betternether.world.WorldUtils.getBlockState(world, below).getBlock() == cone.getBlock()) {
                     TreeFeatureSupport.setWithoutUpdate(world, below, Blocks.AIR.getDefaultState());
                 }
             }
@@ -177,7 +177,7 @@ public class RubeusTreeFeature {
         final boolean natural = config.natural;
         context.clear();
         final Set<BlockPos> leaves = new HashSet<BlockPos>();
-        world.setBlockState(pos, Blocks.AIR.getDefaultState(), 0);
+        paulevs.betternether.world.WorldUtils.setBlockState(world, pos, Blocks.AIR.getDefaultState(), 0);
         float scale = TreeFeatureSupport.randRange(0.5F, 1F, random);
         int minCount = scale < 0.75 ? 3 : 4;
         int maxCount = scale < 0.75 ? 5 : 7;
@@ -225,10 +225,10 @@ public class RubeusTreeFeature {
                 ) * branchSize);
 
                 if (CURVE_Y[i] <= 0) {
-                    if (!isGround(world.getBlockState(context.POS.setPos(x2, y2, z2)))) {
+                    if (!isGround(paulevs.betternether.world.WorldUtils.getBlockState(world, context.POS.setPos(x2, y2, z2)))) {
                         boolean noGround = true;
                         for (int d = 1; d < 3; d++) {
-                            if (isGround(world.getBlockState(context.POS.setPos(x2, y2 - d, z2)))) {
+                            if (isGround(paulevs.betternether.world.WorldUtils.getBlockState(world, context.POS.setPos(x2, y2 - d, z2)))) {
                                 y2 -= d;
                                 noGround = false;
                                 break;
@@ -414,8 +414,8 @@ public class RubeusTreeFeature {
     // 锥体在这里和 setIfGroundOrAir 中都被视为可占用空间：树冠会先挂上锥体，
     // 随后树枝再画进树冠，木头必须覆盖锥体，否则树枝会出现缺口。
     private void setIfAir(World world, BlockPos pos, IBlockState state) {
-        IBlockState bState = world.getBlockState(pos);
-        if (world.isAirBlock(pos)
+        IBlockState bState = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
+        if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos)
                 || TreeFeatureSupport.isReplaceable(world, pos)
                 || bState.getBlock() == PlantsBlocksRegister.RUBEUS_LEAVES
                 || bState.getBlock() == PlantsBlocksRegister.RUBEUS_CONE
@@ -427,8 +427,8 @@ public class RubeusTreeFeature {
     }
 
     private void setIfGroundOrAir(World world, BlockPos pos, IBlockState state) {
-        IBlockState bState = world.getBlockState(pos);
-        if (world.isAirBlock(pos)
+        IBlockState bState = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
+        if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos)
                 || bState.getBlock() == PlantsBlocksRegister.RUBEUS_LEAVES
                 || bState.getBlock() == PlantsBlocksRegister.RUBEUS_CONE
                 || TreeFeatureSupport.isReplaceable(world, pos)
@@ -440,7 +440,7 @@ public class RubeusTreeFeature {
     }
 
     private boolean setIfAirLeaves(World world, BlockPos pos, IBlockState state) {
-        if (world.isAirBlock(pos) || TreeFeatureSupport.isReplaceable(world, pos)) {
+        if (paulevs.betternether.world.WorldUtils.isAirBlock(world, pos) || TreeFeatureSupport.isReplaceable(world, pos)) {
             TreeFeatureSupport.setWithoutUpdate(world, pos, state);
             return true;
         }
@@ -454,7 +454,7 @@ public class RubeusTreeFeature {
     private boolean canSurvive(World world, BlockPos pos, IBlockState state) {
         if (state.getBlock() == PlantsBlocksRegister.RUBEUS_CONE) {
             BlockPos abovePos = pos.up();
-            IBlockState above = world.getBlockState(abovePos);
+            IBlockState above = paulevs.betternether.world.WorldUtils.getBlockState(world, abovePos);
             return above.getBlock().isLeaves(above, world, abovePos)
                     || above.isSideSolid(world, abovePos, EnumFacing.DOWN);
         }

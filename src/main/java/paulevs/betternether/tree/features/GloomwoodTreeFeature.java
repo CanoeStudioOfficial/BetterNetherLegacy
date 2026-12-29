@@ -360,8 +360,8 @@ public class GloomwoodTreeFeature {
                 if (!isMolten || !space.canWrite(dx, dz)) continue;
 
                 cursor.setPos(base.getX() + dx, base.getY(), base.getZ() + dz);
-                if (world.getBlockState(cursor).getBlock() != darkLog) continue;
-                world.setBlockState(cursor, molten, SET_SILENT);
+                if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() != darkLog) continue;
+                paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, molten, SET_SILENT);
             }
         }
     }
@@ -397,12 +397,12 @@ public class GloomwoodTreeFeature {
                 if (!space.canWrite(dx, dz)) continue;
 
                 cursor.setPos(base.getX() + dx, base.getY(), base.getZ() + dz);
-                if (!isStructure(world.getBlockState(cursor))) continue;
+                if (!isStructure(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor))) continue;
 
                 for (int down = 1; down <= depth; down++) {
                     cursor.setPos(base.getX() + dx, base.getY() - down, base.getZ() + dz);
-                    if (!isGround(world.getBlockState(cursor))) break;
-                    world.setBlockState(cursor, debris, SET_SILENT);
+                    if (!isGround(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor))) break;
+                    paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, debris, SET_SILENT);
                 }
             }
         }
@@ -444,7 +444,7 @@ public class GloomwoodTreeFeature {
         final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(pos.getX(), pos.getY(), pos.getZ());
         int free = 0;
         while (free < MAX_CLEARANCE_SCAN) {
-            final IBlockState state = world.getBlockState(cursor);
+            final IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor);
             if (!isAir(world, cursor, state) && !isReplaceable(world, cursor, state)) break;
             free++;
             cursor.move(EnumFacing.UP);

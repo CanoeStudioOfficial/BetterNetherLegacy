@@ -20,7 +20,7 @@ public class StructureMagmaFlower implements IStructure {
 
 	@Override
 	public void generate(World world, BlockPos pos, Random random) {
-		if (ConfigLoader.isTerrain(world.getBlockState(pos).getBlock())) {
+		if (ConfigLoader.isTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock())) {
 			IBlockState state = BlocksRegister.BLOCK_MAGMA_FLOWER.getDefaultState();
 
 			for (int y = -3; y < 4; y++) {
@@ -31,15 +31,13 @@ public class StructureMagmaFlower implements IStructure {
 						int oy = z + (int) (offsetNoise.GetValue(x, z) * 3);
 						if (ox * ox + oy * oy + oz * oz <= 9) {
 							BlockPos npos = pos.add(ox, oy, oz);
-							IBlockState blockState = world.getBlockState(npos);
-							Block blockBelow = world.getBlockState(npos.down()).getBlock();
+							IBlockState blockState = paulevs.betternether.world.WorldUtils.getBlockState(world, npos);
+							Block blockBelow = paulevs.betternether.world.WorldUtils.getBlockState(world, npos.down()).getBlock();
 
 							if (blockState.isFullBlock()) {
 								WorldUtils.setBlockState(world, npos, Blocks.MAGMA.getDefaultState());
 							} else if (blockState.getBlock() == Blocks.AIR && blockBelow instanceof BlockMagma) {
 								if (WorldUtils.setBlockState(world, npos, state)) {
-									world.notifyBlockUpdate(npos, Blocks.AIR.getDefaultState(), state, 3);
-									world.notifyNeighborsOfStateChange(npos, state.getBlock(), false);
 								}
 							}
 						}
@@ -47,8 +45,6 @@ public class StructureMagmaFlower implements IStructure {
 				}
 			}
 			// Optional: Update nearby blocks if necessary
-			world.notifyBlockUpdate(pos, Blocks.AIR.getDefaultState(), state, 3);
-			world.notifyNeighborsOfStateChange(pos, state.getBlock(), false);
 		}
 	}
 }
