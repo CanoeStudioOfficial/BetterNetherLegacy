@@ -2652,6 +2652,7 @@ public final class FeatureGenerator
 				|| b == CRIMSON_NYLIUM || b == WARPED_NYLIUM
 				|| b == Blocks.MYCELIUM || b == BlocksRegister.BLOCK_NETHER_MYCELIUM
 				|| b == BlocksRegister.BLOCK_NETHERRACK_MOSS
+				|| b == PlantsBlocksRegister.CEILING_MUSHROOMS
 				|| b == PlantsBlocksRegister.JUNGLE_GRASS || b == PlantsBlocksRegister.MUSHROOM_GRASS
 				|| b == PlantsBlocksRegister.SEPIA_MUSHROOM_GRASS || b == PlantsBlocksRegister.SWAMPLAND_GRASS
 				|| b == FunctionalBlocksRegister.BLEACHED_GLOOMSCULK || b == FunctionalBlocksRegister.VEINED_GLOOMSCULK

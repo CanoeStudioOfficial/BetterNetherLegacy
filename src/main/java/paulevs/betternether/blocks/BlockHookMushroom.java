@@ -87,12 +87,27 @@ public class BlockHookMushroom extends Block
 	public boolean canSurvive(World world, BlockPos pos)
 	{
 		Block above = world.getBlockState(pos.up()).getBlock();
-		if (above == Blocks.NETHERRACK)
+		if (above == Blocks.NETHERRACK
+				|| above == PlantsBlocksRegister.CEILING_MUSHROOMS
+				|| above == PlantsBlocksRegister.JUNGLE_GRASS
+				|| above == PlantsBlocksRegister.MUSHROOM_GRASS
+				|| above == PlantsBlocksRegister.SEPIA_MUSHROOM_GRASS
+				|| above == PlantsBlocksRegister.SWAMPLAND_GRASS
+				|| above == BlocksRegister.BLOCK_NETHERRACK_MOSS
+				|| above == FunctionalBlocksRegister.VEINED_GLOOMSCULK
+				|| above == FunctionalBlocksRegister.FARMLAND)
 		{
 			return true;
 		}
 		net.minecraft.util.ResourceLocation name = above.getRegistryName();
-		return name != null && name.getPath().contains("netherrack");
+		if (name == null)
+		{
+			return false;
+		}
+		String path = name.getPath();
+		return path.contains("netherrack") || path.equals("nether_lapis_ore")
+				|| path.equals("nether_redstone_ore") || path.equals("nether_ruby_ore")
+				|| path.equals("cincinnasite_ore");
 	}
 
 	@Override
