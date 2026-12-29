@@ -1,0 +1,7 @@
+{
+    "parent": "betternether:block/template_shelf_right",
+    "textures": {
+        "all": "betternether:blocks/mushroom_fir_shelf",
+        "particle": "betternether:blocks/mushroom_fir_planks"
+    }
+}

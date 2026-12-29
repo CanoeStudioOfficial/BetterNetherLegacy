@@ -1,6 +1,10 @@
 package paulevs.betternether.proxy;
 
 import com.canoestudio.retrofuturecore.wood.client.WoodSignRenderer;
+import com.canoestudio.retrofuturetrailsandtales.hangingsign.TileHangingSign;
+import com.canoestudio.retrofuturetrailsandtales.hangingsign.client.HangingSignRenderer;
+import com.canoestudio.retrofuturetrickytrials.shelf.TileEntityShelf;
+import com.canoestudio.retrofuturetrickytrials.shelf.client.RenderShelf;
 
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
@@ -47,6 +51,8 @@ public class ClientProxy extends CommonProxy
 	public void init(FMLInitializationEvent event)
 	{
 		super.init(event);
+		ClientRegistry.bindTileEntitySpecialRenderer(TileHangingSign.class, new HangingSignRenderer());
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityShelf.class, new RenderShelf());
 		BlocksRegister.registerRender();
 		BuildingBlocksRegister.registerRender();
 		WoodsBlocksRegister.registerRender();

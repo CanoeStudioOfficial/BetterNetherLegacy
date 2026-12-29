@@ -1,7 +1,7 @@
 {
-    "parent":  "betternether:block/template_shelf_body",
-    "textures":  {
-                     "all":  "betternether:blocks/nether_sakura_shelf",
-                     "particle":  "betternether:blocks/nether_sakura_planks"
-                 }
+    "parent": "betternether:block/template_shelf_body",
+    "textures": {
+        "all": "betternether:blocks/nether_sakura_shelf",
+        "particle": "betternether:blocks/nether_sakura_planks"
+    }
 }

@@ -1,0 +1,7 @@
+{
+    "parent": "betternether:block/template_shelf_inventory",
+    "textures": {
+        "all": "betternether:blocks/stalagnate_shelf",
+        "particle": "betternether:blocks/stalagnate_planks"
+    }
+}

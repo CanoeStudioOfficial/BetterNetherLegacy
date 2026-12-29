@@ -1,7 +1,7 @@
 {
-    "parent":  "betternether:block/template_shelf_body",
-    "textures":  {
-                     "all":  "betternether:blocks/wart_shelf",
-                     "particle":  "betternether:blocks/wart_planks"
-                 }
+    "parent": "betternether:block/template_shelf_body",
+    "textures": {
+        "all": "betternether:blocks/wart_shelf",
+        "particle": "betternether:blocks/wart_planks"
+    }
 }
