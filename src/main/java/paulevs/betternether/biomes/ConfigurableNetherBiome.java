@@ -176,7 +176,7 @@ public class ConfigurableNetherBiome extends NetherBiome
 
 		if (top != null)
 		{
-			WorldUtils.setBlockState(world, pos, top, 2);
+			WorldUtils.setBlockState(world, pos, top, 18);
 		}
 		if (this.subsurface != null && this.surfaceDepth > 1)
 		{
@@ -185,7 +185,7 @@ public class ConfigurableNetherBiome extends NetherBiome
 				BlockPos below = pos.down(i);
 				if (below.getY() > 0 && canReplaceSurface(paulevs.betternether.world.WorldUtils.getBlockState(world, below).getBlock()))
 				{
-					WorldUtils.setBlockState(world, below, this.subsurface, 2);
+					WorldUtils.setBlockState(world, below, this.subsurface, 18);
 				}
 			}
 		}
@@ -207,6 +207,6 @@ public class ConfigurableNetherBiome extends NetherBiome
 		{
 			top = this.ceilingSecondarySurface;
 		}
-		WorldUtils.setBlockState(world, pos, top, 2);
+		WorldUtils.setBlockState(world, pos, top, 18);
 	}
 }

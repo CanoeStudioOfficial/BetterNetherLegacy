@@ -81,7 +81,7 @@ public final class BiomeSurfaceRules
 	{
 		if (state != null && canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock()))
 		{
-			WorldUtils.setBlockState(world, pos, state, 2);
+			WorldUtils.setBlockState(world, pos, state, 18);
 		}
 	}
 
@@ -96,7 +96,7 @@ public final class BiomeSurfaceRules
 			BlockPos below = pos.down(i);
 			if (below.getY() > 0 && canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, below).getBlock()))
 			{
-				WorldUtils.setBlockState(world, below, state, 2);
+				WorldUtils.setBlockState(world, below, state, 18);
 			}
 		}
 	}
@@ -105,7 +105,7 @@ public final class BiomeSurfaceRules
 	{
 		if (state != null && canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock()))
 		{
-			WorldUtils.setBlockState(world, pos, state, 2);
+			WorldUtils.setBlockState(world, pos, state, 18);
 		}
 	}
 
@@ -137,7 +137,7 @@ public final class BiomeSurfaceRules
 		IBlockState state = pickNoise(pos, scale, states);
 		if (state != null)
 		{
-			WorldUtils.setBlockState(world, pos, state, 2);
+			WorldUtils.setBlockState(world, pos, state, 18);
 		}
 	}
 }

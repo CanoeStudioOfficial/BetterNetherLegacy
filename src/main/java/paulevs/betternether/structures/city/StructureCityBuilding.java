@@ -92,7 +92,7 @@ public class StructureCityBuilding extends StructureNBT
 	public void place(World world, BlockPos pos)
 	{
 		BlockPos p = pos.add(rotationOffset);
-		template.addBlocksToWorld(world, p, DEFAULT_SETTINGS.copy().setRotation(rotation));
+		template.addBlocksToWorld(world, p, DEFAULT_SETTINGS.copy().setRotation(rotation), 18);
 		for (BlockPos rep : ends)
 		{
 			paulevs.betternether.world.WorldUtils.setBlockState(world, rep.add(pos), AIR);
@@ -141,11 +141,11 @@ public class StructureCityBuilding extends StructureNBT
 		net.minecraft.world.gen.structure.template.PlacementSettings settings = DEFAULT_SETTINGS.copy().setRotation(rotation).setBoundingBox(boundingBox);
 		if (processor != null)
 		{
-			template.addBlocksToWorld(world, p, processor, settings, 2);
+			template.addBlocksToWorld(world, p, processor, settings, 18);
 		}
 		else
 		{
-			template.addBlocksToWorld(world, p, settings);
+			template.addBlocksToWorld(world, p, settings, 18);
 		}
 		for (BlockPos rep : ends)
 		{

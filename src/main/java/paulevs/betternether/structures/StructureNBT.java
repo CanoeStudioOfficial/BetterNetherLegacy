@@ -17,6 +17,7 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.template.PlacementSettings;
 import net.minecraft.world.gen.structure.template.Template;
 import paulevs.betternether.config.ConfigLoader;
@@ -48,15 +49,7 @@ public class StructureNBT
 	}
 
 	public boolean generateCentered(World world, BlockPos pos) {
-		if (template == null) {
-			System.out.println("No structure: " + location.toString());
-			return false;
-		}
-
-		BlockPos blockpos2 = template.getSize();
-		PlacementSettings placementsettings = DEFAULT_SETTINGS;
-		template.addBlocksToWorldChunk(world, pos.add(-blockpos2.getX() >> 1, 0, -blockpos2.getZ() >> 1), placementsettings);
-		return true;
+		return generateCentered(world, pos, Rotation.NONE);
 	}
 
 	public boolean generateCentered(World world, BlockPos pos, Rotation rotation) {
@@ -66,9 +59,15 @@ public class StructureNBT
 		}
 
 		BlockPos blockpos2 = getSize(rotation);
-		PlacementSettings placementsettings = DEFAULT_SETTINGS.setRotation(rotation);
+		ChunkPos chunkPos = new ChunkPos(pos);
+		int minX = chunkPos.x << 4;
+		int minZ = chunkPos.z << 4;
+		PlacementSettings placementsettings = DEFAULT_SETTINGS.copy()
+				.setRotation(rotation)
+				.setChunk(chunkPos)
+				.setBoundingBox(new StructureBoundingBox(minX, 0, minZ, minX + 15, 255, minZ + 15));
 		pos = pos.add(-blockpos2.getX() >> 1, 0, -blockpos2.getZ() >> 1);
-		template.addBlocksToWorldChunk(world, pos, placementsettings);
+		template.addBlocksToWorld(world, pos, placementsettings, 18);
 		return true;
 	}
 	

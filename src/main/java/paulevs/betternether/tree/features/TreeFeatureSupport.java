@@ -103,12 +103,12 @@ public final class TreeFeatureSupport
 
 	public static void setWithUpdate(World world, BlockPos pos, IBlockState state)
 	{
-		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 3);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
 	}
 
 	public static void setWithoutUpdate(World world, BlockPos pos, IBlockState state)
 	{
-		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 2);
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
 	}
 
 	public static boolean isEmpty(World world, BlockPos pos)
