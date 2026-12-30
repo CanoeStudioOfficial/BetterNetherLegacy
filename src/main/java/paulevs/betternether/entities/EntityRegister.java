@@ -4,6 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Biomes;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.common.registry.EntityRegistry;
 import paulevs.betternether.BetterNether;
 
@@ -21,15 +22,36 @@ public class EntityRegister
 		RegisterEntity("skull", EntitySkull.class, 0xD8D8D8, 0x555555);
 		RegisterProjectile("naga_projectile", EntityNagaProjectile.class);
 		RegisterProjectile("seat", EntitySeat.class);
+	}
 
-		EntityRegistry.addSpawn(EntityFirefly.class, 100, 5, 10, EnumCreatureType.AMBIENT, Biomes.HELL);
-		// Keep the vanilla Nether fallback rare. BetterNether biomes register the
-		// normal spawn entry in BiomeRegister.
-		EntityRegistry.addSpawn(EntityFlyingPig.class, 2, 1, 1, EnumCreatureType.AMBIENT, Biomes.HELL);
-		EntityRegistry.addSpawn(EntityHydrogenJellyfish.class, 10, 1, 2, EnumCreatureType.AMBIENT, Biomes.HELL);
-		EntityRegistry.addSpawn(EntityJungleSkeleton.class, 20, 1, 3, EnumCreatureType.MONSTER, Biomes.HELL);
-		EntityRegistry.addSpawn(EntityNaga.class, 4, 1, 1, EnumCreatureType.MONSTER, Biomes.HELL);
-		EntityRegistry.addSpawn(EntitySkull.class, 8, 1, 2, EnumCreatureType.MONSTER, Biomes.HELL);
+	/**
+	 * Runs in post-init, after Nether API's BetterNetherHandler.init() has applied
+	 * its legacy firefly/ghast spawn edits, so the final 26.3 spawn table wins.
+	 */
+	public static void registerSpawns()
+	{
+		removeManagedSpawns(Biomes.HELL, EnumCreatureType.AMBIENT);
+		removeManagedSpawns(Biomes.HELL, EnumCreatureType.MONSTER);
+		// 26.3 NetherBiomeModificationProvider: non-BN nether biomes receive
+		// firefly, hydrogen jellyfish and naga with their KnownSpawnTypes defaults.
+		EntityRegistry.addSpawn(EntityFirefly.class, 5, 1, 3, EnumCreatureType.AMBIENT, Biomes.HELL);
+		EntityRegistry.addSpawn(EntityHydrogenJellyfish.class, 5, 2, 6, EnumCreatureType.AMBIENT, Biomes.HELL);
+		EntityRegistry.addSpawn(EntityNaga.class, 8, 3, 5, EnumCreatureType.MONSTER, Biomes.HELL);
+	}
+
+	private static void removeManagedSpawns(Biome biome, EnumCreatureType type)
+	{
+		java.util.Iterator<Biome.SpawnListEntry> iterator = biome.getSpawnableList(type).iterator();
+		while (iterator.hasNext())
+		{
+			Class<? extends net.minecraft.entity.EntityLiving> entityClass = iterator.next().entityClass;
+			if (entityClass == EntityFirefly.class || entityClass == EntityFlyingPig.class
+					|| entityClass == EntityHydrogenJellyfish.class || entityClass == EntityJungleSkeleton.class
+					|| entityClass == EntityNaga.class || entityClass == EntitySkull.class)
+			{
+				iterator.remove();
+			}
+		}
 	}
 
 	private static void RegisterEntity(String name, Class<? extends Entity> entityClass, int eggPrimary, int eggSecondary)

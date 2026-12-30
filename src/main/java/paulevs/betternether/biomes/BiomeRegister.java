@@ -152,7 +152,6 @@ public class BiomeRegister
 			SPAWN_MAP.put(e.getValue(), list);
 		}
 		SPAWN_MAP.defaultReturnValue(everywhereBiomes);
-		registerPerBiomeSpawns();
 		useEdgeBiome(BIOME_MUSHROOM_FOREST_EDGE, BIOME_MUSHROOM_FOREST, 6);
 		useEdgeBiome(BIOME_WART_FOREST_EDGE, BIOME_WART_FOREST, 9);
 		useEdgeBiome(BIOME_NETHER_MUSHROOM_FOREST_EDGE, BIOME_NETHER_MUSHROOM_FOREST, 6);
@@ -163,6 +162,7 @@ public class BiomeRegister
 		useSubBiome(BIOME_POOR_NETHER_GRASSLANDS, BIOME_NETHER_GRASSLANDS);
 		useSubBiome(BIOME_SULFURIC_BONE_REEF, BIOME_BONE_REEF);
 		useSubBiome(BIOME_UPSIDE_DOWN_FOREST_CLEARED, BIOME_UPSIDE_DOWN_FOREST);
+		registerBiomeTags();
 		/*biomeCount = biomes.size();
 		usedBiomesList = biomes;
 		usedBiomes = new NetherBiome[biomeCount];
@@ -170,7 +170,11 @@ public class BiomeRegister
 			usedBiomes[i] = biomes.get(i);*/
 	}
 	
-	private static void registerPerBiomeSpawns()
+	/**
+	 * Runs in post-init so the 26.3 spawn table overrides Nether API's legacy
+	 * BetterNetherHandler.init() firefly/ghast edits regardless of mod event order.
+	 */
+	public static void registerPerBiomeSpawns()
 	{
 		for (Map.Entry<NetherBiome, Biome> entry : NetherAPIBiomes.getAllWrappers().entrySet())
 		{
@@ -180,11 +184,12 @@ public class BiomeRegister
 				continue;
 			}
 			NetherBiome legacy = entry.getKey();
-			// 高版本 NetherEntities.KnownSpawnTypes 默认权重
+			removeManagedSpawns(biome);
+			// 26.3 NetherBiomeConfig.spawnWeight defaults: only firefly, jellyfish, naga and skull spawn by default.
 			int firefly = 5;
-			int flyingPig = 5;
+			int flyingPig = 0;
 			int jellyfish = 5;
-			int skeleton = 40;
+			int skeleton = 0;
 			int naga = 8;
 			int skull = 2;
 
@@ -195,34 +200,78 @@ public class BiomeRegister
 			if (legacy == BIOME_GRAVEL_DESERT)
 			{
 				naga = 20; // GravelDesert: NAGA 20
+				// Restore the 26.3 base ghast spawn that Nether API's legacy handler removed.
+				ensureSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
+						net.minecraft.entity.monster.EntityGhast.class, 50, 4, 4);
 			}
 			if (legacy == BIOME_CRIMSON_GLOWING_WOODS || legacy == BIOME_CRIMSON_PINEWOOD
 					|| legacy == BIOME_WART_FOREST || legacy == BIOME_WART_FOREST_EDGE)
 			{
 				naga = 0; // Crimson / Wart forests: NAGA 0
+				flyingPig = 20; // Crimson / Wart forests: FLYING_PIG 20
 			}
 			if (legacy == BIOME_NETHER_JUNGLE)
 			{
 				skeleton = 40; // NetherJungle: JUNGLE_SKELETON 40
 			}
 
-			addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
-					paulevs.betternether.entities.EntityFirefly.class, firefly, 1, 3);
-			addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
-					paulevs.betternether.entities.EntityFlyingPig.class, flyingPig, 1, 2);
-			addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
-					paulevs.betternether.entities.EntityHydrogenJellyfish.class, jellyfish, 2, 6);
-			addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
-					paulevs.betternether.entities.EntityJungleSkeleton.class, skeleton, 2, 4);
+			// 26.3 vanilla-mob spawnWeight overrides. BiomeBetterNether extends BiomeHell,
+			// so these remove or reweight the inherited 1.12.2 nether spawn list entries.
+			boolean jungle = legacy == BIOME_NETHER_JUNGLE;
+			boolean swampland = legacy == BIOME_NETHER_SWAMPLAND
+					|| legacy == BIOME_NETHER_SWAMPLAND_TERRACES
+					|| legacy == BIOME_OLD_SWAMPLAND;
+			boolean oldWarped = legacy == BIOME_OLD_WARPED_WOODS;
+			if (jungle || swampland || oldWarped)
+			{
+				removeSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER, net.minecraft.entity.monster.EntityGhast.class);
+				removeSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER, net.minecraft.entity.monster.EntityPigZombie.class);
+			}
+			if (jungle || oldWarped)
+			{
+				removeSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER, net.minecraft.entity.monster.EntityMagmaCube.class);
+			}
+			if (jungle || swampland)
+			{
+				removeSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER, net.minecraft.entity.monster.EntityEnderman.class);
+			}
+			if (swampland)
+			{
+				setSpawnWeight(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
+						net.minecraft.entity.monster.EntityMagmaCube.class, 40);
+			}
+
+			if (firefly > 0)
+			{
+				addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
+						paulevs.betternether.entities.EntityFirefly.class, firefly, 1, 3);
+			}
+			if (flyingPig > 0)
+			{
+				addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
+						paulevs.betternether.entities.EntityFlyingPig.class, flyingPig, 2, 4);
+			}
+			if (jellyfish > 0)
+			{
+				addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
+						paulevs.betternether.entities.EntityHydrogenJellyfish.class, jellyfish, 2, 6);
+			}
+			if (skeleton > 0)
+			{
+				addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
+						paulevs.betternether.entities.EntityJungleSkeleton.class, skeleton, 2, 4);
+			}
 			if (naga > 0)
 			{
 				addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
 						paulevs.betternether.entities.EntityNaga.class, naga, 3, 5);
 			}
-			addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
-					paulevs.betternether.entities.EntitySkull.class, skull, 2, 4);
+			if (skull > 0)
+			{
+				addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
+						paulevs.betternether.entities.EntitySkull.class, skull, 2, 4);
+			}
 		}
-		registerBiomeTags();
 	}
 
 	private static void registerBiomeTags()
@@ -336,6 +385,77 @@ public class BiomeRegister
 			}
 		}
 		list.add(new Biome.SpawnListEntry(entityClass, weight, min, max));
+	}
+
+	private static void removeManagedSpawns(Biome biome)
+	{
+		Class<?>[] managed = new Class<?>[] {
+				paulevs.betternether.entities.EntityFirefly.class,
+				paulevs.betternether.entities.EntityFlyingPig.class,
+				paulevs.betternether.entities.EntityHydrogenJellyfish.class,
+				paulevs.betternether.entities.EntityJungleSkeleton.class,
+				paulevs.betternether.entities.EntityNaga.class,
+				paulevs.betternether.entities.EntitySkull.class
+		};
+		for (net.minecraft.entity.EnumCreatureType type : new net.minecraft.entity.EnumCreatureType[] {
+				net.minecraft.entity.EnumCreatureType.AMBIENT, net.minecraft.entity.EnumCreatureType.MONSTER })
+		{
+			java.util.Iterator<Biome.SpawnListEntry> iterator = biome.getSpawnableList(type).iterator();
+			while (iterator.hasNext())
+			{
+				Class<? extends net.minecraft.entity.EntityLiving> entityClass = iterator.next().entityClass;
+				for (Class<?> managedClass : managed)
+				{
+					if (entityClass == managedClass)
+					{
+						iterator.remove();
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	private static void ensureSpawn(Biome biome, net.minecraft.entity.EnumCreatureType type,
+			Class<? extends net.minecraft.entity.EntityLiving> entityClass, int weight, int min, int max)
+	{
+		java.util.List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
+		for (Biome.SpawnListEntry entry : list)
+		{
+			if (entry.entityClass == entityClass)
+			{
+				return;
+			}
+		}
+		list.add(new Biome.SpawnListEntry(entityClass, weight, min, max));
+	}
+
+	private static void removeSpawn(Biome biome, net.minecraft.entity.EnumCreatureType type,
+			Class<? extends net.minecraft.entity.EntityLiving> entityClass)
+	{
+		java.util.List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
+		java.util.Iterator<Biome.SpawnListEntry> iterator = list.iterator();
+		while (iterator.hasNext())
+		{
+			if (iterator.next().entityClass == entityClass)
+			{
+				iterator.remove();
+			}
+		}
+	}
+
+	private static void setSpawnWeight(Biome biome, net.minecraft.entity.EnumCreatureType type,
+			Class<? extends net.minecraft.entity.EntityLiving> entityClass, int weight)
+	{
+		java.util.List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
+		for (Biome.SpawnListEntry entry : list)
+		{
+			if (entry.entityClass == entityClass)
+			{
+				entry.itemWeight = weight;
+				return;
+			}
+		}
 	}
 
 	private static NetherBiome register(String id, NetherBiome biome) {

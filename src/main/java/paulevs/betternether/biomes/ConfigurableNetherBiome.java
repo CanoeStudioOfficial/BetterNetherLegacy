@@ -33,10 +33,6 @@ public class ConfigurableNetherBiome extends NetherBiome
 	private double ceilingThreshold = -0.25D;
 	private int surfaceDepth = 1;
 
-	private final Block[] floorPlants;
-	private final Block[] wallPlants;
-	private final Block[] ceilPlants;
-
 	private boolean subBiome;
 	private boolean edgeBiome;
 	private int defaultWeight = 1;
@@ -45,9 +41,6 @@ public class ConfigurableNetherBiome extends NetherBiome
 	{
 		super(name);
 		this.surface = surface;
-		this.floorPlants = floorPlants;
-		this.wallPlants = wallPlants;
-		this.ceilPlants = ceilPlants;
 	}
 
 	public IBlockState getSurfaceState()
@@ -147,33 +140,6 @@ public class ConfigurableNetherBiome extends NetherBiome
 		return this.defaultWeight;
 	}
 
-	@Override
-	public Block getFloorPlant(Random random)
-	{
-		return pick(this.floorPlants, random);
-	}
-
-	@Override
-	public Block getWallPlant(Random random)
-	{
-		return pick(this.wallPlants, random);
-	}
-
-	@Override
-	public Block getCeilPlant(Random random)
-	{
-		return pick(this.ceilPlants, random);
-	}
-
-	private static Block pick(Block[] blocks, Random random)
-	{
-		if (blocks == null || blocks.length == 0)
-		{
-			return null;
-		}
-		return blocks[random.nextInt(blocks.length)];
-	}
-
 	private static boolean canReplaceSurface(Block block)
 	{
 		return block == Blocks.NETHERRACK || block == Blocks.SOUL_SAND || block == Blocks.GRAVEL
@@ -242,23 +208,5 @@ public class ConfigurableNetherBiome extends NetherBiome
 			top = this.ceilingSecondarySurface;
 		}
 		WorldUtils.setBlockState(world, pos, top, 2);
-	}
-
-	@Override
-	public void genFloorObjects(World world, BlockPos pos, Random random)
-	{
-		// High-version vegetation, trees and patches are placed by FeatureGenerator.
-	}
-
-	@Override
-	public void genCeilObjects(World world, BlockPos pos, Random random)
-	{
-		// High-version vines and ceiling features are placed by FeatureGenerator.
-	}
-
-	@Override
-	public void genWallObjects(World world, BlockPos origin, BlockPos pos, Random random)
-	{
-		// High-version wall plants are placed by FeatureGenerator.
 	}
 }

@@ -97,7 +97,7 @@ public class EventsHandler
 			// BetterNether 26.3 carves its SDF caves before population. The base
 			// height and lava sea remain owned by 1.12.2's NetherChunkGenerator.
 			BNWorldGenerator.generateTerrain(event.getWorld(), event.getChunkX(), event.getChunkZ());
-			BNWorldGenerator.smoothChunk(event.getWorld(), event.getChunkX(), event.getChunkZ());
+			BNWorldGenerator.generateStructures(event.getWorld(), event.getChunkX(), event.getChunkZ());
 		}
 	}
 

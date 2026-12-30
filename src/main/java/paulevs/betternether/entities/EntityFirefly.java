@@ -41,13 +41,10 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.Optional;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import paulevs.betternether.biomes.BiomeRegister;
-import paulevs.betternether.biomes.NetherBiome;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.sounds.SoundRegister;
-import paulevs.betternether.world.BNWorldGenerator;
 
 @Optional.Interface(iface="elucent.albedo.lighting.ILightProvider", modid="albedo")
 public class EntityFirefly extends EntityAnimal implements ILightProvider
@@ -134,11 +131,7 @@ public class EntityFirefly extends EntityAnimal implements ILightProvider
 	@Override
 	public boolean getCanSpawnHere()
 	{
-		NetherBiome biome = BNWorldGenerator.getBiome(this.world, this.getPosition());
-		if (!(biome == BiomeRegister.BIOME_GRASSLANDS ||
-				biome == BiomeRegister.BIOME_NETHER_JUNGLE ||
-				biome == BiomeRegister.BIOME_MUSHROOM_FOREST ||
-				biome == BiomeRegister.BIOME_MUSHROOM_FOREST_EDGE))
+		if (!this.world.provider.isNether())
 		{
 			return false;
 		}

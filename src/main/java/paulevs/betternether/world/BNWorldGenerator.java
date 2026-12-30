@@ -1,83 +1,39 @@
 package paulevs.betternether.world;
 
-import java.util.*;
+import java.util.Random;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockNetherBrick;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.WeightedRandom;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockPos.MutableBlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import paulevs.betternether.biomes.BiomeRegister;
-import paulevs.betternether.biomes.NetherBiome;
 import paulevs.betternether.biomes.NetherAPIBiomes;
-import paulevs.betternether.blocks.BlocksRegister;
+import paulevs.betternether.biomes.NetherBiome;
 import paulevs.betternether.config.ConfigLoader;
 import paulevs.betternether.noise.Dither;
 import paulevs.betternether.noise.WorleyNoiseIDDistorted3D;
-import paulevs.betternether.structures.IStructureWorld;
-import paulevs.betternether.structures.StructureAltar;
-import paulevs.betternether.structures.StructureBuilding;
 import paulevs.betternether.structures.city.CityStructureManager;
-import paulevs.betternether.structures.plants.StructureBlackApple;
-import paulevs.betternether.structures.plants.StructureEggPlant;
-import paulevs.betternether.structures.plants.StructureEye;
-import paulevs.betternether.structures.plants.StructureGrayMold;
-import paulevs.betternether.structures.plants.StructureInkBush;
-import paulevs.betternether.structures.plants.StructureLucis;
-import paulevs.betternether.structures.plants.StructureMagmaFlower;
-import paulevs.betternether.structures.plants.StructureMedBrownMushroom;
-import paulevs.betternether.structures.plants.StructureMedRedMushroom;
-import paulevs.betternether.structures.plants.StructureOrangeMushroom;
-import paulevs.betternether.structures.plants.StructureRedMold;
-import paulevs.betternether.structures.plants.StructureSmoker;
-import paulevs.betternether.structures.plants.StructureStalagnate;
-import paulevs.betternether.structures.plants.StructureWartCap;
-import paulevs.betternether.structures.plants.StructureWartTree;
 
+/**
+ * 1.12.2 entry point for the modern BetterNether world generation pipeline.
+ *
+ * <p>The old 1.12 populator (legacy structure density, global structures and the
+ * per-block biome object loop) has been removed. Generation is split into the
+ * same phases as BetterNether 26.3:</p>
+ * <ol>
+ *     <li>terrain shaping + SDF caves ({@link TerrainShaper}, {@link CaveGenerator});</li>
+ *     <li>biome structure pass ({@link CityStructureManager});</li>
+ *     <li>biome surface rules ({@link NetherBiome#genSurfColumn}/{@link NetherBiome#genCeilColumn});</li>
+ *     <li>data-driven placed/configured features ({@link FeatureGenerator}).</li>
+ * </ol>
+ */
 public class BNWorldGenerator
 {
-	public static StructureEye eyeGen = new StructureEye();
-	public static StructureStalagnate stalagnateGen = new StructureStalagnate();
-	public static StructureLucis lucisGen = new StructureLucis();
-	public static StructureSmoker smokerGen = new StructureSmoker();
-	public static StructureWartTree wartTreeGen = new StructureWartTree();
-	public static StructureEggPlant eggPlantGen = new StructureEggPlant();
-	public static StructureInkBush inkBushGen = new StructureInkBush();
-	public static StructureBlackApple blackAppleGen = new StructureBlackApple();
-	public static StructureMagmaFlower magmaFlowerGen = new StructureMagmaFlower();
-	public static StructureMedRedMushroom redMushroomGen = new StructureMedRedMushroom();
-	public static StructureMedBrownMushroom brownMushroomGen = new StructureMedBrownMushroom();
-	public static StructureOrangeMushroom orangeMushroomGen = new StructureOrangeMushroom();
-	public static StructureRedMold redMoldGen = new StructureRedMold();
-	public static StructureGrayMold grayMoldGen = new StructureGrayMold();
-	public static StructureWartCap wartCapGen = new StructureWartCap();
-
-	public static LinkedHashMap<IStructureWorld, Integer> globalStructuresLand = new LinkedHashMap<>();
-	public static LinkedHashMap<IStructureWorld, Integer> globalStructuresLava = new LinkedHashMap<>();
-	public static LinkedHashMap<IStructureWorld, Integer> globalStructuresCave = new LinkedHashMap<>();
-
-	public static boolean hasCleaningPass = true;
-	public static boolean hasEyeGen = true;
-	public static boolean hasStalagnateGen = true;
-	public static boolean hasLucisGen = true;
-	public static boolean hasSmokerGen = true;
-	public static boolean hasWartTreeGen = true;
-	public static boolean hasEggPlantGen = true;
-	public static boolean hasInkBushGen = true;
-	public static boolean hasBlackAppleGen = true;
-	public static boolean hasMagmaFlowerGen = true;
-	public static boolean hasRedMushroomGen = true;
-	public static boolean hasBrownMushroomGen = true;
-	public static boolean hasOrangeMushroomGen = true;
-	public static boolean hasRedMoldGen = true;
-	public static boolean hasGrayMoldGen = true;
-	public static boolean hasWartsGen = true;
+	public static boolean enablePlayerDamage;
+	public static boolean enableMobDamage;
 
 	private static WorleyNoiseIDDistorted3D noise3d;
 	private static WorleyNoiseIDDistorted3D subbiomesNoise;
@@ -85,20 +41,11 @@ public class BNWorldGenerator
 	private static double biomeSizeXZ;
 	private static double biomeSizeY;
 	private static double subBiomeSize;
-	private static float plantDensity = 1;
-	private static float structureDensity = 1F / 64F;
-	private static float oreDensity = 1F / 1024F;
-
-	public static boolean enablePlayerDamage;
-	public static boolean enableMobDamage;
-
-	private static IBlockState state_air = Blocks.AIR.getDefaultState();
 
 	private static CityStructureManager cityManager;
-	private static BlockPos pos;
-	private static MutableBlockPos popPos = new MutableBlockPos();
 
-	private static final NetherBiome[][][] BIO_ARRAY = new NetherBiome[8][64][8];
+	private static final int SURFACE_MIN_Y = 5;
+	private static final int SURFACE_MAX_Y = 124;
 
 	public static void init(World world)
 	{
@@ -112,6 +59,10 @@ public class BNWorldGenerator
 			cityManager.load(world);
 			cityManager.setDistance(ConfigLoader.getCityDistance());
 		}
+		else
+		{
+			cityManager = null;
+		}
 	}
 
 	public static void save(World world)
@@ -120,169 +71,8 @@ public class BNWorldGenerator
 			cityManager.save(world);
 	}
 
-	private static void makeBiomeArray(World world, int sx, int sz)
-	{
-		NetherBiome id;
-		int wx, wy, wz;
-		for (int x = 0; x < 8; x++)
-		{
-			wx = sx + (x << 1);
-			for (int y = 0; y < 64; y++)
-			{
-				wy = (y << 1);
-				for (int z = 0; z < 8; z++)
-				{
-					wz = sz + (z << 1);
-					id = getBiome(world, wx, wy, wz);
-					BIO_ARRAY[x][y][z] = id;
-					if (isEdge(world, id, wx, wy, wz, BIO_ARRAY[x][y][z].getEdgeSize()))
-						BIO_ARRAY[x][y][z] = BIO_ARRAY[x][y][z].getEdge();
-					else
-						BIO_ARRAY[x][y][z] = BIO_ARRAY[x][y][z].getSubBiome(wx, wy, wz);
-				}
-			}
-		}
-	}
-
-	private static NetherBiome getBiomeLocal(int x, int y, int z, Random random)
-	{
-		x = (x + random.nextInt(2)) >> 1;
-		if (x > 7)
-			x = 7;
-		y = (y + random.nextInt(2)) >> 1;
-		if (y > 63)
-			y = 63;
-		z = (z + random.nextInt(2)) >> 1;
-		if (z > 7)
-			z = 7;
-		return BIO_ARRAY[x][y][z];
-	}
-
-	public static void generate(World world, int cx, int cz, Random r)
-	{
-		if (!world.isRemote)
-		{
-			Random random = new Random(world.getSeed() ^ (new ChunkPos(cx, cz).hashCode() * 49376522L));
-			NetherBiome biome;
-			int baseX = cx << 4;
-			int baseZ = cz << 4;
-			int sx = baseX + 8;
-			int sz = baseZ + 8;
-
-			// Structure Generator
-			if (random.nextFloat() < structureDensity)
-			{
-				pos = new BlockPos(sx + random.nextInt(8), 32 + random.nextInt(120 - 32), sz + random.nextInt(8));
-				while (paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock() != Blocks.AIR && pos.getY() > 32)
-				{
-					pos = pos.down();
-				}
-				pos = downRay(world, pos);
-				if (pos != null)
-				{
-					boolean terrain = true;
-					for (int y = 1; y < 8; y++)
-					{
-						if (paulevs.betternether.world.WorldUtils.getBlockState(world, pos.up(y)).getBlock() != Blocks.AIR)
-						{
-							terrain = false;
-							break;
-						}
-					}
-					if (terrain)
-					{
-						if (globalStructuresLava.size() > 0 && ConfigLoader.getTotalWeightLava() > 0 && paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getMaterial() == Material.LAVA)
-							calculateWeightedMap(globalStructuresLava, ConfigLoader.getTotalWeightLava(), random).generateLava(world, pos.up(), random);
-						else if (globalStructuresLand.size() > 0 && ConfigLoader.getTotalWeightLand() > 0)
-							calculateWeightedMap(globalStructuresLand, ConfigLoader.getTotalWeightLand(), random).generateSurface(world, pos.up(), random);
-					}
-					else if (globalStructuresCave.size() > 0 && ConfigLoader.getTotalWeightCave() > 0)
-					{
-						calculateWeightedMap(globalStructuresCave, ConfigLoader.getTotalWeightCave(), random).generateSubterrain(world, pos, random);
-					}
-				}
-			}
-
-			makeBiomeArray(world, baseX, baseZ);
-
-			// Total Populator
-			for (int x = 0; x < 16; x++)
-			{
-				int wx = baseX + x;
-				for (int z = 0; z < 16; z++)
-				{
-					int wz = baseZ + z;
-					for (int y = 5; y < 126; y++)
-					{
-						//pos = new BlockPos(wx, y, wz);
-						popPos.setPos(wx, y, wz);
-						if (paulevs.betternether.world.WorldUtils.getBlockState(world, popPos).isFullBlock())
-						{
-
-							biome = getBiomeLocal(x, y, z, random);
-
-							// Ground Generation
-							if (paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.up()).getBlock() == Blocks.AIR)
-							{
-								biome.genSurfColumn(world, popPos, random);
-								if (random.nextFloat() <= plantDensity)
-									biome.genFloorObjects(world, popPos, random);
-							}
-
-							// Ceiling Generation
-							else if (paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.down()).getBlock() == Blocks.AIR)
-							{
-								biome.genCeilColumn(world, popPos, random);
-								if (random.nextFloat() <= plantDensity)
-									biome.genCeilObjects(world, popPos, random);
-							}
-
-							// Wall Generation
-							else if (((x + y + z) & 1) == 0)
-							{
-								boolean bNorth = paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.north()).getBlock() == Blocks.AIR;
-								boolean bSouth = paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.south()).getBlock() == Blocks.AIR;
-								boolean bEast = paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.east()).getBlock() == Blocks.AIR;
-								boolean bWest = paulevs.betternether.world.WorldUtils.getBlockState(world, popPos.west()).getBlock() == Blocks.AIR;
-								if (bNorth || bSouth || bEast || bWest)
-								{
-									BlockPos objPos = null;
-									if (bNorth)
-										objPos = popPos.north();
-									else if (bSouth)
-										objPos = popPos.south();
-									else if (bEast)
-										objPos = popPos.east();
-									else
-										objPos = popPos.west();
-									boolean bDown = paulevs.betternether.world.WorldUtils.getBlockState(world, objPos.up()).getBlock() == Blocks.AIR;
-									boolean bUp = paulevs.betternether.world.WorldUtils.getBlockState(world, objPos.down()).getBlock() == Blocks.AIR;
-									if (bDown && bUp)
-									{
-										if (random.nextFloat() <= plantDensity)
-											biome.genWallObjects(world, popPos, objPos, random);
-										if (y < 37 && paulevs.betternether.world.WorldUtils.getBlockState(world, popPos).getBlock() instanceof BlockNetherBrick && random.nextInt(512) == 0)
-											wartCapGen.generate(world, popPos, random);
-									}
-								}
-							}
-						}
-						if (BlocksRegister.BLOCK_CINCINNASITE_ORE != Blocks.AIR && random.nextFloat() < oreDensity)
-							spawnOre(BlocksRegister.BLOCK_CINCINNASITE_ORE.getDefaultState(), world, popPos, random);
-					}
-				}
-			}
-
-			// High-version per-biome feature distribution (trees, patches, vegetation, lava lakes)
-			FeatureGenerator.decorateChunk(world, cx, cz, random);
-		}
-	}
-
 	/**
-	 * Runs the BetterNether terrain pass after the vanilla chunk has been built
-	 * and before vanilla population starts. The terrain shaper supplies the
-	 * modern height variation and lava sea, while the 26.3 cave feature only
-	 * removes natural terrain.
+	 * Modern terrain phase (runs before population): height shaping + SDF cave carving.
 	 */
 	public static void generateTerrain(World world, int cx, int cz)
 	{
@@ -290,6 +80,79 @@ public class BNWorldGenerator
 		{
 			TerrainShaper.shapeChunk(world, cx, cz);
 			CaveGenerator.carveChunk(world, cx, cz);
+		}
+	}
+
+	/**
+	 * Modern structure phase: BetterNether 26.3 nether city placement.
+	 */
+	public static void generateStructures(World world, int cx, int cz)
+	{
+		if (cityManager != null)
+		{
+			cityManager.generate(world, cx, cz);
+		}
+	}
+
+	/**
+	 * Modern feature phase (runs after terrain and structures): applies the
+	 * per-biome surface rules and the 26.3 placed features.
+	 */
+	public static void generate(World world, int cx, int cz, Random r)
+	{
+		if (!world.isRemote)
+		{
+			Random random = new Random(world.getSeed() ^ (new ChunkPos(cx, cz).hashCode() * 49376522L));
+			applySurfaceRules(world, cx, cz, random);
+			FeatureGenerator.decorateChunk(world, cx, cz, random);
+		}
+	}
+
+	/**
+	 * Applies the modern biome surface predicates to exposed natural terrain.
+	 * Floor blocks (air above) and ceiling blocks (air below) are resolved by
+	 * {@link NetherBiome#genSurfColumn} / {@link NetherBiome#genCeilColumn}.
+	 */
+	private static void applySurfaceRules(World world, int cx, int cz, Random random)
+	{
+		int baseX = cx << 4;
+		int baseZ = cz << 4;
+		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		for (int x = 0; x < 16; x++)
+		{
+			int wx = baseX + x;
+			for (int z = 0; z < 16; z++)
+			{
+				int wz = baseZ + z;
+				for (int y = SURFACE_MAX_Y; y >= SURFACE_MIN_Y; y--)
+				{
+					cursor.setPos(wx, y, wz);
+					IBlockState state = WorldUtils.getBlockState(world, cursor);
+					if (!state.getMaterial().isSolid() || state.getBlock() == Blocks.BEDROCK)
+					{
+						continue;
+					}
+					boolean floor = WorldUtils.isAirBlock(world, cursor.up());
+					boolean ceiling = !floor && WorldUtils.isAirBlock(world, cursor.down());
+					if (!floor && !ceiling)
+					{
+						continue;
+					}
+					NetherBiome biome = getBiome(world, cursor);
+					if (biome == null)
+					{
+						continue;
+					}
+					if (floor)
+					{
+						biome.genSurfColumn(world, cursor, random);
+					}
+					else
+					{
+						biome.genCeilColumn(world, cursor, random);
+					}
+				}
+			}
 		}
 	}
 
@@ -312,193 +175,21 @@ public class BNWorldGenerator
 		return WeightedRandom.getRandomItem(new Random(noise3d.GetValue(px, py, pz)), BiomeRegister.getBiomesForMCBiome(biome));
 	}
 
-	// generate cities
-	public static void smoothChunk(World world, int cx, int cz)
-	{
-		if (hasCleaningPass)
-		{
-			int wx = cx << 4;
-			int wz = cz << 4;
-			HashSet<BlockPos> posToReplace = new HashSet<>();
-			BlockPos up;
-			BlockPos down;
-			BlockPos north;
-			BlockPos south;
-			BlockPos east;
-			BlockPos west;
-
-			for (int y = 32; y < 110; y++)
-			{
-				for (int x = 0; x < 16; x++)
-				{
-					for (int z = 0; z < 16; z++)
-					{
-						popPos.setPos(x + wx, y, z + wz);
-						if (canReplace(world, popPos))
-						{
-							up = popPos.up();
-							down = popPos.down();
-							north = popPos.north();
-							south = popPos.south();
-							east = popPos.east();
-							west = popPos.west();
-
-							if (isAir(world, north) && isAir(world, south))
-							{
-								posToReplace.add(new BlockPos(popPos));
-							}
-							else if (isAir(world, east) && isAir(world, west))
-							{
-								posToReplace.add(new BlockPos(popPos));
-							}
-							else if (isAir(world, up) && isAir(world, down))
-							{
-								posToReplace.add(new BlockPos(popPos));
-							}
-							else if (isAir(world, popPos.north().east().down()) && isAir(world, popPos.south().west().up()))
-							{
-								posToReplace.add(new BlockPos(popPos));
-							}
-							else if (isAir(world, popPos.south().east().down()) && isAir(world, popPos.north().west().up()))
-							{
-								posToReplace.add(new BlockPos(popPos));
-							}
-							else if (isAir(world, popPos.north().west().down()) && isAir(world, popPos.south().east().up()))
-							{
-								posToReplace.add(new BlockPos(popPos));
-							}
-							else if (isAir(world, popPos.south().west().down()) && isAir(world, popPos.north().east().up()))
-							{
-								posToReplace.add(new BlockPos(popPos));
-							}
-						}
-					}
-				}
-			}
-
-			for (BlockPos p : posToReplace)
-			{
-				paulevs.betternether.world.WorldUtils.setBlockState(world, p, state_air, 18);
-			}
-		}
-
-		if (cityManager != null)
-			cityManager.generate(world, cx, cz);
-	}
-
-	private static boolean isAir(World chunk, BlockPos pos)
-	{
-		return paulevs.betternether.world.WorldUtils.getBlockState(chunk, pos).getBlock() == Blocks.AIR;
-	}
-
-	private static boolean canReplace(World chunk, BlockPos pos)
-	{
-		return !isAir(chunk, pos) && ConfigLoader.isReplace(paulevs.betternether.world.WorldUtils.getBlockState(chunk, pos).getBlock());
-	}
-
-	private static void spawnOre(IBlockState state, World world, BlockPos pos, Random random)
-	{
-		for (int i = 0; i < 6 + random.nextInt(11); i++)
-		{
-			BlockPos local = pos.add(random.nextInt(3), random.nextInt(3), random.nextInt(3));
-			if (paulevs.betternether.world.WorldUtils.getBlockState(world, local).getBlock() == Blocks.NETHERRACK)
-			{
-				paulevs.betternether.world.WorldUtils.setBlockState(world, local, state, 18);
-			}
-		}
-	}
-
 	public static void updateGenSettings()
 	{
 		biomeSizeXZ = 1.0 / (double) ConfigLoader.getBiomeSizeXZ();
 		biomeSizeY = 1.0 / (double) ConfigLoader.getBiomeSizeY();
 		subBiomeSize = biomeSizeXZ * 3;
-		hasCleaningPass = ConfigLoader.hasCleaningPass();
-		hasEyeGen = BlocksRegister.BLOCK_EYE_VINE != Blocks.AIR &&
-				BlocksRegister.BLOCK_EYEBALL != Blocks.AIR &&
-				BlocksRegister.BLOCK_EYEBALL_SMALL != Blocks.AIR;
-		hasStalagnateGen = BlocksRegister.BLOCK_STALAGNATE_BOTTOM != Blocks.AIR &&
-				BlocksRegister.BLOCK_STALAGNATE_MIDDLE != Blocks.AIR &&
-				BlocksRegister.BLOCK_STALAGNATE_TOP != Blocks.AIR;
-		hasLucisGen = BlocksRegister.BLOCK_LUCIS_MUSHROOM != Blocks.AIR;
-		hasSmokerGen = BlocksRegister.BLOCK_SMOKER != Blocks.AIR;
-		hasEggPlantGen = BlocksRegister.BLOCK_EGG_PLANT != Blocks.AIR;
-		hasInkBushGen = BlocksRegister.BLOCK_INK_BUSH != Blocks.AIR;
-		hasBlackAppleGen = BlocksRegister.BLOCK_BLACK_APPLE != Blocks.AIR;
-		hasMagmaFlowerGen = BlocksRegister.BLOCK_MAGMA_FLOWER != Blocks.AIR;
-		hasRedMushroomGen = BlocksRegister.BLOCK_RED_LARGE_MUSHROOM != Blocks.AIR;
-		hasBrownMushroomGen = BlocksRegister.BLOCK_BROWN_LARGE_MUSHROOM != Blocks.AIR;
-		hasOrangeMushroomGen = BlocksRegister.BLOCK_ORANGE_MUSHROOM != Blocks.AIR;
-		hasRedMoldGen = BlocksRegister.BLOCK_RED_MOLD != Blocks.AIR;
-		hasGrayMoldGen = BlocksRegister.BLOCK_GRAY_MOLD != Blocks.AIR;
-		hasWartsGen = ConfigLoader.hasNetherWart();
-
-		globalStructuresLand.clear();
-		for (int i = 0; i < ConfigLoader.getScInfosLand().length; i++) {
-			ConfigLoader.StructureConfigInfo info = ConfigLoader.getScInfosLand()[i];
-			if ("altar".equals(info.name)) {
-				globalStructuresLand.put(new StructureAltar(), info.weight);
-			} else {
-				globalStructuresLand.put(new StructureBuilding(info.name, info.offsetY), info.weight);
-			}
-		}
-
-		globalStructuresLava.clear();
-		for (int i = 0; i < ConfigLoader.getScInfosLava().length; i++) {
-			ConfigLoader.StructureConfigInfo info = ConfigLoader.getScInfosLava()[i];
-			if ("altar".equals(info.name)) {
-				globalStructuresLava.put(new StructureAltar(), info.weight);
-			} else {
-				globalStructuresLava.put(new StructureBuilding(info.name, info.offsetY), info.weight);
-			}
-		}
-
-		globalStructuresCave.clear();
-		for (int i = 0; i < ConfigLoader.getScInfosCave().length; i++) {
-			ConfigLoader.StructureConfigInfo info = ConfigLoader.getScInfosCave()[i];
-			if ("altar".equals(info.name)) {
-				globalStructuresCave.put(new StructureAltar(), info.weight);
-			} else {
-				globalStructuresCave.put(new StructureBuilding(info.name, info.offsetY), info.weight);
-			}
-		}
-	}
-
-	private static <T> T calculateWeightedMap(Map<T, Integer> map, int totalWeight, Random random) {
-		double r = random.nextDouble() * totalWeight;
-		double countWeight = 0.0;
-		for (Map.Entry<T, Integer> item : map.entrySet()) {
-			countWeight += item.getValue();
-			if (countWeight >= r)
-				return item.getKey();
-		}
-		return null;
-	}
-
-	private static BlockPos downRay(World world, BlockPos start)
-	{
-		Block b;
-		BlockPos p;
-		for (int j = start.getY(); j > 31; j--)
-		{
-			p = new BlockPos(start.getX(), j, start.getZ());
-			b = paulevs.betternether.world.WorldUtils.getBlockState(world, p).getBlock();
-			if (b != Blocks.AIR && (ConfigLoader.isGenTerrain(b) || paulevs.betternether.world.WorldUtils.getBlockState(world, p).getMaterial() == Material.LAVA))
-			{
-				return new BlockPos(start.getX(), j, start.getZ());
-			}
-		}
-		return null;
 	}
 
 	public static void setPlantDensity(float density)
 	{
-		plantDensity = density;
+		// Modern placed features use the 26.3 data-driven counts instead of the old global plant density.
 	}
 
 	public static void setStructureDensity(float density)
 	{
-		structureDensity = density;
+		// Modern structures are placed through the 26.3 structure pass.
 	}
 
 	public static int getSubBiome(int x, int y, int z)
@@ -529,7 +220,7 @@ public class BNWorldGenerator
 
 	public static BlockPos getNearestCity(World world, int cx, int cz)
 	{
-		return cityManager.getNearestStructure(world, cx, cz);
+		return cityManager != null ? cityManager.getNearestStructure(world, cx, cz) : null;
 	}
 
 	public static boolean isInsideCity(World world, BlockPos pos)
@@ -539,6 +230,6 @@ public class BNWorldGenerator
 
 	public static void setOreDensity(float density)
 	{
-		oreDensity = density;
+		// Ores are generated by the placed ore features in FeatureGenerator.
 	}
 }

@@ -81,6 +81,8 @@ public class CommonProxy
 	public void postInit(FMLPostInitializationEvent event)
 	{
 		BNWorldGenerator.updateGenSettings();
+		EntityRegister.registerSpawns();
+		BiomeRegister.registerPerBiomeSpawns();
 		ConfigLoader.dispose();
 	}
 

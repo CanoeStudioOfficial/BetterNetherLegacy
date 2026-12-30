@@ -133,6 +133,8 @@ public final class FeatureGenerator
 
 	private static final Map<String, Def> FEATURES = new HashMap<String, Def>();
 	private static final Simplex NOISE = new Simplex(new Random(1337L));
+	private static final paulevs.betternether.structures.plants.StructureStalagnate STALAGNATE = new paulevs.betternether.structures.plants.StructureStalagnate();
+	private static final paulevs.betternether.structures.plants.StructureLucis LUCIS = new paulevs.betternether.structures.plants.StructureLucis();
 
 	private static final Block SCULK = modern("retrofuturethewildupdate:sculk");
 	private static final Block SCULK_VEIN = modern("retrofuturethewildupdate:sculk_vein");
@@ -825,7 +827,7 @@ public final class FeatureGenerator
 			{
 				public void place(World w, BlockPos g, BlockPos p, Random r)
 				{
-					BNWorldGenerator.stalagnateGen.generate(w, p, r);
+					STALAGNATE.generate(w, p, r);
 				}
 			});
 			return;
@@ -1335,7 +1337,7 @@ public final class FeatureGenerator
 				BlockPos p = pos.add(dx, dy, dz);
 				if (isAir(world, p) && canGenerateLucis(world, p))
 				{
-					BNWorldGenerator.lucisGen.generate(world, p, random);
+					LUCIS.generate(world, p, random);
 					return;
 				}
 			}

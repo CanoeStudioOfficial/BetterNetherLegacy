@@ -1,19 +1,14 @@
 package paulevs.betternether.biomes;
 
-
-import paulevs.betternether.world.WorldUtils;
 import java.util.Random;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import paulevs.betternether.blocks.BlocksRegister;
-import paulevs.betternether.config.ConfigLoader;
-import paulevs.betternether.structures.plants.StructureReeds;
-import paulevs.betternether.world.BNWorldGenerator;
+import paulevs.betternether.blocks.PlantsBlocksRegister;
 
+/**
+ * Nether Jungle (26.3: jungle grass floor; features come from FeatureGenerator).
+ */
 public class NetherBiomeJungle extends NetherBiome
 {
 	public NetherBiomeJungle(String name)
@@ -22,45 +17,8 @@ public class NetherBiomeJungle extends NetherBiome
 	}
 
 	@Override
-	public void genFloorObjects(World world, BlockPos pos, Random random)
+	public void genSurfColumn(World world, BlockPos pos, Random random)
 	{
-		Block ground = paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock();
-		if (ConfigLoader.isTerrain(ground) || ground == Blocks.SOUL_SAND)
-		{
-			boolean reeds = false;
-			if (BlocksRegister.BLOCK_NETHER_REED != Blocks.AIR && random.nextInt(4) == 0)
-				reeds = StructureReeds.generate(world, pos, random);
-			if (!reeds)
-			{
-				if (BNWorldGenerator.hasStalagnateGen && random.nextInt(8) == 0)
-					BNWorldGenerator.stalagnateGen.generate(world, pos, random);
-				else if (BNWorldGenerator.hasMagmaFlowerGen && pos.getY() < 37 && pos.getY() > 23 && random.nextInt(32) == 0)
-					BNWorldGenerator.magmaFlowerGen.generate(world, pos, random);
-				else if (BNWorldGenerator.hasEggPlantGen && random.nextInt(16) == 0)
-					BNWorldGenerator.eggPlantGen.generate(world, pos, random);
-				else if (BlocksRegister.BLOCK_NETHER_GRASS != Blocks.AIR && random.nextInt(3) != 0)
-					WorldUtils.setBlockState(world, pos.up(), BlocksRegister.BLOCK_NETHER_GRASS.getDefaultState());
-			}
-		}
-	}
-
-	@Override
-	public void genWallObjects(World world, BlockPos origin, BlockPos pos, Random random)
-	{
-		if (random.nextFloat() <= plantDensity && BNWorldGenerator.hasLucisGen && random.nextInt(4) == 0 && ConfigLoader.isTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, origin).getBlock()))
-			BNWorldGenerator.lucisGen.generate(world, pos, random);
-	}
-
-	@Override
-	public void genCeilObjects(World world, BlockPos pos, Random random)
-	{
-		if (random.nextFloat() <= plantDensity && BNWorldGenerator.hasEyeGen && random.nextInt(8) == 0 && random.nextDouble() * 4D + 0.5 < getFeatureNoise(pos))
-			BNWorldGenerator.eyeGen.generate(world, pos.down(), random);
-	}
-
-	@Override
-	public void genSurfColumn(World world, BlockPos pos, Random random) {
-		BiomeSurfaceRules.setFloor(world, pos, paulevs.betternether.blocks.PlantsBlocksRegister.JUNGLE_GRASS.getDefaultState());
+		BiomeSurfaceRules.setFloor(world, pos, PlantsBlocksRegister.JUNGLE_GRASS.getDefaultState());
 	}
 }
-

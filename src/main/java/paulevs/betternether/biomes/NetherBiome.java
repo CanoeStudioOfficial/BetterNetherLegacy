@@ -6,12 +6,10 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-import net.minecraft.block.Block;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.WeightedRandom;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.NoiseGeneratorOctaves;
 import paulevs.betternether.world.BNWorldGenerator;
 
 public class NetherBiome extends WeightedRandom.Item
@@ -24,8 +22,6 @@ public class NetherBiome extends WeightedRandom.Item
 	public static final int PARTICLE_MYCELIUM = 5;
 	public static final int PARTICLE_PORTAL = 6;
 
-	static NoiseGeneratorOctaves featureScatter  = new NoiseGeneratorOctaves(new Random(1337), 3);
-	float plantDensity = 1;
 	String name;
 	NetherBiome edge;
 	int edgeSize;
@@ -71,31 +67,17 @@ public class NetherBiome extends WeightedRandom.Item
 		this.baseDefaultWeight = weight;
 	}
 	
+	/**
+	 * Modern surface rule hook: applies the biome floor material (and optional
+	 * subsurface/below-floor rules) to an exposed floor block.
+	 */
 	public void genSurfColumn(World world, BlockPos pos, Random random) {}
 
+	/**
+	 * Modern surface rule hook: applies the biome ceiling material to an
+	 * exposed ceiling block.
+	 */
 	public void genCeilColumn(World world, BlockPos pos, Random random) {}
-	
-	public void genFloorObjects(World world, BlockPos pos, Random random) {}
-	
-	public void genWallObjects(World world, BlockPos origin, BlockPos pos, Random random) {}
-	
-	public void genCeilObjects(World world, BlockPos pos, Random random) {}
-
-	/** Floor plant used by the high-version vegetation feature port. */
-	public Block getFloorPlant(Random random)
-	{
-		return null;
-	}
-
-	public Block getWallPlant(Random random)
-	{
-		return null;
-	}
-
-	public Block getCeilPlant(Random random)
-	{
-		return null;
-	}
 
 	public int getFogColor()
 	{
@@ -204,16 +186,9 @@ public class NetherBiome extends WeightedRandom.Item
 		this.addFeatures(ids);
 	}
 	
-	protected double getFeatureNoise(BlockPos pos)
-	{
-		double[] value = new double[1];
-		value = featureScatter.generateNoiseOctaves(value, pos.getX(), pos.getZ(), 1, 1, 0.1, 0.1, 1.0);
-		return value[0];
-	}
-	
 	public void setDensity(float density)
 	{
-		plantDensity = density;
+		// Kept for configuration compatibility; modern feature counts come from 26.3 placed features.
 	}
 	
 	public String getName()
