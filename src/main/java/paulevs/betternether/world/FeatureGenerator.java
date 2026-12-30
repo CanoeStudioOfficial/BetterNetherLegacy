@@ -133,8 +133,6 @@ public final class FeatureGenerator
 
 	private static final Map<String, Def> FEATURES = new HashMap<String, Def>();
 	private static final Simplex NOISE = new Simplex(new Random(1337L));
-	private static final paulevs.betternether.structures.plants.StructureStalagnate STALAGNATE = new paulevs.betternether.structures.plants.StructureStalagnate();
-	private static final paulevs.betternether.structures.plants.StructureLucis LUCIS = new paulevs.betternether.structures.plants.StructureLucis();
 
 	private static final Block SCULK = modern("retrofuturethewildupdate:sculk");
 	private static final Block SCULK_VEIN = modern("retrofuturethewildupdate:sculk_vein");
@@ -827,7 +825,7 @@ public final class FeatureGenerator
 			{
 				public void place(World w, BlockPos g, BlockPos p, Random r)
 				{
-					STALAGNATE.generate(w, p, r);
+					placeStalagnate(w, p, r);
 				}
 			});
 			return;
@@ -1335,9 +1333,8 @@ public final class FeatureGenerator
 				int dy = random.nextInt(def.y * 2 + 1) - def.y;
 				int dz = random.nextInt(def.xz * 2 + 1) - def.xz;
 				BlockPos p = pos.add(dx, dy, dz);
-				if (isAir(world, p) && canGenerateLucis(world, p))
+				if (isAir(world, p) && placeLucis(world, p, random))
 				{
-					LUCIS.generate(world, p, random);
 					return;
 				}
 			}
@@ -2164,18 +2161,188 @@ public final class FeatureGenerator
 		return block == null ? palettes[0] : block;
 	}
 
+	/**
+	 * 1.12.2 port of 26.3 Stalagnate AsPillar:
+	 * minHeight 3, maxHeight 64, direction UP, TRIPLE_SHAPE_FILL with stalagnate_trunk.
+	 * The pillar only places when it ends against a solid block within reach.
+	 */
+	private static boolean placeStalagnate(World world, BlockPos pos, Random random)
+	{
+		Block trunk = named("stalagnate_trunk");
+		if (trunk == null || trunk == Blocks.AIR)
+		{
+			return false;
+		}
+		int minHeight = 3;
+		int maxHeight = 64;
+		int height = -1;
+		for (int h = 1; h <= maxHeight; h++)
+		{
+			BlockPos check = pos.up(h);
+			IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, check);
+			if (state.getBlock().isAir(state, world, check))
+			{
+				continue;
+			}
+			if (!state.getMaterial().isSolid())
+			{
+				return false;
+			}
+			height = h;
+			break;
+		}
+		if (height < minHeight)
+		{
+			return false;
+		}
+		for (int i = 0; i < height; i++)
+		{
+			if (!isAir(world, pos.up(i)))
+			{
+				return false;
+			}
+		}
+		IBlockState base = trunk.getDefaultState();
+		if (!base.getPropertyKeys().contains(paulevs.betternether.blocks.BlockBHGiantMold.SHAPE))
+		{
+			return false;
+		}
+		for (int i = 0; i < height; i++)
+		{
+			paulevs.betternether.blocks.BlockBHGiantMold.TripleShape shape =
+					i == 0 ? paulevs.betternether.blocks.BlockBHGiantMold.TripleShape.BOTTOM
+					: (i == height - 1 ? paulevs.betternether.blocks.BlockBHGiantMold.TripleShape.TOP
+					: paulevs.betternether.blocks.BlockBHGiantMold.TripleShape.MIDDLE);
+			paulevs.betternether.world.WorldUtils.setBlockState(world, pos.up(i),
+					base.withProperty(paulevs.betternether.blocks.BlockBHGiantMold.SHAPE, shape), 18);
+		}
+		return true;
+	}
+
 	private static boolean canGenerateLucis(World world, BlockPos pos)
 	{
 		Block anchor = named("anchor_tree_bark");
+		Block anchorLog = named("anchor_tree_log");
 		for (EnumFacing dir : EnumFacing.HORIZONTALS)
 		{
 			Block b = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.offset(dir)).getBlock();
-			if (b == Blocks.NETHERRACK || (anchor != Blocks.AIR && b == anchor))
+			if (b == Blocks.NETHERRACK || b == anchor || b == anchorLog)
 			{
 				return true;
 			}
 		}
 		return false;
+	}
+
+	private static boolean canReplaceLucis(World world, BlockPos pos)
+	{
+		IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
+		Block block = state.getBlock();
+		return block == BlocksRegister.BLOCK_LUCIS_SPORE
+				|| block.isAir(state, world, pos)
+				|| block.isReplaceable(world, pos);
+	}
+
+	private static paulevs.betternether.blocks.BlockLucisMushroom.EnumDir lucisDir(EnumFacing facing)
+	{
+		switch (facing)
+		{
+			case SOUTH:
+				return paulevs.betternether.blocks.BlockLucisMushroom.EnumDir.SOUTH;
+			case EAST:
+				return paulevs.betternether.blocks.BlockLucisMushroom.EnumDir.EAST;
+			case WEST:
+				return paulevs.betternether.blocks.BlockLucisMushroom.EnumDir.WEST;
+			default:
+				return paulevs.betternether.blocks.BlockLucisMushroom.EnumDir.NORTH;
+		}
+	}
+
+	private static void placeLucisBlock(World world, BlockPos pos, EnumFacing facing,
+			paulevs.betternether.blocks.BlockLucisMushroom.EnumShape shape)
+	{
+		if (!canReplaceLucis(world, pos))
+		{
+			return;
+		}
+		Block block = BlocksRegister.BLOCK_LUCIS_MUSHROOM;
+		if (block == null || block == Blocks.AIR)
+		{
+			return;
+		}
+		IBlockState state = block.getDefaultState()
+				.withProperty(paulevs.betternether.blocks.BlockLucisMushroom.SHAPE, shape)
+				.withProperty(paulevs.betternether.blocks.BlockLucisMushroom.FACING, lucisDir(facing));
+		paulevs.betternether.world.WorldUtils.setBlockState(world, pos, state, 18);
+	}
+
+	/**
+	 * 1.12.2 port of 26.3 LucisFeature.grow.
+	 */
+	public static boolean placeLucis(World world, BlockPos pos, Random random)
+	{
+		if (!canGenerateLucis(world, pos))
+		{
+			return false;
+		}
+		paulevs.betternether.blocks.BlockLucisMushroom.EnumShape center =
+				paulevs.betternether.blocks.BlockLucisMushroom.EnumShape.CENTER;
+		paulevs.betternether.blocks.BlockLucisMushroom.EnumShape side =
+				paulevs.betternether.blocks.BlockLucisMushroom.EnumShape.SIDE;
+		paulevs.betternether.blocks.BlockLucisMushroom.EnumShape corner =
+				paulevs.betternether.blocks.BlockLucisMushroom.EnumShape.CORNER;
+
+		if (random.nextInt(3) == 0)
+		{
+			placeLucisBlock(world, pos, EnumFacing.NORTH, center);
+			for (EnumFacing facing : EnumFacing.HORIZONTALS)
+			{
+				placeLucisBlock(world, pos.offset(facing), facing, side);
+			}
+			placeLucisBlock(world, pos.north().east(), EnumFacing.SOUTH, corner);
+			placeLucisBlock(world, pos.north().west(), EnumFacing.EAST, corner);
+			placeLucisBlock(world, pos.south().east(), EnumFacing.WEST, corner);
+			placeLucisBlock(world, pos.south().west(), EnumFacing.NORTH, corner);
+		}
+		else
+		{
+			BlockPos p = pos;
+			IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, p);
+			if (state.getBlock() == BlocksRegister.BLOCK_LUCIS_SPORE
+					&& state.getPropertyKeys().contains(paulevs.betternether.blocks.BlockLucisSpore.FACING))
+			{
+				EnumFacing facing = state.getValue(paulevs.betternether.blocks.BlockLucisSpore.FACING);
+				if (facing == EnumFacing.SOUTH)
+				{
+					p = p.north();
+				}
+				else if (facing == EnumFacing.WEST)
+				{
+					p = p.east();
+				}
+			}
+			else
+			{
+				IBlockState north = paulevs.betternether.world.WorldUtils.getBlockState(world, p.north());
+				if (!north.getBlock().isAir(north, world, p.north()))
+				{
+					p = p.north();
+				}
+				else
+				{
+					IBlockState east = paulevs.betternether.world.WorldUtils.getBlockState(world, p.east());
+					if (!east.getBlock().isAir(east, world, p.east()))
+					{
+						p = p.east();
+					}
+				}
+			}
+			placeLucisBlock(world, p, EnumFacing.SOUTH, corner);
+			placeLucisBlock(world, p.west(), EnumFacing.EAST, corner);
+			placeLucisBlock(world, p.south(), EnumFacing.WEST, corner);
+			placeLucisBlock(world, p.south().west(), EnumFacing.NORTH, corner);
+		}
+		return true;
 	}
 
 	private static void placeFacing(World world, BlockPos pos, Block block, EnumFacing facing)
