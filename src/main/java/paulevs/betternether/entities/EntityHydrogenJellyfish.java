@@ -3,10 +3,6 @@ package paulevs.betternether.entities;
 import java.util.List;
 
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.ai.EntityAILookIdle;
-import net.minecraft.entity.ai.EntityAIWander;
-import net.minecraft.entity.ai.EntityAIWatchClosest;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumParticleTypes;
@@ -34,15 +30,9 @@ public class EntityHydrogenJellyfish extends EntityBHFlying
 	{
 		super(worldIn);
 		this.scale = 0.5F + this.rand.nextFloat();
-		this.setSize(0.8F * this.scale, 0.8F * this.scale);
+		this.setSize(2.0F * this.scale, 5.0F * this.scale);
 		this.isImmuneToFire = true;
 		this.experienceValue = 2;
-	}
-
-	@Override
-	protected void initEntityAI()
-	{
-		// Movement is handled by the high-version drift logic below.
 	}
 
 	@Override
@@ -51,6 +41,7 @@ public class EntityHydrogenJellyfish extends EntityBHFlying
 		super.applyEntityAttributes();
 		this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(0.5D);
 		this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.5D);
+		EntityBHFlying.ensureFlyingSpeed(this, 0.05D);
 		net.minecraft.entity.ai.attributes.IAttributeInstance attackDamage = this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
 		if (attackDamage == null) attackDamage = this.getAttributeMap().registerAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
 		attackDamage.setBaseValue(20.0D);
@@ -59,46 +50,50 @@ public class EntityHydrogenJellyfish extends EntityBHFlying
 	@Override
 	public void onLivingUpdate()
 	{
-		this.timer++;
-		if (this.timer > this.timeOut)
+		if (!this.world.isRemote)
 		{
-			this.prewYaw = this.rotationYaw;
-			this.nextYaw = this.rand.nextFloat() * 360.0F;
-
-			double rads = Math.toRadians(this.nextYaw + 90.0F);
-			double vx = Math.cos(rads) * 0.05D;
-			double vz = Math.sin(rads) * 0.05D;
-
-			BlockPos bp = new BlockPos(this.posX, this.posY, this.posZ);
-			double vy = this.rand.nextDouble() * 0.05D * 0.75D;
-			if (this.world.isAirBlock(bp) && this.world.isAirBlock(bp.down(2))
-					&& this.world.isAirBlock(bp.down(3)) && this.world.isAirBlock(bp.down(4)))
+			this.timer++;
+			if (this.timer > this.timeOut)
 			{
-				vy = -vy;
+				this.prewYaw = this.rotationYaw;
+				this.nextYaw = this.rand.nextFloat() * 360.0F;
+
+				double rads = Math.toRadians(this.nextYaw + 90.0F);
+				double flyingSpeed = EntityBHFlying.getFlyingSpeed(this, 0.05F);
+				double vx = Math.cos(rads) * flyingSpeed;
+				double vz = Math.sin(rads) * flyingSpeed;
+
+				BlockPos bp = new BlockPos(this.posX, this.posY, this.posZ);
+				double vy = this.rand.nextDouble() * flyingSpeed * 0.75D;
+				if (this.world.isAirBlock(bp) && this.world.isAirBlock(bp.down(2))
+						&& this.world.isAirBlock(bp.down(3)) && this.world.isAirBlock(bp.down(4)))
+				{
+					vy = -vy;
+				}
+
+				this.preVelocity = this.newVelocity;
+				this.newVelocity = new Vec3d(vx, vy, vz);
+				this.timer = 0;
+				this.timeOut = this.rand.nextInt(300) + 120;
 			}
 
-			this.preVelocity = this.newVelocity;
-			this.newVelocity = new Vec3d(vx, vy, vz);
-			this.timer = 0;
-			this.timeOut = this.rand.nextInt(300) + 120;
-		}
-
-		if (this.timer <= 120)
-		{
-			if (this.rotationYaw != this.nextYaw)
+			if (this.timer <= 120)
 			{
-				float delta = this.timer / 120.0F;
-				this.rotationYaw = lerpAngleDegrees(delta, this.prewYaw, this.nextYaw);
-				this.motionX = this.preVelocity.x + (this.newVelocity.x - this.preVelocity.x) * delta;
-				this.motionY = this.preVelocity.y + (this.newVelocity.y - this.preVelocity.y) * delta;
-				this.motionZ = this.preVelocity.z + (this.newVelocity.z - this.preVelocity.z) * delta;
+				if (this.rotationYaw != this.nextYaw)
+				{
+					float delta = this.timer / 120.0F;
+					this.rotationYaw = lerpAngleDegrees(delta, this.prewYaw, this.nextYaw);
+					this.motionX = this.preVelocity.x + (this.newVelocity.x - this.preVelocity.x) * delta;
+					this.motionY = this.preVelocity.y + (this.newVelocity.y - this.preVelocity.y) * delta;
+					this.motionZ = this.preVelocity.z + (this.newVelocity.z - this.preVelocity.z) * delta;
+				}
 			}
-		}
-		else
-		{
-			this.motionX = this.newVelocity.x;
-			this.motionY = this.newVelocity.y;
-			this.motionZ = this.newVelocity.z;
+			else
+			{
+				this.motionX = this.newVelocity.x;
+				this.motionY = this.newVelocity.y;
+				this.motionZ = this.newVelocity.z;
+			}
 		}
 
 		super.onLivingUpdate();

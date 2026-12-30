@@ -2,27 +2,30 @@ package paulevs.betternether.entities;
 
 import java.util.List;
 
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.ai.EntityAIAttackMelee;
 import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAIMate;
 import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
 import net.minecraft.entity.ai.EntityAIWatchClosest;
+import net.minecraft.entity.ai.EntityFlyHelper;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
+import net.minecraft.pathfinding.Path;
 import net.minecraft.pathfinding.PathNavigate;
 import net.minecraft.pathfinding.PathNavigateFlying;
 import net.minecraft.util.DamageSource;
@@ -30,6 +33,7 @@ import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /**
@@ -42,15 +46,14 @@ public class EntityFlyingPig extends EntityAnimal
 	private static final int BIT_ROOSTING = 0;
 	private static final int BIT_WARTED = 1;
 
-	private BlockPos roostTarget;
-	private int sitTimer;
+	private EntityAIBase preGoal;
 
 	public EntityFlyingPig(World worldIn)
 	{
 		super(worldIn);
-		this.setSize(0.9F, 0.9F);
+		this.moveHelper = new EntityFlyHelper(this);
+		this.setSize(1.0F, 1.25F);
 		this.setNoGravity(true);
-		this.isImmuneToFire = true;
 		this.experienceValue = 2;
 	}
 
@@ -64,7 +67,14 @@ public class EntityFlyingPig extends EntityAnimal
 	@Override
 	protected PathNavigate createNavigator(World worldIn)
 	{
-		PathNavigateFlying navigation = new PathNavigateFlying(this, worldIn);
+		PathNavigateFlying navigation = new PathNavigateFlying(this, worldIn)
+		{
+			@Override
+			public boolean canEntityStandOnPos(BlockPos pos)
+			{
+				return this.world.isAirBlock(pos);
+			}
+		};
 		navigation.setCanOpenDoors(false);
 		navigation.setCanFloat(true);
 		return navigation;
@@ -73,13 +83,14 @@ public class EntityFlyingPig extends EntityAnimal
 	@Override
 	protected void initEntityAI()
 	{
-		this.tasks.addTask(1, new EntityAIAttackMelee(this, 1.0D, true));
-		this.tasks.addTask(2, new EntityAIFindFood());
-		this.tasks.addTask(3, new EntityAIMate(this, 1.0D));
-		this.tasks.addTask(4, new EntityAIWanderFlying());
-		this.tasks.addTask(5, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
-		this.tasks.addTask(6, new EntityAILookIdle(this));
 		this.targetTasks.addTask(1, new EntityAINearestAttackableTarget<EntityPlayer>(this, EntityPlayer.class, true));
+		this.tasks.addTask(2, new FindFoodGoal());
+		this.tasks.addTask(3, new EntityAIMate(this, 1.0D));
+		this.tasks.addTask(4, new SittingGoal());
+		this.tasks.addTask(5, new RoostingGoal());
+		this.tasks.addTask(6, new WanderAroundGoal());
+		this.tasks.addTask(7, new EntityAILookIdle(this));
+		this.tasks.addTask(8, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
 	}
 
 	@Override
@@ -89,12 +100,18 @@ public class EntityFlyingPig extends EntityAnimal
 		this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(6.0D);
 		this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(12.0D);
 		this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.3D);
+		EntityBHFlying.ensureFlyingSpeed(this, 0.3D);
 		net.minecraft.entity.ai.attributes.IAttributeInstance attackDamage = this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
 		if (attackDamage == null) attackDamage = this.getAttributeMap().registerAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
 		attackDamage.setBaseValue(3.0D);
 		net.minecraft.entity.ai.attributes.IAttributeInstance armor = this.getEntityAttribute(SharedMonsterAttributes.ARMOR);
 		if (armor == null) armor = this.getAttributeMap().registerAttribute(SharedMonsterAttributes.ARMOR);
 		armor.setBaseValue(1.0D);
+	}
+
+	private float getFlyingSpeed()
+	{
+		return EntityBHFlying.getFlyingSpeed(this, 0.3F);
 	}
 
 	public boolean isRoosting()
@@ -138,73 +155,6 @@ public class EntityFlyingPig extends EntityAnimal
 		{
 			this.dataManager.set(FLAGS, compound.getByte("byteData"));
 		}
-	}
-
-	@Override
-	public void onLivingUpdate()
-	{
-		if (this.isRoosting())
-		{
-			this.getNavigator().clearPath();
-			this.motionX = 0.0D;
-			this.motionY = 0.0D;
-			this.motionZ = 0.0D;
-			if (this.sitTimer-- <= 0)
-			{
-				this.setRoosting(false);
-				this.motionY = -0.1D;
-			}
-		}
-		else if (this.roostTarget != null)
-		{
-			double tx = this.roostTarget.getX() + 0.5D;
-			double ty = this.roostTarget.getY() - 0.25D;
-			double tz = this.roostTarget.getZ() + 0.5D;
-			double dist = this.getDistanceSq(tx, ty, tz);
-			if (dist < 0.55D)
-			{
-				this.setPosition(tx, ty, tz);
-				this.setRoosting(true);
-				this.sitTimer = 80 + this.rand.nextInt(81);
-				this.rotationYaw = this.rand.nextFloat() * 360.0F;
-				this.roostTarget = null;
-				this.getNavigator().clearPath();
-				this.motionX = 0.0D;
-				this.motionY = 0.0D;
-				this.motionZ = 0.0D;
-			}
-			else if (this.ticksExisted % 10 == 0)
-			{
-				this.getNavigator().tryMoveToXYZ(tx, ty, tz, 0.3D);
-			}
-		}
-		else if (!this.world.isRemote && this.getNavigator().noPath() && this.rand.nextInt(200) == 0)
-		{
-			BlockPos pos = this.findRoostingLocation();
-			if (pos != null)
-			{
-				this.roostTarget = pos;
-				this.getNavigator().tryMoveToXYZ(pos.getX() + 0.5D, pos.getY() - 0.25D, pos.getZ() + 0.5D, 0.3D);
-			}
-		}
-		super.onLivingUpdate();
-	}
-
-	private BlockPos findRoostingLocation()
-	{
-		BlockPos origin = new BlockPos(this.posX, this.posY, this.posZ);
-		for (int i = 1; i <= 16; i++)
-		{
-			BlockPos pos = origin.up(i);
-			if (this.world.getBlockState(pos.up()).getBlock() == Blocks.NETHER_WART_BLOCK)
-			{
-				if (this.world.isAirBlock(pos))
-				{
-					return pos;
-				}
-			}
-		}
-		return null;
 	}
 
 	@Override
@@ -307,8 +257,35 @@ public class EntityFlyingPig extends EntityAnimal
 	@Override
 	public boolean getCanSpawnHere()
 	{
-		BlockPos pos = new BlockPos(this.posX, this.posY, this.posZ);
-		return this.world.provider.isNether() && this.world.getBlockState(pos).getBlock().isAir(this.world.getBlockState(pos), this.world, pos);
+		if (!this.world.provider.isNether())
+		{
+			return false;
+		}
+		BlockPos pos = new BlockPos(this);
+		IBlockState state = this.world.getBlockState(pos);
+		if (!state.getBlock().isAir(state, this.world, pos))
+		{
+			return false;
+		}
+		int h = EntityBHFlying.downRay(this.world, pos, 9);
+		if (h > 7)
+		{
+			return false;
+		}
+		for (int i = 1; i <= h + 1; i++)
+		{
+			if (EntityBHFlying.isLava(this.world.getBlockState(pos.down(i))))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	@Override
+	protected boolean canDespawn()
+	{
+		return true;
 	}
 
 	@Override
@@ -320,11 +297,13 @@ public class EntityFlyingPig extends EntityAnimal
 	@Override
 	public EntityAgeable createChild(EntityAgeable ageable)
 	{
-		return new EntityFlyingPig(this.world);
+		EntityFlyingPig pig = new EntityFlyingPig(this.world);
+		pig.setWarted(pig.isWarted());
+		return pig;
 	}
 
 	@Override
-	protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, net.minecraft.util.DamageSource source)
+	protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, DamageSource source)
 	{
 		paulevs.betternether.loot.BNLootTables.drop(this, paulevs.betternether.loot.BNLootTables.FLYING_PIG, lootingModifier, source);
 	}
@@ -339,14 +318,14 @@ public class EntityFlyingPig extends EntityAnimal
 		}
 	}
 
-	private class EntityAIWanderFlying extends EntityAIBase
+	private int randomRange(int side)
 	{
-		private double targetX;
-		private double targetY;
-		private double targetZ;
-		private int timer;
+		return this.rand.nextInt(side + 1) - (side >> 1);
+	}
 
-		EntityAIWanderFlying()
+	class WanderAroundGoal extends EntityAIBase
+	{
+		WanderAroundGoal()
 		{
 			this.setMutexBits(1);
 		}
@@ -354,77 +333,183 @@ public class EntityFlyingPig extends EntityAnimal
 		@Override
 		public boolean shouldExecute()
 		{
-			if (EntityFlyingPig.this.isRoosting() || EntityFlyingPig.this.roostTarget != null)
-			{
-				return false;
-			}
-			if (!EntityFlyingPig.this.getNavigator().noPath() || EntityFlyingPig.this.rand.nextInt(40) != 0)
-			{
-				return false;
-			}
-			this.pickTarget();
-			return true;
-		}
-
-		private void pickTarget()
-		{
-			for (int i = 0; i < 12; i++)
-			{
-				double x = EntityFlyingPig.this.posX + (EntityFlyingPig.this.rand.nextDouble() - 0.5D) * 16.0D;
-				double y = EntityFlyingPig.this.posY + (EntityFlyingPig.this.rand.nextDouble() - 0.5D) * 8.0D;
-				double z = EntityFlyingPig.this.posZ + (EntityFlyingPig.this.rand.nextDouble() - 0.5D) * 16.0D;
-				BlockPos pos = new BlockPos(x, y, z);
-				if (EntityFlyingPig.this.world.isAirBlock(pos))
-				{
-					this.targetX = x;
-					this.targetY = y;
-					this.targetZ = z;
-					return;
-				}
-			}
-			this.targetX = EntityFlyingPig.this.posX;
-			this.targetY = EntityFlyingPig.this.posY + 1.0D;
-			this.targetZ = EntityFlyingPig.this.posZ;
+			return EntityFlyingPig.this.getNavigator().noPath() && !EntityFlyingPig.this.isRoosting();
 		}
 
 		@Override
 		public boolean shouldContinueExecuting()
 		{
-			return this.timer > 0 && !EntityFlyingPig.this.isRoosting() && EntityFlyingPig.this.roostTarget == null;
+			return !EntityFlyingPig.this.getNavigator().noPath() && EntityFlyingPig.this.rand.nextInt(32) > 0;
 		}
 
 		@Override
 		public void startExecuting()
 		{
-			this.timer = 60 + EntityFlyingPig.this.rand.nextInt(80);
-			EntityFlyingPig.this.getNavigator().tryMoveToXYZ(this.targetX, this.targetY, this.targetZ, 0.3D);
-			EntityFlyingPig.this.setRoosting(false);
+			BlockPos current = new BlockPos(EntityFlyingPig.this);
+			IBlockState state = EntityFlyingPig.this.world.getBlockState(current);
+			if (!state.getMaterial().isLiquid())
+			{
+				BlockPos pos = this.getRandomLocation();
+				Path path = EntityFlyingPig.this.getNavigator().getPathToPos(pos);
+				if (path != null)
+				{
+					EntityFlyingPig.this.getNavigator().setPath(path, EntityFlyingPig.this.getFlyingSpeed());
+				}
+				else
+				{
+					EntityFlyingPig.this.motionY = -0.2D;
+				}
+				EntityFlyingPig.this.setRoosting(false);
+			}
+			else
+			{
+				EntityFlyingPig.this.motionY = 1.0D;
+			}
+		}
+
+		private BlockPos getRandomLocation()
+		{
+			BlockPos bpos = new BlockPos(EntityFlyingPig.this.posX, EntityFlyingPig.this.posY, EntityFlyingPig.this.posZ);
+			Vec3d angle = EntityFlyingPig.this.getLook(0.0F);
+			Vec3d airTarget = EntityBHFlying.hoverRandomPos(EntityFlyingPig.this, 8, 7, angle.x, angle.z, 1.5707964F, 2, 1);
+			if (airTarget == null)
+			{
+				airTarget = EntityBHFlying.hoverRandomPos(EntityFlyingPig.this, 32, 10, angle.x, angle.z, 1.5707964F, 3, 1);
+			}
+			if (airTarget == null)
+			{
+				return new BlockPos(
+						bpos.getX() + EntityFlyingPig.this.randomRange(32),
+						bpos.getY() + EntityFlyingPig.this.randomRange(32),
+						bpos.getZ() + EntityFlyingPig.this.randomRange(32));
+			}
+			bpos = new BlockPos(airTarget.x, airTarget.y, airTarget.z);
+			BlockPos down = bpos.down();
+			if (EntityFlyingPig.this.world.getBlockState(down).isFullBlock())
+			{
+				bpos = bpos.up();
+			}
+			while (EntityFlyingPig.this.world.getBlockState(bpos).getMaterial().isLiquid())
+			{
+				bpos = bpos.up();
+			}
+			return bpos;
 		}
 
 		@Override
-		public void updateTask()
+		public void resetTask()
 		{
-			this.timer--;
-			if (this.timer % 20 == 0)
+			EntityFlyingPig.this.preGoal = this;
+		}
+	}
+
+	class RoostingGoal extends EntityAIBase
+	{
+		private BlockPos roosting;
+
+		@Override
+		public boolean shouldExecute()
+		{
+			return !(EntityFlyingPig.this.preGoal instanceof SittingGoal) &&
+					EntityFlyingPig.this.getNavigator().noPath() &&
+					!EntityFlyingPig.this.isRoosting() &&
+					EntityFlyingPig.this.rand.nextInt(4) == 0;
+		}
+
+		@Override
+		public boolean shouldContinueExecuting()
+		{
+			return !EntityFlyingPig.this.getNavigator().noPath();
+		}
+
+		@Override
+		public void startExecuting()
+		{
+			BlockPos pos = this.getRoostingLocation();
+			if (pos != null)
 			{
-				EntityFlyingPig.this.getNavigator().tryMoveToXYZ(this.targetX, this.targetY, this.targetZ, 0.3D);
+				Path path = EntityFlyingPig.this.getNavigator().getPathToPos(pos);
+				if (path != null)
+				{
+					EntityFlyingPig.this.getNavigator().setPath(path, EntityFlyingPig.this.getFlyingSpeed());
+					this.roosting = pos;
+				}
 			}
 		}
 
 		@Override
 		public void resetTask()
 		{
-			this.timer = 0;
-			EntityFlyingPig.this.getNavigator().clearPath();
+			if (this.roosting != null)
+			{
+				EntityFlyingPig.this.setPosition(this.roosting.getX() + 0.5D, this.roosting.getY() - 0.25D, this.roosting.getZ() + 0.5D);
+				EntityFlyingPig.this.setRoosting(true);
+				EntityFlyingPig.this.preGoal = this;
+			}
+		}
+
+		private BlockPos getRoostingLocation()
+		{
+			BlockPos pos = new BlockPos(EntityFlyingPig.this);
+			int up = EntityBHFlying.upRay(EntityFlyingPig.this.world, pos, 16);
+			pos = pos.up(up);
+			if (EntityFlyingPig.this.world.getBlockState(pos.up()).getBlock() == Blocks.NETHER_WART_BLOCK)
+			{
+				return pos;
+			}
+			return null;
 		}
 	}
 
-	private class EntityAIFindFood extends EntityAIBase
+	class SittingGoal extends EntityAIBase
 	{
-		private EntityItem target;
-		private List<EntityItem> foods;
+		private int timer;
+		private int amount;
 
-		EntityAIFindFood()
+		@Override
+		public boolean shouldExecute()
+		{
+			return EntityFlyingPig.this.isRoosting();
+		}
+
+		@Override
+		public boolean shouldContinueExecuting()
+		{
+			return this.timer < this.amount;
+		}
+
+		@Override
+		public void startExecuting()
+		{
+			this.timer = 0;
+			this.amount = 80 + EntityFlyingPig.this.rand.nextInt(81);
+			EntityFlyingPig.this.motionX = 0.0D;
+			EntityFlyingPig.this.motionY = 0.0D;
+			EntityFlyingPig.this.motionZ = 0.0D;
+			EntityFlyingPig.this.renderYawOffset = EntityFlyingPig.this.rand.nextFloat() * 360.0F;
+		}
+
+		@Override
+		public void resetTask()
+		{
+			EntityFlyingPig.this.setRoosting(false);
+			EntityFlyingPig.this.motionY = -0.1D;
+			EntityFlyingPig.this.preGoal = this;
+		}
+
+		@Override
+		public void updateTask()
+		{
+			this.timer++;
+		}
+	}
+
+	class FindFoodGoal extends EntityAIBase
+	{
+		private List<EntityItem> foods;
+		private EntityItem target;
+
+		FindFoodGoal()
 		{
 			this.setMutexBits(1);
 		}
@@ -432,25 +517,19 @@ public class EntityFlyingPig extends EntityAnimal
 		@Override
 		public boolean shouldExecute()
 		{
-			if (EntityFlyingPig.this.isRoosting() || EntityFlyingPig.this.roostTarget != null)
-			{
-				return false;
-			}
-			AxisAlignedBB box = new AxisAlignedBB(
-					EntityFlyingPig.this.posX - 16.0D, EntityFlyingPig.this.posY - 16.0D, EntityFlyingPig.this.posZ - 16.0D,
-					EntityFlyingPig.this.posX + 16.0D, EntityFlyingPig.this.posY + 16.0D, EntityFlyingPig.this.posZ + 16.0D);
-			this.foods = EntityFlyingPig.this.world.getEntitiesWithinAABB(EntityItem.class, box, item -> {
-				return item != null && item.isEntityAlive() && item.getItem() != null && item.getItem().getItem() instanceof ItemFood;
-			});
-			return !this.foods.isEmpty();
+			return this.hasNearFood();
 		}
 
 		@Override
 		public void startExecuting()
 		{
-			this.target = this.foods.get(EntityFlyingPig.this.rand.nextInt(this.foods.size()));
-			EntityFlyingPig.this.setRoosting(false);
-			EntityFlyingPig.this.getNavigator().tryMoveToXYZ(this.target.posX, this.target.posY, this.target.posZ, 0.3D);
+			BlockPos pos = this.getFood();
+			Path path = EntityFlyingPig.this.getNavigator().getPathToPos(pos);
+			if (path != null)
+			{
+				EntityFlyingPig.this.getNavigator().setPath(path, EntityFlyingPig.this.getFlyingSpeed());
+				EntityFlyingPig.this.setRoosting(false);
+			}
 		}
 
 		@Override
@@ -460,60 +539,46 @@ public class EntityFlyingPig extends EntityAnimal
 		}
 
 		@Override
-		public void updateTask()
-		{
-			if (this.target == null || !this.target.isEntityAlive())
-			{
-				return;
-			}
-			if (EntityFlyingPig.this.getDistanceSq(this.target) < 1.69D)
-			{
-				this.eatFood();
-				return;
-			}
-			if (EntityFlyingPig.this.ticksExisted % 10 == 0)
-			{
-				EntityFlyingPig.this.getNavigator().tryMoveToXYZ(this.target.posX, this.target.posY, this.target.posZ, 0.3D);
-			}
-		}
-
-		private void eatFood()
-		{
-			if (this.target == null || !this.target.isEntityAlive())
-			{
-				return;
-			}
-			ItemStack stack = this.target.getItem();
-			if (stack.isEmpty())
-			{
-				return;
-			}
-			if (!EntityFlyingPig.this.world.isRemote)
-			{
-				for (int i = 0; i < 8; i++)
-				{
-					EntityFlyingPig.this.world.spawnParticle(
-							EnumParticleTypes.ITEM_CRACK,
-							this.target.posX + (EntityFlyingPig.this.rand.nextDouble() - 0.5D) * 0.4D,
-							this.target.posY + 0.2D + (EntityFlyingPig.this.rand.nextDouble() - 0.5D) * 0.4D,
-							this.target.posZ + (EntityFlyingPig.this.rand.nextDouble() - 0.5D) * 0.4D,
-							0.1D, 0.1D, 0.1D,
-							net.minecraft.item.Item.getIdFromItem(stack.getItem()), stack.getMetadata());
-				}
-				EntityFlyingPig.this.playSound(SoundEvents.ENTITY_GENERIC_EAT, 1.0F, 1.0F);
-			}
-			EntityFlyingPig.this.heal(stack.getCount());
-			EntityFlyingPig.this.motionY = 0.2D;
-			this.target.setDead();
-			this.target = null;
-			EntityFlyingPig.this.getNavigator().clearPath();
-		}
-
-		@Override
 		public void resetTask()
 		{
+			if (this.target != null && this.target.isEntityAlive() && this.target.getDistance(EntityFlyingPig.this) < 1.3F)
+			{
+				ItemStack stack = this.target.getItem();
+				if (!stack.isEmpty())
+				{
+					for (int i = 0; i < 16; i++)
+					{
+						EntityFlyingPig.this.world.spawnParticle(
+								EnumParticleTypes.ITEM_CRACK,
+								this.target.posX + (EntityFlyingPig.this.rand.nextDouble() - 0.5D) * 0.4D,
+								this.target.posY + 0.2D + (EntityFlyingPig.this.rand.nextDouble() - 0.5D) * 0.4D,
+								this.target.posZ + (EntityFlyingPig.this.rand.nextDouble() - 0.5D) * 0.4D,
+								0.0D, 0.0D, 0.0D,
+								Item.getIdFromItem(stack.getItem()), stack.getMetadata());
+					}
+					EntityFlyingPig.this.heal(stack.getCount());
+				}
+				this.target.setDead();
+				EntityFlyingPig.this.motionY = 0.2D;
+			}
+			EntityFlyingPig.this.preGoal = this;
 			this.target = null;
 			this.foods = null;
+		}
+
+		private BlockPos getFood()
+		{
+			this.target = this.foods.get(EntityFlyingPig.this.rand.nextInt(this.foods.size()));
+			return new BlockPos(this.target);
+		}
+
+		private boolean hasNearFood()
+		{
+			AxisAlignedBB box = new AxisAlignedBB(new BlockPos(EntityFlyingPig.this)).grow(16.0D);
+			this.foods = EntityFlyingPig.this.world.getEntitiesWithinAABB(EntityItem.class, box, item -> {
+				return item != null && item.isEntityAlive() && !item.getItem().isEmpty() && item.getItem().getItem() instanceof ItemFood;
+			});
+			return !this.foods.isEmpty();
 		}
 	}
 }

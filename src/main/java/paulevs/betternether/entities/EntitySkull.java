@@ -1,14 +1,17 @@
 package paulevs.betternether.entities;
 
+import java.util.List;
+
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import paulevs.betternether.sounds.SoundRegister;
 
@@ -28,15 +31,9 @@ public class EntitySkull extends EntityBHFlying
 	public EntitySkull(World worldIn)
 	{
 		super(worldIn);
-		this.setSize(0.6F, 0.6F);
+		this.setSize(0.625F, 0.625F);
 		this.isImmuneToFire = true;
 		this.experienceValue = 1;
-	}
-
-	@Override
-	protected void initEntityAI()
-	{
-		// Flight is driven by the high-version homing/random direction logic in onUpdate.
 	}
 
 	@Override
@@ -46,14 +43,30 @@ public class EntitySkull extends EntityBHFlying
 		this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(4.0D);
 		this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(20.0D);
 		this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.5D);
+		EntityBHFlying.ensureFlyingSpeed(this, 0.5D);
 		net.minecraft.entity.ai.attributes.IAttributeInstance attackDamage = this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
 		if (attackDamage == null) attackDamage = this.getAttributeMap().registerAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
 		attackDamage.setBaseValue(1.0D);
 	}
 
+	private float getFlyingSpeed()
+	{
+		return EntityBHFlying.getFlyingSpeed(this, 0.5F);
+	}
+
+	private float getAttackDamage()
+	{
+		return (float) this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue();
+	}
+
 	@Override
 	public void onUpdate()
 	{
+		if (!this.world.isRemote && this.world.getDifficulty() == EnumDifficulty.PEACEFUL)
+		{
+			this.setDead();
+			return;
+		}
 		super.onUpdate();
 
 		if (this.world.isRemote)
@@ -75,46 +88,46 @@ public class EntitySkull extends EntityBHFlying
 			}
 		}
 
-		if (this.attackTick > 40 && this.isEntityAlive())
+		if (!this.world.isRemote)
 		{
-			EntityPlayer target = this.world.getClosestPlayer(this.posX, this.posY, this.posZ, 20.0D, false);
-			if (target != null && this.canEntityBeSeen(target))
+			if (this.attackTick > 40 && this.isEntityAlive())
 			{
-				this.attackTick = 0;
-				double dx = target.posX - this.posX;
-				double dy = target.posY + target.height * 0.5D - this.posY;
-				double dz = target.posZ - this.posZ;
-				double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-				if (len > 0.0D)
+				EntityPlayer target = this.world.getClosestPlayer(this.posX, this.posY, this.posZ, 20.0D, false);
+				if (target != null && this.canEntityBeSeen(target))
 				{
-					double speed = 0.5D / len;
-					this.motionX = dx * speed;
-					this.motionY = dy * speed;
-					this.motionZ = dz * speed;
-				}
-				this.lookAt(new Vec3d(target.posX, target.posY + target.height * 0.5D, target.posZ));
-				if (!this.world.isRemote)
-				{
+					this.attackTick = 0;
+					double dx = target.posX - this.posX;
+					double dy = target.posY + target.height * 0.5D - this.posY;
+					double dz = target.posZ - this.posZ;
+					double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+					if (len > 0.0D)
+					{
+						double speed = this.getFlyingSpeed() / len;
+						this.motionX = dx * speed;
+						this.motionY = dy * speed;
+						this.motionZ = dz * speed;
+					}
+					this.lookAt(new Vec3d(target.posX, target.posY + target.height * 0.5D, target.posZ));
 					this.playSound(SoundRegister.MOB_SKULL_FLIGHT, 0.15F + this.rand.nextFloat() * 0.15F, 0.9F + this.rand.nextFloat() * 0.6F);
 				}
+				else if (this.dirTickTick < 0)
+				{
+					this.dirTickTick = 20 + this.rand.nextInt(41);
+					this.moveRandomDir();
+				}
 			}
-			else if (this.dirTickTick < 0)
+			else
 			{
-				this.dirTickTick = 20 + this.rand.nextInt(41);
-				this.moveRandomDir();
+				if (this.dirTickTick < 0)
+				{
+					this.dirTickTick = 20 + this.rand.nextInt(41);
+					this.moveRandomDir();
+				}
 			}
-		}
-		else
-		{
-			if (this.dirTickTick < 0)
-			{
-				this.dirTickTick = 20 + this.rand.nextInt(41);
-				this.moveRandomDir();
-			}
-		}
 
-		this.attackTick++;
-		this.dirTickTick--;
+			this.attackTick++;
+			this.dirTickTick--;
+		}
 	}
 
 	private void moveRandomDir()
@@ -131,7 +144,7 @@ public class EntitySkull extends EntityBHFlying
 		{
 			len = Math.sqrt(len);
 		}
-		len /= 0.5D;
+		len /= this.getFlyingSpeed();
 		dx /= len;
 		dy /= len;
 		dz /= len;
@@ -185,7 +198,7 @@ public class EntitySkull extends EntityBHFlying
 		if (this.isEntityAlive() && this.collideTick > 25)
 		{
 			this.collideTick = 0;
-			if (player.attackEntityFrom(DamageSource.causeMobDamage(this), 1.0F))
+			if (player.attackEntityFrom(DamageSource.causeMobDamage(this), this.getAttackDamage()))
 			{
 				this.playSound(SoundEvents.ENTITY_SLIME_ATTACK, 1.0F, (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 1.0F);
 			}
@@ -216,7 +229,22 @@ public class EntitySkull extends EntityBHFlying
 	public boolean getCanSpawnHere()
 	{
 		BlockPos pos = new BlockPos(this.posX, this.posY, this.posZ);
-		return this.world.provider.isNether() && this.world.getBlockState(pos).getBlock().isAir(this.world.getBlockState(pos), this.world, pos);
+		if (!this.world.provider.isNether() || this.world.getDifficulty() == EnumDifficulty.PEACEFUL
+				|| this.world.getLightFromNeighbors(pos) > 7
+				|| !this.world.getBlockState(pos).getBlock().isAir(this.world.getBlockState(pos), this.world, pos))
+		{
+			return false;
+		}
+		try
+		{
+			AxisAlignedBB box = new AxisAlignedBB(pos).grow(256.0D, 256.0D, 256.0D);
+			List<EntitySkull> list = this.world.getEntitiesWithinAABB(EntitySkull.class, box);
+			return list.size() < 4;
+		}
+		catch (Exception e)
+		{
+			return true;
+		}
 	}
 
 	@Override
@@ -238,7 +266,7 @@ public class EntitySkull extends EntityBHFlying
 	}
 
 	@Override
-	protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, net.minecraft.util.DamageSource source)
+	protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, DamageSource source)
 	{
 		paulevs.betternether.loot.BNLootTables.drop(this, paulevs.betternether.loot.BNLootTables.SKULL, lootingModifier, source);
 	}

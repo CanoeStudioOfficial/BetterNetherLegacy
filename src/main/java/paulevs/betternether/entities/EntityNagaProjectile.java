@@ -22,22 +22,25 @@ public class EntityNagaProjectile extends EntityThrowable
 	public EntityNagaProjectile(World worldIn)
 	{
 		super(worldIn);
+		this.setSize(1.0F, 1.0F);
 	}
 
 	public EntityNagaProjectile(World worldIn, EntityLivingBase throwerIn)
 	{
 		super(worldIn, throwerIn);
+		this.setSize(1.0F, 1.0F);
 	}
 
 	public EntityNagaProjectile(World worldIn, double x, double y, double z)
 	{
 		super(worldIn, x, y, z);
+		this.setSize(1.0F, 1.0F);
 	}
 
 	public void setParams(EntityLivingBase owner, Entity target)
 	{
 		double sx = owner.posX;
-		double sy = owner.posY + owner.getEyeHeight() - this.height;
+		double sy = owner.posY + owner.getEyeHeight() - this.height * 0.15D;
 		double sz = owner.posZ;
 		this.setPosition(sx, sy, sz);
 
@@ -92,12 +95,17 @@ public class EntityNagaProjectile extends EntityThrowable
 		if (this.lifeTime > 60)
 		{
 			this.effectKill();
+			return;
 		}
-		else if (this.lifeTime > 5
-				&& this.motionX * this.motionX + this.motionY * this.motionY + this.motionZ * this.motionZ < 0.0001D)
+		if (isSame(this.prevPosX, this.posX) && isSame(this.prevPosY, this.posY) && isSame(this.prevPosZ, this.posZ))
 		{
 			this.effectKill();
 		}
+	}
+
+	private boolean isSame(double a, double b)
+	{
+		return Math.abs(a - b) < 0.1D;
 	}
 
 	@Override
@@ -142,27 +150,13 @@ public class EntityNagaProjectile extends EntityThrowable
 
 	private void effectKill()
 	{
-		if (!this.world.isRemote)
+		for (int i = 0; i < 10; i++)
 		{
-			for (int i = 0; i < 10; i++)
-			{
-				this.world.spawnParticle(EnumParticleTypes.SPELL_INSTANT,
-						this.posX + this.rand.nextGaussian() * 0.5D,
-						this.posY + this.rand.nextGaussian() * 0.5D,
-						this.posZ + this.rand.nextGaussian() * 0.5D,
-						0.1D, 0.1D, 0.1D);
-			}
-		}
-		else
-		{
-			for (int i = 0; i < 10; i++)
-			{
-				this.world.spawnParticle(EnumParticleTypes.SPELL_INSTANT,
-						this.posX + this.rand.nextGaussian() * 0.5D,
-						this.posY + this.rand.nextGaussian() * 0.5D,
-						this.posZ + this.rand.nextGaussian() * 0.5D,
-						0.1D, 0.1D, 0.1D);
-			}
+			this.world.spawnParticle(EnumParticleTypes.SPELL_INSTANT,
+					this.posX + this.rand.nextGaussian() * 0.5D,
+					this.posY + this.rand.nextGaussian() * 0.5D,
+					this.posZ + this.rand.nextGaussian() * 0.5D,
+					0.1D, 0.1D, 0.1D);
 		}
 		this.setDead();
 	}
