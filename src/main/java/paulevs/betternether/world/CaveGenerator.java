@@ -22,12 +22,10 @@ public final class CaveGenerator
 	private static long noiseSeed = Long.MIN_VALUE;
 
 	private static final IBlockState AIR = Blocks.AIR.getDefaultState();
-	private static final IBlockState LAVA = Blocks.LAVA.getDefaultState();
-	private static final boolean[][][] MASK = new boolean[16][24][16];
 
 	private CaveGenerator() {}
 
-	private static void initNoise(long seed)
+	private static synchronized void initNoise(long seed)
 	{
 		if (noiseSeed == seed)
 		{
@@ -71,6 +69,9 @@ public final class CaveGenerator
 		int baseX = cx << 4;
 		int baseZ = cz << 4;
 		int offset = (int) (getHeight(baseX + 8, baseZ + 8) - 12);
+		// Keep the mask per invocation. Chunk generation can overlap when a
+		// server generates neighbouring chunks asynchronously.
+		boolean[][][] mask = new boolean[16][24][16];
 		boolean isVoid = true;
 
 		for (int x = 0; x < 16; x++)
@@ -86,19 +87,19 @@ public final class CaveGenerator
 					int wy = offset + y;
 					if (wy < 1 || wy > 126)
 					{
-						MASK[x][y][z] = false;
+						mask[x][y][z] = false;
 						continue;
 					}
 					double hRigid = Math.abs(wy - height);
 					double sdf = -opSmoothUnion(-hRigid / 30, -rigid, 0.15);
 					if (sdf < 0.15)
 					{
-						MASK[x][y][z] = true;
+						mask[x][y][z] = true;
 						isVoid = false;
 					}
 					else
 					{
-						MASK[x][y][z] = false;
+						mask[x][y][z] = false;
 					}
 				}
 			}
@@ -118,7 +119,7 @@ public final class CaveGenerator
 				int wz = baseZ + z;
 				for (int y = 23; y >= 0; y--)
 				{
-					if (!MASK[x][y][z])
+					if (!mask[x][y][z])
 					{
 						continue;
 					}
@@ -129,7 +130,10 @@ public final class CaveGenerator
 					{
 						continue;
 					}
-					paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, wy <= 31 ? LAVA : AIR, 18);
+					// BetterNether 26.3's StructureCaves only carves natural terrain.
+					// The vanilla Nether generator owns the lava sea and must keep its
+					// fluid states intact.
+					paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, AIR, 18);
 				}
 			}
 		}

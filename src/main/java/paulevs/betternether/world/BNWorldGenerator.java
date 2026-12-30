@@ -169,10 +169,6 @@ public class BNWorldGenerator
 			int sx = baseX + 8;
 			int sz = baseZ + 8;
 
-			// High-version terrain height + lava sea and SDF caves
-			TerrainShaper.shapeChunk(world, cx, cz);
-			CaveGenerator.carveChunk(world, cx, cz);
-
 			// Structure Generator
 			if (random.nextFloat() < structureDensity)
 			{
@@ -279,6 +275,21 @@ public class BNWorldGenerator
 
 			// High-version per-biome feature distribution (trees, patches, vegetation, lava lakes)
 			FeatureGenerator.decorateChunk(world, cx, cz, random);
+		}
+	}
+
+	/**
+	 * Runs the BetterNether terrain pass after the vanilla chunk has been built
+	 * and before vanilla population starts. The terrain shaper supplies the
+	 * modern height variation and lava sea, while the 26.3 cave feature only
+	 * removes natural terrain.
+	 */
+	public static void generateTerrain(World world, int cx, int cz)
+	{
+		if (!world.isRemote)
+		{
+			TerrainShaper.shapeChunk(world, cx, cz);
+			CaveGenerator.carveChunk(world, cx, cz);
 		}
 	}
 

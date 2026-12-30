@@ -182,7 +182,7 @@ public class BiomeRegister
 			NetherBiome legacy = entry.getKey();
 			// 高版本 NetherEntities.KnownSpawnTypes 默认权重
 			int firefly = 5;
-			int flyingPig = 20;
+			int flyingPig = 5;
 			int jellyfish = 5;
 			int skeleton = 40;
 			int naga = 8;
@@ -209,7 +209,7 @@ public class BiomeRegister
 			addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
 					paulevs.betternether.entities.EntityFirefly.class, firefly, 1, 3);
 			addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
-					paulevs.betternether.entities.EntityFlyingPig.class, flyingPig, 2, 4);
+					paulevs.betternether.entities.EntityFlyingPig.class, flyingPig, 1, 2);
 			addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
 					paulevs.betternether.entities.EntityHydrogenJellyfish.class, jellyfish, 2, 6);
 			addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,

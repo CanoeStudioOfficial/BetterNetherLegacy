@@ -42,6 +42,10 @@ import net.minecraft.world.World;
  */
 public class EntityFlyingPig extends EntityAnimal
 {
+	private static final int MAX_PIGS_IN_CHUNK = 2;
+	private static final int MAX_NEARBY_PIGS = 4;
+	private static final double NEARBY_PIG_HORIZONTAL_RANGE = 24.0D;
+	private static final double NEARBY_PIG_VERTICAL_RANGE = 12.0D;
 	private static final DataParameter<Byte> FLAGS = EntityDataManager.<Byte>createKey(EntityFlyingPig.class, DataSerializers.BYTE);
 	private static final int BIT_ROOSTING = 0;
 	private static final int BIT_WARTED = 1;
@@ -251,7 +255,7 @@ public class EntityFlyingPig extends EntityAnimal
 	@Override
 	public int getMaxSpawnedInChunk()
 	{
-		return 5;
+		return MAX_PIGS_IN_CHUNK;
 	}
 
 	@Override
@@ -264,6 +268,18 @@ public class EntityFlyingPig extends EntityAnimal
 		BlockPos pos = new BlockPos(this);
 		IBlockState state = this.world.getBlockState(pos);
 		if (!state.getBlock().isAir(state, this.world, pos))
+		{
+			return false;
+		}
+		IBlockState headState = this.world.getBlockState(pos.up());
+		if (!headState.getBlock().isAir(headState, this.world, pos.up()))
+		{
+			return false;
+		}
+		List<EntityFlyingPig> nearby = this.world.getEntitiesWithinAABB(
+				EntityFlyingPig.class,
+				this.getEntityBoundingBox().grow(NEARBY_PIG_HORIZONTAL_RANGE, NEARBY_PIG_VERTICAL_RANGE, NEARBY_PIG_HORIZONTAL_RANGE));
+		if (nearby.size() >= MAX_NEARBY_PIGS)
 		{
 			return false;
 		}

@@ -23,7 +23,9 @@ public class EntityRegister
 		RegisterProjectile("seat", EntitySeat.class);
 
 		EntityRegistry.addSpawn(EntityFirefly.class, 100, 5, 10, EnumCreatureType.AMBIENT, Biomes.HELL);
-		EntityRegistry.addSpawn(EntityFlyingPig.class, 10, 1, 2, EnumCreatureType.AMBIENT, Biomes.HELL);
+		// Keep the vanilla Nether fallback rare. BetterNether biomes register the
+		// normal spawn entry in BiomeRegister.
+		EntityRegistry.addSpawn(EntityFlyingPig.class, 2, 1, 1, EnumCreatureType.AMBIENT, Biomes.HELL);
 		EntityRegistry.addSpawn(EntityHydrogenJellyfish.class, 10, 1, 2, EnumCreatureType.AMBIENT, Biomes.HELL);
 		EntityRegistry.addSpawn(EntityJungleSkeleton.class, 20, 1, 3, EnumCreatureType.MONSTER, Biomes.HELL);
 		EntityRegistry.addSpawn(EntityNaga.class, 4, 1, 1, EnumCreatureType.MONSTER, Biomes.HELL);

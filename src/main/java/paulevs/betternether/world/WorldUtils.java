@@ -7,7 +7,8 @@ import net.minecraft.world.World;
 
 /**
  * Safe world access helpers for world generation. They never load/populate
- * neighbouring chunks and always skip observer/neighbour updates (flag 18).
+ * neighbouring chunks. The default write uses flag 18, while the overload
+ * preserves the caller's requested update flags.
  */
 public final class WorldUtils
 {
@@ -55,6 +56,6 @@ public final class WorldUtils
 		{
 			return false;
 		}
-		return world.setBlockState(pos, state, 18);
+		return world.setBlockState(pos, state, flags);
 	}
 }

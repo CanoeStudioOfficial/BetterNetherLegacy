@@ -94,6 +94,9 @@ public class EventsHandler
 	{
 		if (!event.getWorld().isRemote && event.getWorld().provider.getDimensionType() == DimensionType.NETHER)
 		{
+			// BetterNether 26.3 carves its SDF caves before population. The base
+			// height and lava sea remain owned by 1.12.2's NetherChunkGenerator.
+			BNWorldGenerator.generateTerrain(event.getWorld(), event.getChunkX(), event.getChunkZ());
 			BNWorldGenerator.smoothChunk(event.getWorld(), event.getChunkX(), event.getChunkZ());
 		}
 	}
