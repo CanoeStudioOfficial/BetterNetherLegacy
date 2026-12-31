@@ -98,8 +98,12 @@ public class PlantsBlocksRegister
 
 	private static Block registerSapling(String name, MapColor color, String wood, Block leavesBlock, int minHeight, int maxHeight, Block leavesForDrop)
 	{
-		WoodsBlocksRegister.WoodBundle woodBundle = WoodsBlocksRegister.WOODS.get(wood);
-		Block log = woodBundle != null ? woodBundle.log : null;
+		Block log = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(
+				new net.minecraft.util.ResourceLocation("betternether", wood + "_log"));
+		if (log == net.minecraft.init.Blocks.AIR || log == null)
+		{
+			log = null;
+		}
 		Block sapling;
 		if (name.equals("anchor_tree_sapling"))
 		{

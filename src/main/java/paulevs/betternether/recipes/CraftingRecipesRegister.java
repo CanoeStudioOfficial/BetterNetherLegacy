@@ -1,7 +1,5 @@
 package paulevs.betternether.recipes;
 
-import com.canoestudio.retrofuturecore.smithing.SmithingTemplates;
-
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -9,7 +7,6 @@ import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.common.registry.GameRegistry;
-import paulevs.betternether.blocks.WoodsBlocksRegister;
 
 /**
  * Crafting recipes for ported wood sets and equipment (batch 14).
@@ -20,7 +17,10 @@ public class CraftingRecipesRegister
 
 	public static void register()
 	{
-		registerWoodRecipes();
+		if (paulevs.betternether.BetterNether.hasRetroFuture())
+		{
+			registerWoodRecipes();
+		}
 		registerEquipmentRecipes("cincinnasite_ingot", "cincinnasite");
 		registerEquipmentRecipes("nether_ruby", "nether_ruby");
 		registerSmithingUpgrades();
@@ -85,7 +85,7 @@ public class CraftingRecipesRegister
 				Ingredient.fromStacks(new ItemStack(base)),
 				Ingredient.fromStacks(new ItemStack(material)),
 				Ingredient.fromStacks(new ItemStack(template)));
-		SmithingTemplates.addTransform(
+		paulevs.betternether.compat.RetroFutureCompat.addSmithingTransform(
 				Ingredient.fromStacks(new ItemStack(template)),
 				Ingredient.fromStacks(new ItemStack(base)),
 				Ingredient.fromStacks(new ItemStack(material)),
@@ -100,66 +100,95 @@ public class CraftingRecipesRegister
 
 	private static void registerWoodRecipes()
 	{
-		for (WoodsBlocksRegister.WoodBundle bundle : WoodsBlocksRegister.WOODS.values())
+		String[] woods = new String[] {
+				"anchor_tree", "gloomwood", "gloomwood_dark", "mushroom_fir", "nether_sakura",
+				"rubeus", "willow", "nether_mushroom", "nether_reed"
+		};
+		for (String wood : woods)
 		{
-			if (bundle.planks == null)
+			Item planksItem = blockItem(wood + "_planks");
+			if (planksItem == null)
 			{
 				continue;
 			}
-			ItemStack planks = new ItemStack(bundle.planks);
-			if (bundle.log != null)
+			ItemStack planks = new ItemStack(planksItem);
+			Item logItem = blockItem(wood + "_log");
+			if (logItem != null)
 			{
-				GameRegistry.addShapelessRecipe(nextId("planks"), null, new ItemStack(bundle.planks, 4), Ingredient.fromStacks(new ItemStack(bundle.log)));
+				GameRegistry.addShapelessRecipe(nextId("planks"), null, new ItemStack(planksItem, 4), Ingredient.fromStacks(new ItemStack(logItem)));
 			}
-			if (bundle.stairs != null)
+			Item stairs = blockItem(wood + "_stairs");
+			if (stairs != null)
 			{
-				addShaped(new ItemStack(bundle.stairs, 4), "P  ", "PP ", "PPP", 'P', planks);
+				addShaped(new ItemStack(stairs, 4), "P  ", "PP ", "PPP", 'P', planks);
 			}
-			if (bundle.slab != null)
+			Item slab = blockItem(wood + "_slab");
+			if (slab != null)
 			{
-				addShaped(new ItemStack(bundle.slab, 6), "PPP", 'P', planks);
+				addShaped(new ItemStack(slab, 6), "PPP", 'P', planks);
 			}
-			if (bundle.fence != null)
+			Item fence = blockItem(wood + "_fence");
+			if (fence != null)
 			{
-				addShaped(new ItemStack(bundle.fence, 3), "PSP", "PSP", 'P', planks, 'S', Items.STICK);
+				addShaped(new ItemStack(fence, 3), "PSP", "PSP", 'P', planks, 'S', Items.STICK);
 			}
-			if (bundle.gate != null)
+			Item gate = blockItem(wood + "_gate");
+			if (gate != null)
 			{
-				addShaped(new ItemStack(bundle.gate), "SPS", "SPS", 'P', planks, 'S', Items.STICK);
+				addShaped(new ItemStack(gate), "SPS", "SPS", 'P', planks, 'S', Items.STICK);
 			}
-			if (bundle.door != null)
+			Item door = blockItem(wood + "_door");
+			if (door != null)
 			{
-				addShaped(new ItemStack(bundle.door, 3), "PP", "PP", "PP", 'P', planks);
+				addShaped(new ItemStack(door, 3), "PP", "PP", "PP", 'P', planks);
 			}
-			if (bundle.trapdoor != null)
+			Item trapdoor = blockItem(wood + "_trapdoor");
+			if (trapdoor != null)
 			{
-				addShaped(new ItemStack(bundle.trapdoor, 2), "PPP", "PPP", 'P', planks);
+				addShaped(new ItemStack(trapdoor, 2), "PPP", "PPP", 'P', planks);
 			}
-			if (bundle.plate != null)
+			Item plate = blockItem(wood + "_plate");
+			if (plate != null)
 			{
-				addShaped(new ItemStack(bundle.plate), "PP", 'P', planks);
+				addShaped(new ItemStack(plate), "PP", 'P', planks);
 			}
-			if (bundle.button != null)
+			Item button = blockItem(wood + "_button");
+			if (button != null)
 			{
-				GameRegistry.addShapelessRecipe(nextId("button"), null, new ItemStack(bundle.button), Ingredient.fromStacks(planks));
+				GameRegistry.addShapelessRecipe(nextId("button"), null, new ItemStack(button), Ingredient.fromStacks(planks));
 			}
-			if (bundle.sign != null)
+			Item sign = blockItem(wood + "_sign");
+			if (sign != null)
 			{
-				addShaped(new ItemStack(bundle.sign, 3), "PPP", "PPP", " S ", 'P', planks, 'S', Items.STICK);
+				addShaped(new ItemStack(sign, 3), "PPP", "PPP", " S ", 'P', planks, 'S', Items.STICK);
 			}
-			if (bundle.ladder != null)
+			Item ladder = blockItem(wood + "_ladder");
+			if (ladder != null)
 			{
-				addShaped(new ItemStack(bundle.ladder, 3), "P P", "PPP", "P P", 'P', planks);
+				addShaped(new ItemStack(ladder, 3), "P P", "PPP", "P P", 'P', planks);
 			}
-			if (bundle.bookshelf != null)
+			Item bookshelf = blockItem(wood + "_bookshelf");
+			if (bookshelf != null)
 			{
-				addShaped(new ItemStack(bundle.bookshelf), "PPP", "BBB", "PPP", 'P', planks, 'B', Items.BOOK);
+				addShaped(new ItemStack(bookshelf), "PPP", "BBB", "PPP", 'P', planks, 'B', Items.BOOK);
 			}
-			if (bundle.craftingTable != null)
+			Item table = blockItem(wood + "_crafting_table");
+			if (table != null)
 			{
-				addShaped(new ItemStack(bundle.craftingTable), "PP", "PP", 'P', planks);
+				addShaped(new ItemStack(table), "PP", "PP", 'P', planks);
 			}
 		}
+	}
+
+	private static Item blockItem(String path)
+	{
+		net.minecraft.block.Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", path));
+		if (block == null || block == net.minecraft.init.Blocks.AIR)
+		{
+			return null;
+		}
+		Item item = Item.getItemFromBlock(block);
+		return item == null || item == Items.AIR ? null : item;
 	}
 
 	private static void registerEquipmentRecipes(String materialName, String prefix)

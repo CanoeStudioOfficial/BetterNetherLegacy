@@ -66,11 +66,32 @@ public class EventsHandler
 		if (event.getWorld().provider.getDimensionType() == DimensionType.NETHER && !event.getWorld().isRemote)
 		{
 			BNWorldGenerator.init(event.getWorld());
+			installBiomeProvider(event.getWorld());
 			server = event.getWorld().getMinecraftServer();
 			CommandsRegister.register((ServerCommandManager) server.getCommandManager());
 		}
 	}
 	
+	private static void installBiomeProvider(World world)
+	{
+		try
+		{
+			net.minecraft.world.WorldProvider provider = world.provider;
+			for (java.lang.reflect.Field field : net.minecraft.world.WorldProvider.class.getDeclaredFields())
+			{
+				if (field.getType() == net.minecraft.world.biome.BiomeProvider.class)
+				{
+					field.setAccessible(true);
+					field.set(provider, new paulevs.betternether.world.BNBiomeProvider(world));
+					return;
+				}
+			}
+		}
+		catch (Throwable ignored)
+		{
+		}
+	}
+
 	@SubscribeEvent
 	public void onWorldSave(WorldEvent.Save event)
 	{

@@ -40,8 +40,11 @@ public final class BNLootTables
 
 	public static void register()
 	{
-		RetroFutureLoot.register();
-		RetroFutureBlockLoot.register();
+		if (paulevs.betternether.BetterNether.hasRetroFuture())
+		{
+			RetroFutureLoot.register();
+			RetroFutureBlockLoot.register();
+		}
 	}
 
 	/**

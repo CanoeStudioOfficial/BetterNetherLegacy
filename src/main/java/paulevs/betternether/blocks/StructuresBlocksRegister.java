@@ -53,8 +53,6 @@ public class StructuresBlocksRegister
 		registerBlock(new BlockBHPillar("mushroom_fir_stem", Material.WOOD, MapColor.BROWN, SoundType.WOOD, 2.0F, 2.0F, 0));
 		registerBlock(new BlockBHPillar("nether_mushroom_stem", Material.WOOD, MapColor.BROWN, SoundType.WOOD, 2.0F, 2.0F, 0));
 		registerBlock(new BlockMushroomFir());
-		WoodsBlocksRegister.WoodBundle willow = WoodsBlocksRegister.WOODS.get("willow");
-		Block willowLog = willow != null ? willow.log : net.minecraft.init.Blocks.AIR;
 		registerBlock(new BlockWillowTrunk());
 		registerBlock(new BlockSimple("nether_reed_stem", Material.WOOD, MapColor.GREEN, SoundType.WOOD, 2.0F, 2.0F));
 

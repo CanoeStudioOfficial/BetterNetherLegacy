@@ -1,6 +1,6 @@
 package paulevs.betternether.tree.palette;
 
-import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
+import paulevs.betternether.noise.SimplexNoise;
 
 import net.minecraft.block.BlockRotatedPillar;
 import net.minecraft.block.state.IBlockState;
@@ -42,7 +42,7 @@ public final class LogBands implements TreePalette.LogSource {
     private static final double NOISE_SCALE = 0.35;
 
     private final List<Band> bands;
-    private final Simplex jitterNoise;
+    private final SimplexNoise jitterNoise;
     private final float jitterAmount;
     private final long seamSeed;
     private final boolean applyAxis;
@@ -50,7 +50,7 @@ public final class LogBands implements TreePalette.LogSource {
     private LogBands(Builder b) {
         this.bands = Collections.unmodifiableList(new ArrayList<Band>(b.bands));
         this.jitterAmount = b.jitterAmount;
-        this.jitterNoise = b.jitterAmount > 0 ? new Simplex(new java.util.Random(b.jitterSeed)) : null;
+        this.jitterNoise = b.jitterAmount > 0 ? new SimplexNoise(new java.util.Random(b.jitterSeed)) : null;
         this.seamSeed = b.seamSeed;
         this.applyAxis = b.applyAxis;
     }

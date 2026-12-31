@@ -1,7 +1,5 @@
 package paulevs.betternether.client.particle;
 
-import com.canoestudio.retrofuturenetherupdate.blocks.client.BlocksClient;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ResourceLocation;
@@ -68,11 +66,14 @@ public final class ObsidianParticleSprites
 		{
 			variantId = 0;
 		}
-		// 原版垂泪黑曜石直接复用 RetroFuture 的哭泣黑曜石泪滴粒子。
+		// 原版垂泪黑曜石在 RetroFuture 存在时复用其哭泣黑曜石泪滴粒子。
 		if (variantId == 2)
 		{
-			BlocksClient.tear(world, x, y, z);
-			return;
+			paulevs.betternether.compat.RetroFutureCompat.spawnTear(world, x, y, z);
+			if (paulevs.betternether.compat.RetroFutureCompat.hasNetherUpdate())
+			{
+				return;
+			}
 		}
 		ParticleObsidianDrip.Variant variant;
 		switch (variantId)

@@ -1,14 +1,17 @@
 package paulevs.betternether.asm;
 
-import com.canoestudio.retrofuturecore.asm.AsmUtil;
-
 import net.minecraft.launchwrapper.IClassTransformer;
 
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
@@ -17,6 +20,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 public final class BNTransformer implements IClassTransformer
 {
 	private static final String HOOKS = "paulevs/betternether/asm/BNHooks";
+	private static final String HOOKS_RF = "paulevs/betternether/asm/BNRetroFutureHooks";
 	private static final String COPPER_TRANSPORT = "com/canoestudio/retrofuturetrickytrials/coppergolem/CopperGolemTransport";
 	private static final String COPPER_TARGET = COPPER_TRANSPORT + "$Target";
 	private static final String TARGET_DESC = "(Lnet/minecraft/world/World;Lnet/minecraft/tileentity/TileEntityChest;)L" + COPPER_TARGET + ";";
@@ -96,7 +100,7 @@ public final class BNTransformer implements IClassTransformer
 
 	private static byte[] patchFurnace(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "update", "()V");
 		if (method == null)
 		{
@@ -147,12 +151,12 @@ public final class BNTransformer implements IClassTransformer
 		hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "onFurnaceFuelConsumed",
 				"(Lnet/minecraft/tileentity/TileEntityFurnace;)V", false));
 		method.instructions.insert(target, hook);
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static byte[] patchEntityRenderer(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "setupFog", "(IF)V");
 		if (method == null)
 		{
@@ -189,12 +193,12 @@ public final class BNTransformer implements IClassTransformer
 				changed = true;
 			}
 		}
-		return changed ? AsmUtil.write(node) : basicClass;
+		return changed ? write(node) : basicClass;
 	}
 
 	private static byte[] patchWorkbench(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "canInteractWith", "(Lnet/minecraft/entity/player/EntityPlayer;)Z");
 		if (method == null)
 		{
@@ -208,16 +212,16 @@ public final class BNTransformer implements IClassTransformer
 		InsnList body = new InsnList();
 		body.add(new InsnNode(Opcodes.ICONST_1));
 		body.add(new InsnNode(Opcodes.IRETURN));
-		if (!AsmUtil.ifAtHead(node, method, test, body))
+		if (!ifAtHead(node, method, test, body))
 		{
 			return basicClass;
 		}
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static byte[] patchNetherWart(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "updateTick",
 				"(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;" + STATE_DESC + "Ljava/util/Random;)V");
 		if (method == null)
@@ -233,16 +237,16 @@ public final class BNTransformer implements IClassTransformer
 				"(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;" + STATE_DESC + "Ljava/util/Random;)Z", false));
 		InsnList body = new InsnList();
 		body.add(new InsnNode(Opcodes.RETURN));
-		if (!AsmUtil.ifAtHead(node, method, test, body))
+		if (!ifAtHead(node, method, test, body))
 		{
 			return basicClass;
 		}
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static byte[] patchLiquid(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "randomDisplayTick",
 				"(" + STATE_DESC + "Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Ljava/util/Random;)V");
 		if (method == null)
@@ -257,12 +261,12 @@ public final class BNTransformer implements IClassTransformer
 		call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "lavaParticles",
 				"(" + STATE_DESC + "Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Ljava/util/Random;)V", false));
 		method.instructions.insert(call);
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static byte[] patchItemMap(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "updateMapData",
 				"(Lnet/minecraft/world/World;Lnet/minecraft/entity/Entity;Lnet/minecraft/world/storage/MapData;)V");
 		if (method == null)
@@ -277,16 +281,16 @@ public final class BNTransformer implements IClassTransformer
 				"(Lnet/minecraft/world/World;Lnet/minecraft/entity/Entity;Lnet/minecraft/world/storage/MapData;)Z", false));
 		InsnList body = new InsnList();
 		body.add(new InsnNode(Opcodes.RETURN));
-		if (!AsmUtil.ifAtHead(node, method, test, body))
+		if (!ifAtHead(node, method, test, body))
 		{
 			return basicClass;
 		}
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static byte[] patchEntityPlayer(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "getBedSpawnLocation",
 				"(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Z)Lnet/minecraft/util/math/BlockPos;");
 		if (method == null)
@@ -304,23 +308,23 @@ public final class BNTransformer implements IClassTransformer
 		body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "getStatueSpawn",
 				"(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/BlockPos;", false));
 		body.add(new InsnNode(Opcodes.ARETURN));
-		if (!AsmUtil.ifAtHead(node, method, test, body))
+		if (!ifAtHead(node, method, test, body))
 		{
 			return basicClass;
 		}
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static byte[] patchModernProcessors(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "blockAge", "(F)L" + PROCESSOR + ";");
 		if (method == null)
 		{
 			return basicClass;
 		}
 		InsnList wrap = new InsnList();
-		wrap.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "wrapBlockAge",
+		wrap.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS_RF, "wrapBlockAge",
 				"(L" + PROCESSOR + ";)L" + PROCESSOR + ";", false));
 		boolean changed = false;
 		for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
@@ -331,12 +335,12 @@ public final class BNTransformer implements IClassTransformer
 				changed = true;
 			}
 		}
-		return changed ? AsmUtil.write(node) : basicClass;
+		return changed ? write(node) : basicClass;
 	}
 
 	private static byte[] patchPiglinTasks(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "isWearingGold",
 				"(Lnet/minecraft/entity/EntityLivingBase;)Z");
 		if (method == null)
@@ -350,16 +354,16 @@ public final class BNTransformer implements IClassTransformer
 		InsnList body = new InsnList();
 		body.add(new InsnNode(Opcodes.ICONST_1));
 		body.add(new InsnNode(Opcodes.IRETURN));
-		if (!AsmUtil.ifAtHead(node, method, test, body))
+		if (!ifAtHead(node, method, test, body))
 		{
 			return basicClass;
 		}
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static byte[] patchPiglinSpawn(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "onInitialSpawn", INITIAL_SPAWN_DESC);
 		if (method == null)
 		{
@@ -415,16 +419,16 @@ public final class BNTransformer implements IClassTransformer
 		method.instructions.insert(lastWear, skip);
 		InsnList test = new InsnList();
 		test.add(new VarInsnNode(Opcodes.ALOAD, 0));
-		test.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "tryApplyPiglinArmor",
+		test.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS_RF, "tryApplyPiglinArmor",
 				"(Lnet/minecraft/entity/EntityLivingBase;)Z", false));
 		test.add(new org.objectweb.asm.tree.JumpInsnNode(Opcodes.IFNE, skip));
 		method.instructions.insertBefore(receiver, test);
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static byte[] patchPiglinBruteSpawn(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "onInitialSpawn", INITIAL_SPAWN_DESC);
 		if (method == null)
 		{
@@ -441,18 +445,18 @@ public final class BNTransformer implements IClassTransformer
 			{
 				InsnList call = new InsnList();
 				call.add(new VarInsnNode(Opcodes.ALOAD, 0));
-				call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "applyPiglinBruteArmor",
+				call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS_RF, "applyPiglinBruteArmor",
 						"(Lnet/minecraft/entity/EntityLivingBase;)V", false));
 				method.instructions.insertBefore(insn, call);
 				changed = true;
 			}
 		}
-		return changed ? AsmUtil.write(node) : basicClass;
+		return changed ? write(node) : basicClass;
 	}
 
 	private static byte[] patchCopperTarget(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "tryCreate", TARGET_DESC);
 		if (method == null)
 		{
@@ -472,16 +476,16 @@ public final class BNTransformer implements IClassTransformer
 		body.add(new TypeInsnNode(Opcodes.CHECKCAST, COPPER_TARGET));
 		body.add(new InsnNode(Opcodes.ARETURN));
 
-		if (!AsmUtil.ifAtHead(node, method, test, body))
+		if (!ifAtHead(node, method, test, body))
 		{
 			return basicClass;
 		}
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static byte[] patchCopperTransport(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = findMethod(node, "isWantedBlock", "(" + STATE_DESC + ")Z");
 		if (method == null)
 		{
@@ -497,22 +501,22 @@ public final class BNTransformer implements IClassTransformer
 		body.add(new InsnNode(Opcodes.ICONST_1));
 		body.add(new InsnNode(Opcodes.IRETURN));
 
-		if (!AsmUtil.ifAtHead(node, method, test, body))
+		if (!ifAtHead(node, method, test, body))
 		{
 			return basicClass;
 		}
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static byte[] patchArmorLayer(byte[] basicClass)
 	{
-		ClassNode node = AsmUtil.read(basicClass);
+		ClassNode node = read(basicClass);
 		MethodNode method = null;
 		String fieldLeggings = null;
 		String fieldArmor = null;
 		for (MethodNode candidate : node.methods)
 		{
-			if ("()V".equals(candidate.desc) && AsmUtil.named(candidate.name, "initArmor", "func_177177_a"))
+			if ("()V".equals(candidate.desc) && named(candidate.name, "initArmor", "func_177177_a"))
 			{
 				method = candidate;
 				if ("initArmor".equals(candidate.name))
@@ -554,11 +558,11 @@ public final class BNTransformer implements IClassTransformer
 				"net/minecraft/client/renderer/entity/layers/LayerBipedArmor", fieldArmor,
 				"Lnet/minecraft/client/model/ModelBase;"));
 		body.add(new InsnNode(Opcodes.RETURN));
-		if (!AsmUtil.ifAtHead(node, method, test, body))
+		if (!ifAtHead(node, method, test, body))
 		{
 			return basicClass;
 		}
-		return AsmUtil.write(node);
+		return write(node);
 	}
 
 	private static MethodNode findMethod(ClassNode node, String name, String desc)
@@ -571,5 +575,49 @@ public final class BNTransformer implements IClassTransformer
 			}
 		}
 		return null;
+	}
+
+	private static boolean named(String name, String mcpName, String srgName)
+	{
+		return mcpName.equals(name) || srgName.equals(name);
+	}
+
+	private static ClassNode read(byte[] bytes)
+	{
+		ClassNode node = new ClassNode();
+		new ClassReader(bytes).accept(node, 0);
+		return node;
+	}
+
+	private static byte[] write(ClassNode node)
+	{
+		ClassWriter writer = new ClassWriter(1);
+		node.accept(writer);
+		return writer.toByteArray();
+	}
+
+	private static boolean ifAtHead(ClassNode node, MethodNode method, InsnList test, InsnList body)
+	{
+		AbstractInsnNode first = method.instructions.getFirst();
+		while (first != null && first.getOpcode() < 0)
+		{
+			if (first instanceof FrameNode)
+			{
+				return false;
+			}
+			first = first.getNext();
+		}
+		LabelNode skip = new LabelNode();
+		InsnList insns = new InsnList();
+		insns.add(test);
+		insns.add(new JumpInsnNode(Opcodes.IFEQ, skip));
+		insns.add(body);
+		insns.add(skip);
+		if ((node.version & 0xFFFF) >= 50)
+		{
+			insns.add(new FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+		}
+		method.instructions.insert(insns);
+		return true;
 	}
 }

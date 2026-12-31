@@ -24,7 +24,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.biomes.NetherBiome;
-import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
+import paulevs.betternether.noise.SimplexNoise;
 import paulevs.betternether.blocks.BlockGloomwispVine;
 import paulevs.betternether.blocks.BlockStalactite;
 import paulevs.betternether.blocks.BlocksRegister;
@@ -132,7 +132,7 @@ public final class FeatureGenerator
 	}
 
 	private static final Map<String, Def> FEATURES = new HashMap<String, Def>();
-	private static final Simplex NOISE = new Simplex(new Random(1337L));
+	private static final SimplexNoise NOISE = new SimplexNoise(new Random(1337L));
 
 	private static final Block SCULK = modern("retrofuturethewildupdate:sculk");
 	private static final Block SCULK_VEIN = modern("retrofuturethewildupdate:sculk_vein");

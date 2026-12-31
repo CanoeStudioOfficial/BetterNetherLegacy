@@ -62,7 +62,7 @@ public class CityStructureManager extends StructureManager
 		int blockX = nearest.getX() << 4;
 		int blockZ = nearest.getZ() << 4;
 		NetherBiome biome = BNWorldGenerator.getBiome(world, new BlockPos(blockX, 48, blockZ));
-		if (!biome.hasNetherCity() || biome.getCityWeight() <= 0F)
+		if (biome == null || !biome.hasNetherCity() || biome.getCityWeight() <= 0F)
 		{
 			skippedCities.add(key);
 			return;
@@ -145,7 +145,7 @@ public class CityStructureManager extends StructureManager
 		int height = Math.abs(minY) + radius;
 		int noiseBounds = Math.max(bounds * 2, height);
 		noise = new PregennedOpenSimplexNoise(noiseBounds, noiseBounds,
-				new com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex(new java.util.Random(random.nextLong())));
+				new paulevs.betternether.noise.SimplexNoise(new java.util.Random(random.nextLong())));
 		for (int x = -bounds; x < bounds; x++)
 		{
 			for (int y = minY; y < radius; y++)
@@ -189,7 +189,7 @@ public class CityStructureManager extends StructureManager
 		int height = Math.abs(minY) + bounds;
 		int noiseBounds = Math.max(bounds * 2, height);
 		noise = new PregennedOpenSimplexNoise(noiseBounds, noiseBounds,
-				new com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex(new java.util.Random(random.nextLong())));
+				new paulevs.betternether.noise.SimplexNoise(new java.util.Random(random.nextLong())));
 		for (int x = -bounds; x < bounds; x++)
 		{
 			int wx = x + centerX;

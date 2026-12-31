@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.config.ConfigLoader;
-import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
+import paulevs.betternether.noise.SimplexNoise;
 
 /**
  * 1.12.2 群系表层规则工具：移植高版本 SurfaceRules 的 floor / ceiling / belowFloor / noise 规则。
@@ -19,8 +19,7 @@ import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
  */
 public final class BiomeSurfaceRules
 {
-	// 使用 RetroFutureCore 的 Simplex 噪声
-	private static final Simplex NOISE = new Simplex(new java.util.Random(1337L));
+	private static final SimplexNoise NOISE = new SimplexNoise(new java.util.Random(1337L));
 
 	private BiomeSurfaceRules() {}
 

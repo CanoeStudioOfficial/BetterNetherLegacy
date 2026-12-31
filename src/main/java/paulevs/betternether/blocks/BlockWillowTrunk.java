@@ -101,7 +101,8 @@ public class BlockWillowTrunk extends Block
 	@Override
 	public Item getItemDropped(IBlockState state, java.util.Random rand, int fortune)
 	{
-		WoodsBlocksRegister.WoodBundle willow = WoodsBlocksRegister.WOODS.get("willow");
-		return willow != null && willow.log != null ? Item.getItemFromBlock(willow.log) : super.getItemDropped(state, rand, fortune);
+		Block log = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(
+				new net.minecraft.util.ResourceLocation("betternether", "willow_log"));
+		return log != null && log != net.minecraft.init.Blocks.AIR ? Item.getItemFromBlock(log) : super.getItemDropped(state, rand, fortune);
 	}
 }

@@ -228,10 +228,6 @@ public class EntityFirefly extends EntityAnimal implements ILightProvider
 		{
 			return false;
 		}
-		if (com.canoestudio.retrofuturecore.tag.Tags.block("betternether:firefly_flowers").contains(state))
-		{
-			return true;
-		}
 		Block block = state.getBlock();
 		return block == Blocks.NETHER_WART
 				|| block == BlocksRegister.BLOCK_NETHER_GRASS

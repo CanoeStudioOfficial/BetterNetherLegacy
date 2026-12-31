@@ -5,10 +5,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Random;
 
-import com.canoestudio.retrofuturecore.structure.TemplateBlock;
-import com.canoestudio.retrofuturecore.structure.TemplateProcessor;
-import com.canoestudio.retrofuturenetherupdate.piglin.EntityPiglin;
-import com.canoestudio.retrofuturenetherupdate.piglin.EntityPiglinBrute;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.LinkedHashMultiset;
 import com.google.common.collect.Multiset;
@@ -412,29 +408,6 @@ public final class BNHooks
 		return null;
 	}
 
-	// ---- Blue ruined portals through RetroFutureCore's TemplateProcessor API ----
-
-	public static TemplateProcessor wrapBlockAge(final TemplateProcessor original)
-	{
-		if (original == null)
-		{
-			return null;
-		}
-		return new TemplateProcessor()
-		{
-			@Override
-			public TemplateBlock process(World world, BlockPos pos, TemplateBlock block, Random random)
-			{
-				TemplateBlock blue = BNBlueRuinedPortalProcessor.INSTANCE.process(world, pos, block, random);
-				if (blue != block)
-				{
-					return blue;
-				}
-				return original.process(world, pos, block, random);
-			}
-		};
-	}
-
 	// ---- Piglin compatibility with BetterNether armor ----
 
 	public static boolean isPiglinSafeArmor(EntityLivingBase entity)
@@ -454,74 +427,7 @@ public final class BNHooks
 		return false;
 	}
 
-	/**
-	 * High-version PiglinMixin: injected at the head of the armor population block
-	 * (before vanilla golden armor and before difficulty enchantments). Returns true
-	 * when a BetterNether set was selected so the vanilla armor block is skipped.
-	 */
-	public static boolean tryApplyPiglinArmor(EntityLivingBase entity)
-	{
-		if (!BNConfig.piglinWearNetherArmor || entity == null || entity.world == null || entity.world.isRemote)
-		{
-			return false;
-		}
-		if (!(entity instanceof EntityPiglin) || !((EntityPiglin) entity).isAdult())
-		{
-			return false;
-		}
-		Random rand = entity.world.rand;
-		int roll = rand.nextInt(100);
-		String prefix = roll < 2 ? "flaming_ruby" : (roll < 10 ? "nether_ruby" : (roll < 30 ? "cincinnasite" : null));
-		if (prefix == null)
-		{
-			return false;
-		}
-		String[] pieces = new String[] { "helmet", "chestplate", "leggings", "boots" };
-		for (int i = 0; i < ARMOR_SLOTS.length; i++)
-		{
-			if (rand.nextFloat() < 0.1F)
-			{
-				Item item = getItem(prefix + "_" + pieces[i]);
-				if (item != null)
-				{
-					entity.setItemStackToSlot(ARMOR_SLOTS[i], new ItemStack(item));
-				}
-			}
-		}
-		return true;
-	}
-
-	/**
-	 * High-version PiglinBruteMixin: 2/10/30 roll, always wears the matching helmet.
-	 */
-	public static void applyPiglinBruteArmor(EntityLivingBase entity)
-	{
-		if (!BNConfig.piglinWearNetherArmor || entity == null || entity.world == null || entity.world.isRemote)
-		{
-			return;
-		}
-		if (!(entity instanceof EntityPiglinBrute))
-		{
-			return;
-		}
-		Random rand = entity.world.rand;
-		int roll = rand.nextInt(100);
-		String prefix = roll < 2 ? "flaming_ruby" : (roll < 10 ? "nether_ruby" : (roll < 30 ? "cincinnasite" : null));
-		if (prefix == null)
-		{
-			return;
-		}
-		Item helmet = getItem(prefix + "_helmet");
-		if (helmet != null)
-		{
-			entity.setItemStackToSlot(EntityEquipmentSlot.HEAD, new ItemStack(helmet));
-		}
-	}
-
-	private static Item getItem(String path)
-	{
-		return ForgeRegistries.ITEMS.getValue(new ResourceLocation("betternether", path));
-	}
+	// RetroFuture-only piglin hooks live in BNRetroFutureHooks so this class loads without RetroFuture.
 
 	// ---- Crystal fuel advancement (TileEntityFurnace.update hook) ----
 

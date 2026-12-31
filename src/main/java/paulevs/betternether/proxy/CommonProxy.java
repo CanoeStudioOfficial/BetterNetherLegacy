@@ -44,24 +44,42 @@ public class CommonProxy
 		BlocksRegister.registerOreDictionary();
 		ItemsRegister.register();
 		BuildingBlocksRegister.register();
-		WoodsBlocksRegister.register();
+		boolean retroFuture = paulevs.betternether.BetterNether.hasRetroFuture();
+		if (retroFuture)
+		{
+			WoodsBlocksRegister.register();
+		}
 		DecorBlocksRegister.register();
 		PlantsBlocksRegister.register();
 		QuartzGlassBlocksRegister.register();
 		RoofsBlocksRegister.register();
 		FunctionalBlocksRegister.register();
-		FurnitureBlocksRegister.register();
+		if (retroFuture
+				&& paulevs.betternether.compat.RetroFutureCompat.hasTrailsAndTales()
+				&& paulevs.betternether.compat.RetroFutureCompat.hasTrickyTrials())
+		{
+			FurnitureBlocksRegister.register();
+		}
 		VinesPlantsBlocksRegister.register();
 		StructuresBlocksRegister.register();
-		StalagnateWartBlocksRegister.register();
+		if (retroFuture)
+		{
+			StalagnateWartBlocksRegister.register();
+		}
 		ConfigLoader.loadBiomes();
 		EquipmentRegister.register();
-		BoatsRegister.register();
+		if (retroFuture)
+		{
+			BoatsRegister.register();
+		}
 		EnchantmentsRegister.register();
 		RecipeRegister.register();
 		CraftingRecipesRegister.register();
 		BrewingRecipes.register();
-		ArmorTrimsRegister.register();
+		if (retroFuture)
+		{
+			ArmorTrimsRegister.register();
+		}
 		SoundRegister.register();
 		paulevs.betternether.tab.CreativeTabAssigner.assign();
 		paulevs.betternether.loot.BNLootTables.register();

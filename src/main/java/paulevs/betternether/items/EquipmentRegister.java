@@ -42,9 +42,13 @@ public class EquipmentRegister
 		registerItem(new ItemMedicine("agave_medicine", 40, 2));
 		registerItem(new ItemMedicine("herbal_medicine", 10, 5));
 		registerItem(new BNItemFood("hook_mushroom_cooked", 4, 0.4F, true));
-		registerItem(new ItemBNSmithingTemplate("bowl_upgrade_smithing_template", "bowl_upgrade"));
-		registerItem(new ItemBNSmithingTemplate("cincinnasite_diamond_upgrade_smithing_template", "cincinnasite_diamond_upgrade"));
-		registerItem(new ItemBNSmithingTemplate("flaming_ruby_upgrade_smithing_template", "flaming_ruby_upgrade"));
+		if (paulevs.betternether.compat.RetroFutureCompat.hasCore())
+		{
+			// Smithing templates are a high-version vanilla feature supplied by RetroFuture.
+			registerItem(new ItemBNSmithingTemplate("bowl_upgrade_smithing_template", "bowl_upgrade"));
+			registerItem(new ItemBNSmithingTemplate("cincinnasite_diamond_upgrade_smithing_template", "cincinnasite_diamond_upgrade"));
+			registerItem(new ItemBNSmithingTemplate("flaming_ruby_upgrade_smithing_template", "flaming_ruby_upgrade"));
+		}
 
 		// cincinnasite tools
 		registerItem(new BNItemHoe("cincinnasite_hoe", BNToolMaterials.CINCINNASITE));
@@ -53,8 +57,6 @@ public class EquipmentRegister
 		registerItem(new BNItemSpade("cincinnasite_shovel_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
 		registerItem(new BNItemSword("cincinnasite_sword", BNToolMaterials.CINCINNASITE));
 		registerItem(new BNItemSword("cincinnasite_sword_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
-		registerItem(new BNItemSpear("cincinnasite_spear", BNToolMaterials.CINCINNASITE));
-		registerItem(new BNItemSpear("cincinnasite_spear_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
 		registerItem(new BNItemHammer("cincinnasite_hammer", BNToolMaterials.CINCINNASITE));
 		registerItem(new BNItemHammer("cincinnasite_hammer_diamond", BNToolMaterials.CINCINNASITE_DIAMOND));
 		registerItem(new BNItemExcavator("cincinnasite_excavator", BNToolMaterials.CINCINNASITE));
@@ -67,7 +69,6 @@ public class EquipmentRegister
 		registerItem(new BNItemHoe("nether_ruby_hoe", BNToolMaterials.NETHER_RUBY));
 		registerItem(new BNItemSpade("nether_ruby_shovel", BNToolMaterials.NETHER_RUBY));
 		registerItem(new BNItemSword("nether_ruby_sword", BNToolMaterials.NETHER_RUBY));
-		registerItem(new BNItemSpear("nether_ruby_spear", BNToolMaterials.NETHER_RUBY));
 		registerItem(new BNItemHammer("nether_ruby_hammer", BNToolMaterials.NETHER_RUBY));
 		registerItem(new BNItemExcavator("nether_ruby_excavator", BNToolMaterials.NETHER_RUBY));
 
@@ -77,7 +78,10 @@ public class EquipmentRegister
 		registerItem(new BNItemHoe("flaming_ruby_hoe", BNToolMaterials.FLAMING_RUBY));
 		registerItem(new BNItemSpade("flaming_ruby_shovel", BNToolMaterials.FLAMING_RUBY));
 		registerItem(new BNItemSword("flaming_ruby_sword", BNToolMaterials.FLAMING_RUBY));
-		registerItem(new BNItemSpear("flaming_ruby_spear", BNToolMaterials.FLAMING_RUBY));
+		if (paulevs.betternether.compat.RetroFutureCompat.hasTrickyTrials())
+		{
+			SpearRegister.registerSpears();
+		}
 
 		// armor
 		registerArmor("cincinnasite", BNArmorMaterials.CINCINNASITE, 1);
@@ -143,7 +147,7 @@ public class EquipmentRegister
 		registerItem(new BNItemRecord(name, sound));
 	}
 
-	private static void registerItem(Item item)
+	static void registerItem(Item item)
 	{
 		ForgeRegistries.ITEMS.register(item);
 		RENDERS.add(item);
@@ -171,7 +175,7 @@ public class EquipmentRegister
 	{
 		for (Item item : RENDERS)
 		{
-			if (item instanceof BNItemSpear && item.getRegistryName() != null)
+			if (item != null && "BNItemSpear".equals(item.getClass().getSimpleName()) && item.getRegistryName() != null)
 			{
 				ResourceLocation name = item.getRegistryName();
 				ModelLoader.registerItemVariants(item,
@@ -188,7 +192,7 @@ public class EquipmentRegister
 		IRegistry<ModelResourceLocation, IBakedModel> registry = event.getModelRegistry();
 		for (Item item : RENDERS)
 		{
-			if (item instanceof BNItemSpear && item.getRegistryName() != null)
+			if (item != null && "BNItemSpear".equals(item.getClass().getSimpleName()) && item.getRegistryName() != null)
 			{
 				ResourceLocation name = item.getRegistryName();
 				ModelResourceLocation iconLoc = new ModelResourceLocation(name, "inventory");

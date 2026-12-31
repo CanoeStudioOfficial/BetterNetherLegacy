@@ -25,6 +25,7 @@ public class BiomeRegister
 	//public static List<NetherBiome> usedBiomesList;
 	public static final Map<String, NetherBiome> BIOME_REGISTRY = new HashMap<>();
 	private static final Object2ObjectMap<Biome, List<NetherBiome>> SPAWN_MAP = new Object2ObjectOpenHashMap<>();
+	private static final List<NetherBiome> CLIMATE_BIOMES = new ArrayList<>();
 	public static final NetherBiome BIOME_EMPTY_NETHER = register("empty_nether", new NetherBiome("Empty Nether"));
 	public static final NetherBiome BIOME_GRAVEL_DESERT = register("gravel_desert", new NetherBiomeGravelDesert("Gravel Desert"));
 	public static final NetherBiome BIOME_NETHER_JUNGLE = register("nether_jungle", new NetherBiomeJungle("Nether Jungle"));
@@ -59,6 +60,44 @@ public class BiomeRegister
 	static
 	{
 		configureLegacyBiomes();
+		configureClimates();
+	}
+
+	/**
+	 * 26.3 Nether biome climate targets (temperature, humidity/erosion, third axis)
+	 * used by the RetroFuture Simplex based 3D biome selector.
+	 */
+	private static void configureClimates()
+	{
+		BIOME_GRAVEL_DESERT.configureClimate(-0.1F, 0.1F, 0.2F);
+		BIOME_NETHER_JUNGLE.configureClimate(0.5F, 0.8F, 0.0F);
+		BIOME_WART_FOREST.configureClimate(-0.5F, 0.5F, 0.0F);
+		BIOME_WART_FOREST_EDGE.configureClimate(-0.5F, 0.45F, 0.0F);
+		BIOME_GRASSLANDS.configureClimate(0.0F, 0.7F, 0.0F);
+		BIOME_MUSHROOM_FOREST.configureClimate(0.0F, 0.7F, 0.0F);
+		BIOME_MUSHROOM_FOREST_EDGE.configureClimate(0.0F, 0.7F, 0.1F);
+		BIOME_BONE_REEF.configureClimate(-0.01F, -0.05F, 0.0F);
+		BIOME_POOR_GRASSLANDS.configureClimate(0.0F, 0.3F, 0.0F);
+
+		BIOME_CRIMSON_GLOWING_WOODS.configureClimate(0.4F, -0.05F, 0.0F);
+		BIOME_CRIMSON_PINEWOOD.configureClimate(0.35F, 0.1F, 0.0F);
+		BIOME_FLOODED_DELTAS.configureClimate(-0.3F, -0.01F, 0.175F);
+		BIOME_GLOOMWOOD.configureClimate(-0.25F, -0.35F, 0.0F);
+		BIOME_MAGMA_LAND.configureClimate(0.8F, -0.7F, 0.0F);
+		BIOME_NETHER_GRASSLANDS.configureClimate(0.0F, 0.7F, 0.0F);
+		BIOME_NETHER_MUSHROOM_FOREST.configureClimate(0.0F, 0.7F, 0.0F);
+		BIOME_NETHER_MUSHROOM_FOREST_EDGE.configureClimate(0.0F, 0.7F, 0.1F);
+		BIOME_NETHER_SWAMPLAND.configureClimate(0.1F, 0.8F, 0.1F);
+		BIOME_NETHER_SWAMPLAND_TERRACES.configureClimate(0.08F, 0.85F, 0.1F);
+		BIOME_OLD_FUNGIWOODS.configureClimate(0.0F, 0.65F, 0.0F);
+		BIOME_OLD_SWAMPLAND.configureClimate(0.1F, 0.75F, 0.1F);
+		BIOME_OLD_WARPED_WOODS.configureClimate(0.0F, 0.55F, 0.375F);
+		BIOME_POOR_NETHER_GRASSLANDS.configureClimate(0.0F, 0.3F, 0.0F);
+		BIOME_SOUL_PLAIN.configureClimate(0.01F, -0.5F, 0.0F);
+		BIOME_SULFURIC_BONE_REEF.configureClimate(0.0F, 0.6F, 0.37F);
+		BIOME_UPSIDE_DOWN_FOREST.configureClimate(0.45F, 0.8F, 0.125F);
+		BIOME_UPSIDE_DOWN_FOREST.configureVertical(true);
+		BIOME_UPSIDE_DOWN_FOREST_CLEARED.configureClimate(0.45F, 0.3F, 0.125F);
 	}
 
 	private static void configureLegacyBiomes()
@@ -162,6 +201,7 @@ public class BiomeRegister
 		useSubBiome(BIOME_POOR_NETHER_GRASSLANDS, BIOME_NETHER_GRASSLANDS);
 		useSubBiome(BIOME_SULFURIC_BONE_REEF, BIOME_BONE_REEF);
 		useSubBiome(BIOME_UPSIDE_DOWN_FOREST_CLEARED, BIOME_UPSIDE_DOWN_FOREST);
+		buildClimateBiomes();
 		registerBiomeTags();
 		/*biomeCount = biomes.size();
 		usedBiomesList = biomes;
@@ -344,17 +384,14 @@ public class BiomeRegister
 		}
 		if (!all.isEmpty())
 		{
-			com.canoestudio.retrofuturecore.tag.Tags.add(
-					com.canoestudio.retrofuturecore.tag.TagRegistry.BIOME,
+			paulevs.betternether.compat.RetroFutureCompat.addBiomeTag(
 					"minecraft:is_nether", all.toArray(new String[all.size()]));
-			com.canoestudio.retrofuturecore.tag.Tags.add(
-					com.canoestudio.retrofuturecore.tag.TagRegistry.BIOME,
+			paulevs.betternether.compat.RetroFutureCompat.addBiomeTag(
 					"betternether:nether_biomes", all.toArray(new String[all.size()]));
 		}
 		for (Map.Entry<String, List<String>> tag : tags.entrySet())
 		{
-			com.canoestudio.retrofuturecore.tag.Tags.add(
-					com.canoestudio.retrofuturecore.tag.TagRegistry.BIOME,
+			paulevs.betternether.compat.RetroFutureCompat.addBiomeTag(
 					tag.getKey(), tag.getValue().toArray(new String[tag.getValue().size()]));
 		}
 	}
@@ -482,6 +519,41 @@ public class BiomeRegister
 	
 	public static List<NetherBiome> getBiomesForMCBiome(Biome biome) {
 		return SPAWN_MAP.get(biome);
+	}
+
+	private static void buildClimateBiomes()
+	{
+		CLIMATE_BIOMES.clear();
+		for (NetherBiome biome : BIOME_REGISTRY.values())
+		{
+			if (biome == BIOME_EMPTY_NETHER || biome.isEdge() || !ConfigLoader.mustInitBiome(biome))
+			{
+				continue;
+			}
+			// Legacy duplicates are only used when the 26.3 biome is disabled in config.
+			if (biome == BIOME_GRASSLANDS && ConfigLoader.mustInitBiome(BIOME_NETHER_GRASSLANDS))
+			{
+				continue;
+			}
+			if (biome == BIOME_MUSHROOM_FOREST && ConfigLoader.mustInitBiome(BIOME_NETHER_MUSHROOM_FOREST))
+			{
+				continue;
+			}
+			if (biome == BIOME_MUSHROOM_FOREST_EDGE && ConfigLoader.mustInitBiome(BIOME_NETHER_MUSHROOM_FOREST_EDGE))
+			{
+				continue;
+			}
+			if (biome == BIOME_POOR_GRASSLANDS && ConfigLoader.mustInitBiome(BIOME_POOR_NETHER_GRASSLANDS))
+			{
+				continue;
+			}
+			CLIMATE_BIOMES.add(biome);
+		}
+	}
+
+	public static List<NetherBiome> getClimateBiomes()
+	{
+		return CLIMATE_BIOMES;
 	}
 	
 	/*public static NetherBiome getBiomeID(int id)

@@ -23,6 +23,7 @@ import paulevs.betternether.blocks.FunctionalBlocksRegister;
 import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.noise.OpenSimplexNoise;
+import paulevs.betternether.biomes.NetherBiome;
 
 /**
  * High-version lava pits, magma blobs, flooded pits, lava swamps/terraces and the
@@ -293,7 +294,8 @@ public final class LavaFeatures
 		int centerX = (lakeChunkX << 4) + 8;
 		int centerZ = (lakeChunkZ << 4) + 8;
 		// Only generate in the Gloomwood
-		if (!"Gloomwood".equals(BNWorldGenerator.getBiome(world, new BlockPos(centerX, 64, centerZ)).getName()))
+		NetherBiome lakeBiome = BNWorldGenerator.getBiome(world, new BlockPos(centerX, 64, centerZ));
+		if (lakeBiome == null || !"Gloomwood".equals(lakeBiome.getName()))
 		{
 			return INVALID_LAKE;
 		}

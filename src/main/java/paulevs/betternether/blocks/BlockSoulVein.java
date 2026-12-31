@@ -87,8 +87,7 @@ public class BlockSoulVein extends Block implements IGrowable
 	{
 		IBlockState belowState = world.getBlockState(pos.down());
 		Block below = belowState.getBlock();
-		return com.canoestudio.retrofuturecore.tag.Tags.block("betternether:nether_sand").contains(belowState)
-				|| below == Blocks.SOUL_SAND || below == FunctionalBlocksRegister.VEINED_SAND || below == FunctionalBlocksRegister.BLEACHED_GLOOMSCULK;
+		return below == Blocks.SOUL_SAND || below == FunctionalBlocksRegister.VEINED_SAND || below == FunctionalBlocksRegister.BLEACHED_GLOOMSCULK;
 	}
 
 	@Override

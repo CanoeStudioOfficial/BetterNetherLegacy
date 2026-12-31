@@ -79,7 +79,8 @@ public class BuildingStructureProcessor implements ITemplateProcessor
 			return setState(palette.getFoundationBlock(state), info);
 		}
 		else if (name.contains("plank") || name.contains("reed") || name.endsWith("_planks")
-				|| com.canoestudio.retrofuturecore.tag.Tags.block("minecraft:planks").contains(state))
+				|| block instanceof net.minecraft.block.BlockPlanks
+				|| (block.getRegistryName() != null && block.getRegistryName().getPath().contains("planks")))
 		{
 			if (block instanceof BlockStairs)
 			{

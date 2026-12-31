@@ -1,7 +1,11 @@
 package paulevs.betternether.world;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Random;
 
+import paulevs.betternether.noise.SimplexNoise;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.WeightedRandom;
@@ -42,6 +46,17 @@ public class BNWorldGenerator
 	private static double biomeSizeY;
 	private static double subBiomeSize;
 
+	// RetroFuture 3D climate simulation (26.3 WoVer 3D biome data approximation)
+	private static SimplexNoise climateNoiseX;
+	private static SimplexNoise climateNoiseY;
+	private static SimplexNoise climateNoiseZ;
+	private static long climateSeed = Long.MIN_VALUE;
+	private static long climateCacheSalt = 0L;
+	private static double climateScaleXZ = 0.0025D;
+	private static double climateScaleY = 0.005D;
+	private static final ThreadLocal<HashMap<Long, NetherBiome>> BIOME_CACHE =
+			ThreadLocal.<HashMap<Long, NetherBiome>>withInitial(HashMap::new);
+
 	private static CityStructureManager cityManager;
 
 	private static final int SURFACE_MIN_Y = 5;
@@ -53,6 +68,9 @@ public class BNWorldGenerator
 		noise3d = new WorleyNoiseIDDistorted3D(seed, Integer.MAX_VALUE);
 		subbiomesNoise = new WorleyNoiseIDDistorted3D(~seed, 256);
 		dither = new Dither(seed);
+		initClimateNoise(seed);
+		climateCacheSalt = ((long) System.identityHashCode(world) << 32) ^ System.nanoTime();
+		BIOME_CACHE.get().clear();
 		if (ConfigLoader.hasCities())
 		{
 			cityManager = new CityStructureManager(seed);
@@ -166,13 +184,130 @@ public class BNWorldGenerator
 				centerID != getBiome(world, x, y, z - distance));
 	}
 
+	private static void initClimateNoise(long seed)
+	{
+		if (climateSeed != seed)
+		{
+			Random random = new Random(seed);
+			climateNoiseX = new SimplexNoise(new Random(random.nextLong()));
+			climateNoiseY = new SimplexNoise(new Random(random.nextLong()));
+			climateNoiseZ = new SimplexNoise(new Random(random.nextLong()));
+			climateSeed = seed;
+		}
+	}
+
 	private static NetherBiome getBiome(World world, int x, int y, int z)
 	{
+		if (climateNoiseX != null && !BiomeRegister.getClimateBiomes().isEmpty())
+		{
+			HashMap<Long, NetherBiome> cache = BIOME_CACHE.get();
+			long key = climateKey(x, y, z);
+			NetherBiome cached = cache.get(key);
+			if (cached != null)
+			{
+				return cached;
+			}
+			NetherBiome selected = selectClimateBiome(world, x, y, z);
+			if (selected != null)
+			{
+				if (cache.size() > 8192)
+				{
+					cache.clear();
+				}
+				cache.put(key, selected);
+				return selected;
+			}
+		}
+		// Legacy fallback (used only before the climate table is initialized).
+		if (dither == null || noise3d == null)
+		{
+			return null;
+		}
 		double px = (double) dither.ditherX(x, y, z) * biomeSizeXZ;
 		double py = (double) dither.ditherY(x, y, z) * biomeSizeY;
 		double pz = (double) dither.ditherZ(x, y, z) * biomeSizeXZ;
-		Biome biome = world.getBiome(new BlockPos(x, y, z));
-		return WeightedRandom.getRandomItem(new Random(noise3d.GetValue(px, py, pz)), BiomeRegister.getBiomesForMCBiome(biome));
+		List<NetherBiome> fallback = BiomeRegister.getClimateBiomes();
+		if (fallback == null || fallback.isEmpty())
+		{
+			return null;
+		}
+		return WeightedRandom.getRandomItem(new Random(noise3d.GetValue(px, py, pz)), fallback);
+	}
+
+	private static long climateKey(int x, int y, int z)
+	{
+		return ((((long) (x >> 2) & 0x3FFFFFFL) << 36)
+				| (((long) (z >> 2) & 0x3FFFFFFL) << 10)
+				| (((long) (y >> 2) & 0xFFL) << 2)) ^ climateCacheSalt;
+	}
+
+	/**
+	 * Simulates 26.3's 3D nether biome climate placement with RetroFuture's
+	 * 3D Simplex noise. Each biome stores its 26.3 climate target and is picked
+	 * by the nearest 3D climate point; equal targets share their cell by config weight.
+	 */
+	private static NetherBiome selectClimateBiome(World world, int x, int y, int z)
+	{
+		List<NetherBiome> candidates = BiomeRegister.getClimateBiomes();
+		float cx = climateNoiseX.get(x * climateScaleXZ, y * climateScaleY, z * climateScaleXZ) * 1.5F;
+		float cy = climateNoiseY.get(x * climateScaleXZ, y * climateScaleY, z * climateScaleXZ) * 1.5F;
+		float cz = climateNoiseZ.get(x * climateScaleXZ, y * climateScaleY, z * climateScaleXZ) * 1.5F;
+		cx = Math.max(-1.0F, Math.min(1.0F, cx));
+		cy = Math.max(-1.0F, Math.min(1.0F, cy));
+		cz = Math.max(-1.0F, Math.min(1.0F, cz));
+
+		double bestScore = Double.MAX_VALUE;
+		List<NetherBiome> ties = new ArrayList<NetherBiome>();
+		for (int i = 0; i < candidates.size(); i++)
+		{
+			NetherBiome biome = candidates.get(i);
+			double dx = cx - biome.getClimateX();
+			double dy = cy - biome.getClimateY();
+			double dz = cz - biome.getClimateZ();
+			if (biome.isVertical())
+			{
+				dy *= 0.6D;
+			}
+			double score = dx * dx + dy * dy + dz * dz;
+			if (score < bestScore - 1.0E-7D)
+			{
+				bestScore = score;
+				ties.clear();
+				ties.add(biome);
+			}
+			else if (score <= bestScore + 1.0E-7D)
+			{
+				ties.add(biome);
+			}
+		}
+		if (ties.isEmpty())
+		{
+			return null;
+		}
+		if (ties.size() == 1)
+		{
+			return ties.get(0);
+		}
+		int totalWeight = 0;
+		for (int i = 0; i < ties.size(); i++)
+		{
+			totalWeight += Math.max(1, ties.get(i).itemWeight);
+		}
+		long seed = (long) x * 341873128712L ^ (long) y * 132897987541L ^ (long) z * 42317861L;
+		if (world != null)
+		{
+			seed ^= world.getSeed();
+		}
+		int roll = new Random(seed).nextInt(totalWeight);
+		for (int i = 0; i < ties.size(); i++)
+		{
+			roll -= Math.max(1, ties.get(i).itemWeight);
+			if (roll < 0)
+			{
+				return ties.get(i);
+			}
+		}
+		return ties.get(0);
 	}
 
 	public static void updateGenSettings()
@@ -180,6 +315,8 @@ public class BNWorldGenerator
 		biomeSizeXZ = 1.0 / (double) ConfigLoader.getBiomeSizeXZ();
 		biomeSizeY = 1.0 / (double) ConfigLoader.getBiomeSizeY();
 		subBiomeSize = biomeSizeXZ * 3;
+		climateScaleXZ = 0.0025D * (100.0D / Math.max(1, ConfigLoader.getBiomeSizeXZ()));
+		climateScaleY = 0.005D * (32.0D / Math.max(1, ConfigLoader.getBiomeSizeY()));
 	}
 
 	public static void setPlantDensity(float density)
@@ -202,19 +339,12 @@ public class BNWorldGenerator
 
 	public static NetherBiome getBiome(World world, BlockPos pos)
 	{
-		// With Nether API installed the registered MC biome already contains the
-		// exact BetterNether biome (including sub-biomes and edge biomes).
-		Biome mcBiome = world.getBiome(pos);
-		NetherBiome direct = NetherAPIBiomes.getNetherBiome(mcBiome);
-		if (direct != null)
-		{
-			return direct;
-		}
 		NetherBiome biome = getBiome(world, pos.getX(), pos.getY(), pos.getZ());
-		if (isEdge(world, biome, pos.getX(), pos.getY(), pos.getZ(), biome.getEdgeSize()))
+		if (biome != null
+				&& isEdge(world, biome, pos.getX(), pos.getY(), pos.getZ(), biome.getEdgeSize()))
+		{
 			biome = biome.getEdge();
-		else
-			biome = biome.getSubBiome(pos.getX(), pos.getY(), pos.getZ());
+		}
 		return biome;
 	}
 

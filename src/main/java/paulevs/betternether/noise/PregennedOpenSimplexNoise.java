@@ -18,10 +18,7 @@ public class PregennedOpenSimplexNoise {
 		}
 	}
 
-	/**
-	 * 使用 RetroFutureCore 的噪声采样器（Simplex / Perlin）。
-	 */
-	public PregennedOpenSimplexNoise(int xSize, int ySize, com.canoestudio.retrofuturecore.worldgen.pack.noise.Noise noiseGen) {
+	public PregennedOpenSimplexNoise(int xSize, int ySize, SimplexNoise noiseGen) {
 		xArrSize = (xSize >> 3) + 1;
 		yArrSize = (ySize >> 3) + 1;
 		noise = new double[(xArrSize + 1) * yArrSize + 1];

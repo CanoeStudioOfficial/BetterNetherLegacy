@@ -183,8 +183,8 @@ public class OldWillowTree
 
 	protected boolean isStructure(IBlockState state)
 	{
-		WoodsBlocksRegister.WoodBundle bundle = TreeFeatureSupport.wood("rubeus");
-		return bundle != null && bundle.log != null && state.getBlock() == bundle.log;
+		Block rubeusLog = TreeFeatureSupport.block("rubeus_log");
+		return rubeusLog != net.minecraft.init.Blocks.AIR && state.getBlock() == rubeusLog;
 	}
 
 	protected boolean isGround(IBlockState state)

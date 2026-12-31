@@ -15,7 +15,7 @@ import paulevs.betternether.tab.BNCreativeTab;
 		name = BetterNether.NAME,
 		version = BetterNether.VERSION,
 		guiFactory = "paulevs.betternether.config.BNGuiFactory",
-		dependencies = "required-after:retrofuturecore;required-after:retrofuturenetherupdate;required-after:retrofuturethewildupdate;required-after:retrofuturevillageandpillage;required-after:retrofuturetrailsandtales;required-after:retrofuturelushcave;required-after:retrofuturetrickytrials"
+		dependencies = "after:retrofuturecore;after:retrofuturenetherupdate;after:retrofuturethewildupdate;after:retrofuturevillageandpillage;after:retrofuturetrailsandtales;after:retrofuturelushcave;after:retrofuturetrickytrials"
 )
 public class BetterNether
 {
@@ -53,5 +53,15 @@ public class BetterNether
 	public static Object getMod()
 	{
 		return mod;
+	}
+
+	public static boolean hasRetroFuture()
+	{
+		return paulevs.betternether.compat.RetroFutureCompat.hasCore();
+	}
+
+	public static boolean hasRetroFutureModule(String modid)
+	{
+		return paulevs.betternether.compat.RetroFutureCompat.isModLoaded(modid);
 	}
 }

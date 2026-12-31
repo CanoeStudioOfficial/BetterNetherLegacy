@@ -156,7 +156,8 @@ public class BlockNeonEquisetum extends Block implements IGrowable
 		IBlockState above = world.getBlockState(up);
 		if (above.getBlock() == this
 				|| above.isSideSolid(world, up, EnumFacing.DOWN)
-				|| com.canoestudio.retrofuturecore.tag.Tags.block("minecraft:leaves").contains(above))
+				|| above.getMaterial() == Material.LEAVES
+				|| above.getBlock() instanceof net.minecraft.block.BlockLeaves)
 		{
 			return true;
 		}

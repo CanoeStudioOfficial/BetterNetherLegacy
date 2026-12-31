@@ -2,8 +2,6 @@ package paulevs.betternether.blocks;
 
 import java.util.Random;
 
-import com.canoestudio.retrofuturelushcave.copper.BlockLightningRod;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
@@ -61,19 +59,10 @@ public class BlockBNObsidian extends Block
 		{
 			BlockPos rodPos = pos.offset(facing);
 			IBlockState rodState = worldIn.getBlockState(rodPos);
-			if (rodState.getBlock() instanceof BlockLightningRod)
+			if (paulevs.betternether.compat.RetroFutureCompat.isPoweredLightningRod(rodState))
 			{
-				try
-				{
-					if (rodState.getValue(BlockLightningRod.POWERED))
-					{
-						convertByLightning(worldIn, pos, this.transformsTo);
-						return;
-					}
-				}
-				catch (Exception ignored)
-				{
-				}
+				convertByLightning(worldIn, pos, this.transformsTo);
+				return;
 			}
 		}
 	}

@@ -41,6 +41,10 @@ public class NetherBiome extends WeightedRandom.Item
 	protected boolean hasNetherCity = true;
 	protected float cityWeight = 1F;
 	protected float terrainHeight = 0.1F;
+	protected float climateX = 0.0F;
+	protected float climateY = 0.0F;
+	protected float climateZ = 0.0F;
+	protected boolean vertical = false;
 	protected final Set<String> extraFeatures = new HashSet<String>();
 	protected int baseDefaultWeight = 1;
 	
@@ -137,6 +141,38 @@ public class NetherBiome extends WeightedRandom.Item
 	public float getTerrainHeight()
 	{
 		return terrainHeight;
+	}
+
+	public void configureClimate(float x, float y, float z)
+	{
+		this.climateX = x;
+		this.climateY = y;
+		this.climateZ = z;
+	}
+
+	public void configureVertical(boolean vertical)
+	{
+		this.vertical = vertical;
+	}
+
+	public float getClimateX()
+	{
+		return climateX;
+	}
+
+	public float getClimateY()
+	{
+		return climateY;
+	}
+
+	public float getClimateZ()
+	{
+		return climateZ;
+	}
+
+	public boolean isVertical()
+	{
+		return vertical;
 	}
 
 	public boolean hasExtraFeature(String id)

@@ -1,6 +1,6 @@
 package paulevs.betternether.tree.math;
 
-import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
+import paulevs.betternether.noise.SimplexNoise;
 
 /**
  * Surface-perturbation fields for {@link Volume#displace(Volume.Displacement)}.
@@ -24,7 +24,7 @@ public final class Crackle {
      * @param scale     feature size - larger values give finer detail
      */
     public static Volume.Displacement bark(long seed, float amplitude, float scale) {
-        final Simplex noise = new Simplex(new java.util.Random(seed));
+        final SimplexNoise noise = new SimplexNoise(new java.util.Random(seed));
         return (x, y, z) -> {
             // 1 - |n| turns the smooth field into ridges; the vertical axis is sampled at a third of the
             // horizontal rate so the creases run *along* the trunk like real bark rather than banding it.
@@ -37,7 +37,7 @@ public final class Crackle {
      * A soft, isotropic wobble - for canopy hems, where the goal is "torn" rather than "fissured".
      */
     public static Volume.Displacement wobble(long seed, float amplitude, float scale) {
-        final Simplex noise = new Simplex(new java.util.Random(seed));
+        final SimplexNoise noise = new SimplexNoise(new java.util.Random(seed));
         return (x, y, z) -> amplitude * (float) noise.get(x * scale, y * scale, z * scale);
     }
 }

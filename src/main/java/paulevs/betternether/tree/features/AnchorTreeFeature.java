@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
+import paulevs.betternether.noise.SimplexNoise;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -29,8 +29,7 @@ import paulevs.betternether.world.BNWorldGenerator;
  */
 public class AnchorTreeFeature
 {
-	/** 高层 OpenSimplexNoise(2145)，移植端使用 RetroFuture 的 Simplex。 */
-	protected static final Simplex NOISE = new Simplex(new Random(2145L));
+	protected static final SimplexNoise NOISE = new SimplexNoise(new Random(2145L));
 	public static final Block[] wallPlants = new Block[] {
 			PlantsBlocksRegister.JUNGLE_MOSS,
 			PlantsBlocksRegister.JUNGLE_MOSS,

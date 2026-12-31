@@ -172,7 +172,7 @@ public class AdvancementEvents
 		}
 		for (BlockPos rod : BlockPos.getAllInBox(strike.add(-3, -3, -3), strike.add(3, 3, 3)))
 		{
-			if (!(world.getBlockState(rod).getBlock() instanceof com.canoestudio.retrofuturelushcave.copper.BlockLightningRod))
+			if (!paulevs.betternether.compat.RetroFutureCompat.isLightningRod(world.getBlockState(rod).getBlock()))
 			{
 				continue;
 			}

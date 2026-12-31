@@ -11,7 +11,7 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import paulevs.betternether.config.ConfigLoader;
-import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
+import paulevs.betternether.noise.SimplexNoise;
 
 /**
  * Configurable biome used to port BetterNether 26.3 biomes.
@@ -19,8 +19,7 @@ import com.canoestudio.retrofuturecore.worldgen.pack.noise.Simplex;
  */
 public class ConfigurableNetherBiome extends NetherBiome
 {
-	// 使用 RetroFutureCore 的 Simplex 噪声
-	private static final Simplex SURFACE_NOISE = new Simplex(new java.util.Random(1337L));
+	private static final SimplexNoise SURFACE_NOISE = new SimplexNoise(new java.util.Random(1337L));
 
 	private final IBlockState surface;
 	private IBlockState secondarySurface;

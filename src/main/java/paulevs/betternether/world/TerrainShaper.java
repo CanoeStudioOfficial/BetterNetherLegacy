@@ -40,7 +40,7 @@ public final class TerrainShaper
 		int baseZ = cz << 4;
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		NetherBiome chunkBiome = BNWorldGenerator.getBiome(world, new BlockPos(baseX + 8, 64, baseZ + 8));
-		double amplitude = 1.5D + chunkBiome.getTerrainHeight() * 10D;
+		double amplitude = chunkBiome == null ? 1.5D : 1.5D + chunkBiome.getTerrainHeight() * 10D;
 
 		for (int x = 0; x < 16; x++)
 		{

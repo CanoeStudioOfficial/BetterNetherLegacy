@@ -15,7 +15,6 @@ import net.minecraft.world.World;
 import paulevs.betternether.blocks.BlockBHGiantLucis;
 import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
-import paulevs.betternether.blocks.WoodsBlocksRegister;
 import paulevs.betternether.structures.StructureNBT;
 import paulevs.betternether.tree.features.AnchorTreeBranchFeature;
 import paulevs.betternether.tree.features.AnchorTreeFeature;

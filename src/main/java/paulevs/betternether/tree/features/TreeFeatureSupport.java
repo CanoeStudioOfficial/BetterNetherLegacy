@@ -18,7 +18,6 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import paulevs.betternether.blocks.BlockBHLeaves;
 import paulevs.betternether.blocks.BlocksRegister;
-import paulevs.betternether.blocks.WoodsBlocksRegister;
 
 /**
  * Shared 1.12.2 support used by the exact tree feature ports.
@@ -54,21 +53,45 @@ public final class TreeFeatureSupport
 		return block(name).getDefaultState();
 	}
 
-	public static WoodsBlocksRegister.WoodBundle wood(String name)
-	{
-		return WoodsBlocksRegister.WOODS.get(name);
-	}
-
 	public static IBlockState log(String woodName)
 	{
-		WoodsBlocksRegister.WoodBundle bundle = wood(woodName);
-		return bundle != null && bundle.log != null ? bundle.log.getDefaultState() : Blocks.NETHER_BRICK.getDefaultState();
+		Block log = block(woodName + "_log");
+		return log != Blocks.AIR ? log.getDefaultState() : Blocks.NETHER_BRICK.getDefaultState();
 	}
 
 	public static IBlockState bark(String woodName)
 	{
-		WoodsBlocksRegister.WoodBundle bundle = wood(woodName);
-		return bundle != null && bundle.bark != null ? bundle.bark.getDefaultState() : log(woodName);
+		Block bark = block(woodName + "_bark");
+		return bark != Blocks.AIR ? bark.getDefaultState() : log(woodName);
+	}
+
+	private static IBlockState withTripleShape(Block block, String shapeName)
+	{
+		if (block == null || block == Blocks.AIR)
+		{
+			return Blocks.AIR.getDefaultState();
+		}
+		IBlockState state = block.getDefaultState();
+		for (net.minecraft.block.properties.IProperty<?> property : state.getPropertyKeys())
+		{
+			if ("shape".equals(property.getName()) && property.getValueClass().isEnum())
+			{
+				Object[] values = property.getValueClass().getEnumConstants();
+				if (values != null)
+				{
+					for (Object value : values)
+					{
+						if (value instanceof Enum && ((Enum<?>) value).name().equalsIgnoreCase(shapeName))
+						{
+							@SuppressWarnings({"unchecked", "rawtypes"})
+							IBlockState result = state.withProperty((net.minecraft.block.properties.IProperty) property, (Comparable) value);
+							return result;
+						}
+					}
+				}
+			}
+		}
+		return state;
 	}
 
 	public static IBlockState willowTrunk(paulevs.betternether.blocks.BlockGloomwispVine.TripleShape shape)
@@ -84,9 +107,9 @@ public final class TreeFeatureSupport
 	public static IBlockState rubeusLog(paulevs.betternether.blocks.BlockGloomwispVine.TripleShape shape)
 	{
 		Block b = block("rubeus_log");
-		if (b instanceof paulevs.betternether.blocks.BlockRubeusLog)
+		if (b != Blocks.AIR)
 		{
-			return b.getDefaultState().withProperty(paulevs.betternether.blocks.BlockRubeusLog.SHAPE, shape);
+			return withTripleShape(b, shape.getName());
 		}
 		return log("rubeus");
 	}
@@ -94,9 +117,9 @@ public final class TreeFeatureSupport
 	public static IBlockState rubeusBark(paulevs.betternether.blocks.BlockGloomwispVine.TripleShape shape)
 	{
 		Block b = block("rubeus_bark");
-		if (b instanceof paulevs.betternether.blocks.BlockRubeusLog)
+		if (b != Blocks.AIR)
 		{
-			return b.getDefaultState().withProperty(paulevs.betternether.blocks.BlockRubeusLog.SHAPE, shape);
+			return withTripleShape(b, shape.getName());
 		}
 		return bark("rubeus");
 	}

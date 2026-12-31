@@ -15,10 +15,6 @@ public final class BNCorePlugin implements IFMLLoadingPlugin
 	@Override
 	public String[] getASMTransformerClass()
 	{
-		if (BNCorePlugin.class.getClassLoader().getResource(ASM_UTIL_RESOURCE) == null)
-		{
-			return new String[0];
-		}
 		return new String[] { "paulevs.betternether.asm.BNTransformer" };
 	}
 

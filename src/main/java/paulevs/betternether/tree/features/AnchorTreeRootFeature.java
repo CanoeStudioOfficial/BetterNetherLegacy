@@ -365,8 +365,9 @@ public class AnchorTreeRootFeature
 
 	private static boolean isAnchorTreeLog(Block block)
 	{
-		WoodsBlocksRegister.WoodBundle bundle = TreeFeatureSupport.wood("anchor_tree");
-		return bundle != null && (block == bundle.log || block == bundle.bark);
+		Block log = TreeFeatureSupport.block("anchor_tree_log");
+		Block bark = TreeFeatureSupport.block("anchor_tree_bark");
+		return block != net.minecraft.init.Blocks.AIR && (block == log || block == bark);
 	}
 
 	private static double lerp(double delta, double start, double end)
