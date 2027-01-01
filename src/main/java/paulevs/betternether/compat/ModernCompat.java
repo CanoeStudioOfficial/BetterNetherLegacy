@@ -3,65 +3,217 @@ package paulevs.betternether.compat;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.google.gson.JsonObject;
+
 import net.minecraft.block.Block;
+import net.minecraft.block.material.MapColor;
+import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.Loader;
+import net.minecraft.world.World;
+import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.IForgeRegistryEntry;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+import paulevs.betternether.BetterNether;
 
 /**
- * 高版本内容回填模组兼容层。
+ * RetroFuture 2.0 兼容层（统一 modid/命名空间 {@code retrofuturecore}）。
  * <p>
- * RetroFuture（retrofuture* 命名空间）与 Farmer's Future Delight（farmers_future_delight）
- * 提供的高版本方块/物品高度重合，玩家只能二选一安装。这里提供统一的解析入口：
- * 先使用原 id（若已注册），然后优先 RetroFuture 各模块命名空间，最后回退到
- * Farmer's Future Delight 命名空间。找不到时返回 null，由调用方决定降级方块。
+ * 提供高版本内容回填的统一解析入口：先使用原 id（若已注册），然后通过
+ * {@code retrofuturecore} 命名空间解析；找不到时返回 null，由调用方降级。
  */
 public final class ModernCompat
 {
-	public static final String FFD_MODID = "farmers_future_delight";
-	public static final String FFD_NAMESPACE = "farmers_future_delight";
-	private static final String[] RF_NAMESPACES = new String[] {
-			"retrofuturecore",
-			"retrofuturenetherupdate",
-			"retrofuturethewildupdate",
-			"retrofuturelushcave",
-			"retrofuturevillageandpillage",
-			"retrofuturetrailsandtales",
-			"retrofuturetrickytrials"
-	};
-
 	private static final Map<String, Block> BLOCK_CACHE = new ConcurrentHashMap<String, Block>();
 	private static final Map<String, Item> ITEM_CACHE = new ConcurrentHashMap<String, Item>();
 
 	private ModernCompat() {}
 
-	public static boolean isFarmerFutureDelight()
-	{
-		try
-		{
-			return Loader.isModLoaded(FFD_MODID);
-		}
-		catch (Throwable ignored)
-		{
-			return false;
-		}
-	}
-
 	/**
-	 * RetroFuture 或 Farmer's Future Delight 至少有一个可用。
+	 * RetroFuture 是否可用。
 	 */
 	public static boolean hasModernProvider()
 	{
-		return RetroFutureCompat.hasCore() || isFarmerFutureDelight();
+		return RetroFutureCompat.hasCore();
 	}
 
 	public static boolean hasFurnitureProvider()
 	{
-		return isFarmerFutureDelight()
-				|| (RetroFutureCompat.hasTrailsAndTales() && RetroFutureCompat.hasTrickyTrials());
+		// 自身家具总可注册；RF 流关闭或对应能力不支持时会使用 BN 自有实现兜底。
+		return hasModernProvider();
+	}
+
+	public static ModernProvider getProvider()
+	{
+		return RetroFutureCompat.hasCore() ? RetroFutureProvider.INSTANCE : null;
+	}
+
+	private static ModernProvider generalProvider()
+	{
+		return getProvider();
+	}
+
+	public static CompatSignSet registerWoodSigns(String wood, String name, String wallName,
+			MapColor planksColor, MapColor barkColor)
+	{
+		ModernProvider provider = generalProvider();
+		return provider == null ? null : provider.registerWoodSigns(wood, name, wallName, planksColor, barkColor);
+	}
+
+	public static CompatSignSet registerHangingSigns(String wood, String name, String wallName)
+	{
+		ModernProvider provider = generalProvider();
+		return provider == null ? null : provider.registerHangingSigns(wood, name, wallName);
+	}
+
+	public static <T extends IForgeRegistryEntry<T>> RegistryEvent.Register<T> registerEvent(IForgeRegistry<T> registry)
+	{
+		// Forge 1.12 accepts direct registration during preInit; RetroFuture's public APIs expose
+		// RegistryEvent.Register based helpers, so wrap the registry for those calls.
+		return new RegistryEvent.Register<T>(new ResourceLocation(BetterNether.MODID, "compat"), registry);
+	}
+
+	public static CompatBlockItem registerChiseledBookshelf(String name)
+	{
+		if (RetroFutureCompat.hasCore() && RetroFutureProvider.INSTANCE.supportsChiseledBookshelf())
+		{
+			return RetroFutureProvider.INSTANCE.registerChiseledBookshelf(name);
+		}
+		return null;
+	}
+
+	public static CompatBlockItem registerShelf(String name, String wood, MapColor color)
+	{
+		if (RetroFutureCompat.hasCore() && RetroFutureProvider.INSTANCE.supportsShelf())
+		{
+			return RetroFutureProvider.INSTANCE.registerShelf(name, wood, color);
+		}
+		return null;
+	}
+
+	public static void registerSpears()
+	{
+		if (RetroFutureCompat.hasCore() && RetroFutureProvider.INSTANCE.supportsSpears())
+		{
+			RetroFutureProvider.INSTANCE.registerSpears();
+		}
+	}
+
+	public static void registerBoats()
+	{
+		ModernProvider provider = generalProvider();
+		if (provider != null)
+		{
+			provider.registerBoats();
+		}
+	}
+
+	public static void registerBoatRender()
+	{
+		ModernProvider provider = generalProvider();
+		if (provider != null)
+		{
+			provider.registerBoatRender();
+		}
+	}
+
+	public static void registerArmorTrims()
+	{
+		ModernProvider provider = generalProvider();
+		if (provider != null)
+		{
+			provider.registerArmorTrims();
+		}
+	}
+
+	public static void registerLoot()
+	{
+		ModernProvider provider = generalProvider();
+		if (provider != null)
+		{
+			provider.registerLoot();
+		}
+	}
+
+	public static JsonObject getLootTableJson(String id)
+	{
+		ModernProvider provider = generalProvider();
+		return provider == null ? null : provider.getLootTableJson(id);
+	}
+
+	public static boolean isLightningRod(Block block)
+	{
+		if (block == null)
+		{
+			return false;
+		}
+		return RetroFutureCompat.hasCore() && RetroFutureProvider.INSTANCE.isLightningRod(block);
+	}
+
+	public static boolean isPoweredLightningRod(IBlockState state)
+	{
+		if (state == null || !isLightningRod(state.getBlock()))
+		{
+			return false;
+		}
+		for (IProperty<?> property : state.getPropertyKeys())
+		{
+			if ("powered".equals(property.getName()) && property.getValueClass() == Boolean.class)
+			{
+				return Boolean.TRUE.equals(state.getValue(property));
+			}
+		}
+		return false;
+	}
+
+	@SideOnly(Side.CLIENT)
+	public static boolean spawnTear(World world, double x, double y, double z)
+	{
+		ModernProvider provider = generalProvider();
+		return provider != null && provider.spawnTear(world, x, y, z);
+	}
+
+	public static void addBiomeTag(String tag, String... ids)
+	{
+		ModernProvider provider = generalProvider();
+		if (provider != null && RetroFutureCompat.hasCore())
+		{
+			provider.addBiomeTag(tag, ids);
+		}
+	}
+
+	public static void addSmithingTransform(Ingredient template, Ingredient base, Ingredient addition,
+			ItemStack result, String source)
+	{
+		ModernProvider provider = generalProvider();
+		if (provider != null)
+		{
+			provider.addSmithingTransform(template, base, addition, result, source);
+		}
+	}
+
+	public static void registerClientPreInit()
+	{
+		if (RetroFutureCompat.hasCore())
+		{
+			RetroFutureProvider.INSTANCE.registerClientPreInit();
+		}
+	}
+
+	public static void registerClientInit()
+	{
+		if (RetroFutureCompat.hasCore())
+		{
+			RetroFutureProvider.INSTANCE.registerClientInit();
+		}
 	}
 
 	public static Block findBlock(String id)
@@ -95,33 +247,20 @@ public final class ModernCompat
 		{
 			return exact;
 		}
-		if (!isProviderNamespace(namespace))
+		if (!isProviderNamespace(namespace) || !RetroFutureCompat.hasCore())
 		{
 			return null;
 		}
-		for (String ns : RF_NAMESPACES)
+		Block block = RetroFutureProvider.INSTANCE.findBlock(path);
+		if (block != null)
 		{
-			Block block = lookupBlock(ns + ":" + path);
-			if (block != null)
-			{
-				return block;
-			}
-			if ("iron_chain".equals(path))
-			{
-				block = lookupBlock(ns + ":chain");
-				if (block != null)
-				{
-					return block;
-				}
-			}
+			return block;
 		}
-		String ffdPath = toFfdPath(path);
-		Block block = lookupBlock(FFD_NAMESPACE + ":" + ffdPath);
-		if (block == null && !ffdPath.equals(path))
+		if ("iron_chain".equals(path))
 		{
-			block = lookupBlock(FFD_NAMESPACE + ":" + path);
+			return RetroFutureProvider.INSTANCE.findBlock("chain");
 		}
-		return block;
+		return null;
 	}
 
 	public static Item findItem(String id)
@@ -155,33 +294,20 @@ public final class ModernCompat
 		{
 			return exact;
 		}
-		if (!isProviderNamespace(namespace))
+		if (!isProviderNamespace(namespace) || !RetroFutureCompat.hasCore())
 		{
 			return null;
 		}
-		for (String ns : RF_NAMESPACES)
+		Item item = RetroFutureProvider.INSTANCE.findItem(path);
+		if (item != null)
 		{
-			Item item = lookupItem(ns + ":" + path);
-			if (item != null)
-			{
-				return item;
-			}
-			if ("iron_chain".equals(path))
-			{
-				item = lookupItem(ns + ":chain");
-				if (item != null)
-				{
-					return item;
-				}
-			}
+			return item;
 		}
-		String ffdPath = toFfdPath(path);
-		Item item = lookupItem(FFD_NAMESPACE + ":" + ffdPath);
-		if (item == null && !ffdPath.equals(path))
+		if ("iron_chain".equals(path))
 		{
-			item = lookupItem(FFD_NAMESPACE + ":" + path);
+			return RetroFutureProvider.INSTANCE.findItem("chain");
 		}
-		return item;
+		return null;
 	}
 
 	public static IBlockState getStateOr(String id, IBlockState fallback)
@@ -212,13 +338,13 @@ public final class ModernCompat
 
 	private static boolean isProviderNamespace(String namespace)
 	{
-		return "minecraft".equals(namespace) || namespace.startsWith("retrofuture")
-				|| FFD_NAMESPACE.equals(namespace);
+		return "minecraft".equals(namespace) || "retrofuturecore".equals(namespace);
 	}
 
-	private static String toFfdPath(String path)
+	/** @return true when a registry name belongs to RetroFuture's unified namespace. */
+	public static boolean isRetroFutureNamespace(String namespace)
 	{
-		return "chain".equals(path) ? "iron_chain" : path;
+		return "retrofuturecore".equals(namespace);
 	}
 
 	private static Block lookupBlock(String id)
@@ -239,7 +365,7 @@ public final class ModernCompat
 		try
 		{
 			Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
-			return item == null || item == net.minecraft.init.Items.AIR ? null : item;
+			return item == null || item == Items.AIR ? null : item;
 		}
 		catch (Throwable ignored)
 		{

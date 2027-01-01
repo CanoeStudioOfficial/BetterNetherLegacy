@@ -1,6 +1,8 @@
 package paulevs.betternether.biomes;
 
 
+import java.util.Random;
+
 import paulevs.betternether.world.WorldUtils;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -20,7 +22,7 @@ import paulevs.betternether.noise.SimplexNoise;
  */
 public final class BiomeSurfaceRules
 {
-	private static final SimplexNoise NOISE = new SimplexNoise(new java.util.Random(1337L));
+	private static final SimplexNoise NOISE = new SimplexNoise(new Random(1337L));
 
 	private BiomeSurfaceRules() {}
 
@@ -31,22 +33,22 @@ public final class BiomeSurfaceRules
 
 	public static IBlockState soulSoil()
 	{
-		return modern("retrofuturenetherupdate:soul_soil", Blocks.SOUL_SAND.getDefaultState());
+		return modern("retrofuturecore:soul_soil", Blocks.SOUL_SAND.getDefaultState());
 	}
 
 	public static IBlockState crimsonNylium()
 	{
-		return modern("retrofuturenetherupdate:crimson_nylium", Blocks.NETHERRACK.getDefaultState());
+		return modern("retrofuturecore:crimson_nylium", Blocks.NETHERRACK.getDefaultState());
 	}
 
 	public static IBlockState blackstone()
 	{
-		return modern("retrofuturenetherupdate:blackstone", Blocks.NETHERRACK.getDefaultState());
+		return modern("retrofuturecore:blackstone", Blocks.NETHERRACK.getDefaultState());
 	}
 
 	public static IBlockState deepslate()
 	{
-		return modern("retrofuturelushcave:deepslate", Blocks.NETHERRACK.getDefaultState());
+		return modern("retrofuturecore:deepslate", Blocks.NETHERRACK.getDefaultState());
 	}
 
 	public static boolean canReplace(Block block)
@@ -78,7 +80,7 @@ public final class BiomeSurfaceRules
 
 	public static void setFloor(World world, BlockPos pos, IBlockState state)
 	{
-		if (state != null && canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock()))
+		if (state != null && canReplace(WorldUtils.getBlockState(world, pos).getBlock()))
 		{
 			WorldUtils.setBlockState(world, pos, state, 18);
 		}
@@ -93,7 +95,7 @@ public final class BiomeSurfaceRules
 		for (int i = 1; i <= depth; i++)
 		{
 			BlockPos below = pos.down(i);
-			if (below.getY() > 0 && canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, below).getBlock()))
+			if (below.getY() > 0 && canReplace(WorldUtils.getBlockState(world, below).getBlock()))
 			{
 				WorldUtils.setBlockState(world, below, state, 18);
 			}
@@ -102,7 +104,7 @@ public final class BiomeSurfaceRules
 
 	public static void setCeiling(World world, BlockPos pos, IBlockState state)
 	{
-		if (state != null && canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock()))
+		if (state != null && canReplace(WorldUtils.getBlockState(world, pos).getBlock()))
 		{
 			WorldUtils.setBlockState(world, pos, state, 18);
 		}
@@ -129,7 +131,7 @@ public final class BiomeSurfaceRules
 
 	public static void floorMix(World world, BlockPos pos, double scale, IBlockState... states)
 	{
-		if (!canReplace(paulevs.betternether.world.WorldUtils.getBlockState(world, pos).getBlock()))
+		if (!canReplace(WorldUtils.getBlockState(world, pos).getBlock()))
 		{
 			return;
 		}

@@ -21,11 +21,13 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
+import paulevs.betternether.compat.CompatSignSet;
+import paulevs.betternether.compat.ModernCompat;
 import paulevs.betternether.items.ItemBHWoodSign;
 
 /**
  * Wood sets ported from BetterNether 26.3 (batch 2: core wood construction blocks).
- * 使用自有实现，兼容 RetroFuture 或 Farmer's Future Delight（二选一）提供的高版本环境。
+ * 使用自有实现，兼容 RetroFuture 提供的高版本环境。
  */
 public class WoodsBlocksRegister
 {
@@ -152,18 +154,11 @@ public class WoodsBlocksRegister
 		bundle.plate = registerBlock(nameBlock(new BlockPlateWooden(name + "_plate"), name + "_plate"));
 		bundle.button = registerBlock(nameBlock(new BlockWoodenButton(name + "_button"), name + "_button"));
 
-		paulevs.betternether.compat.CompatSignSet signs;
 		String signName = name + "_sign";
 		String wallSignName = name + "_wall_sign";
-		if (paulevs.betternether.compat.RetroFutureCompat.hasCore())
-		{
-			signs = paulevs.betternether.compat.RetroFutureSignCompat.createWoodSigns(name, signName, wallSignName, planksColor, barkColor);
-		}
-		else if (paulevs.betternether.compat.ModernCompat.isFarmerFutureDelight())
-		{
-			signs = paulevs.betternether.compat.FarmerFutureSignCompat.createWoodSigns(name, signName, wallSignName);
-		}
-		else
+		CompatSignSet signs = ModernCompat
+				.registerWoodSigns(name, signName, wallSignName, planksColor, barkColor);
+		if (signs == null)
 		{
 			BlockBHStandingSign standing = new BlockBHStandingSign(signName, SoundType.WOOD);
 			BlockBHWallSign wall = new BlockBHWallSign(wallSignName, SoundType.WOOD);
@@ -172,11 +167,11 @@ public class WoodsBlocksRegister
 			signItem.setTranslationKey(signName);
 			standing.setItem(signItem);
 			wall.setItem(signItem);
-			signs = new paulevs.betternether.compat.CompatSignSet(standing, wall, signItem);
+			ForgeRegistries.BLOCKS.register(standing);
+			ForgeRegistries.BLOCKS.register(wall);
+			ForgeRegistries.ITEMS.register(signItem);
+			signs = new CompatSignSet(standing, wall, signItem);
 		}
-		ForgeRegistries.BLOCKS.register(signs.primary);
-		ForgeRegistries.BLOCKS.register(signs.secondary);
-		ForgeRegistries.ITEMS.register(signs.item);
 		bundle.sign = signs.primary;
 		bundle.wallSign = signs.secondary;
 		ITEM_RENDERS.add(signs.item);

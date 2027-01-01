@@ -18,7 +18,7 @@ import net.minecraft.world.World;
 import paulevs.betternether.BetterNether;
 
 /**
- * BetterNether 26.3 木质台阶的 1.12.2 自有实现（不依赖 RetroFuture / FFD 的方块类）。
+ * BetterNether 26.3 木质台阶的 1.12.2 自有实现（不依赖 RetroFuture 的方块类）。
  * 属性名保持 half / variant 以匹配已有资源文件。
  */
 public abstract class BlockBHWoodSlab extends BlockSlab

@@ -18,15 +18,14 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
-import paulevs.betternether.compat.FarmerFutureFurnitureCompat;
+import paulevs.betternether.compat.CompatBlockItem;
+import paulevs.betternether.compat.CompatSignSet;
 import paulevs.betternether.compat.ModernCompat;
-import paulevs.betternether.compat.RetroFutureCompat;
-import paulevs.betternether.compat.RetroFutureFurnitureCompat;
 import paulevs.betternether.items.ItemBHHangingSign;
 
 /**
  * Wooden storage and furniture ported from BetterNether 26.3 (batch 8).
- * 书架/吊牌使用自有实现，雕纹书架按 RetroFuture / FFD 提供方二选一生成。
+ * 家具统一经由 ModernCompat 桥接层创建；雕纹书架/架子/吊牌按 RetroFuture 提供方生成。
  */
 public class FurnitureBlocksRegister
 {
@@ -105,26 +104,18 @@ public class FurnitureBlocksRegister
 	private static void registerShelf(String wood)
 	{
 		String name = wood + "_shelf";
-		paulevs.betternether.compat.CompatBlockItem entry;
-		if (RetroFutureCompat.hasTrickyTrials())
-		{
-			entry = RetroFutureFurnitureCompat.createShelf(name, wood, shelfColor(wood));
-		}
-		else if (ModernCompat.isFarmerFutureDelight())
-		{
-			entry = FarmerFutureFurnitureCompat.createShelf(name, wood, shelfColor(wood));
-		}
-		else
+		CompatBlockItem entry = ModernCompat.registerShelf(name, wood, shelfColor(wood));
+		if (entry == null)
 		{
 			BlockBHShelf shelf = new BlockBHShelf(name, Material.WOOD, shelfColor(wood), SoundType.WOOD, 2.0F, 3.0F, 0);
 			Item item = new ItemBlock(shelf);
 			item.setRegistryName(name);
 			item.setTranslationKey(name);
 			item.setCreativeTab(BetterNether.BN_TAB);
-			entry = new paulevs.betternether.compat.CompatBlockItem(shelf, item);
+			ForgeRegistries.BLOCKS.register(shelf);
+			ForgeRegistries.ITEMS.register(item);
+			entry = new CompatBlockItem(shelf, item);
 		}
-		ForgeRegistries.BLOCKS.register(entry.block);
-		ForgeRegistries.ITEMS.register(entry.item);
 		RENDER_ITEMS.put(entry.block, entry.item);
 		RENDERS.add(entry.block);
 	}
@@ -133,42 +124,39 @@ public class FurnitureBlocksRegister
 	{
 		String name = wood + "_hanging_sign";
 		String wallName = wood + "_hanging_wall_sign";
-		if (ModernCompat.isFarmerFutureDelight() && !RetroFutureCompat.hasCore())
+		CompatSignSet signs = ModernCompat.registerHangingSigns(wood, name, wallName);
+		if (signs == null)
 		{
-			paulevs.betternether.compat.CompatSignSet signs = paulevs.betternether.compat.FarmerFutureSignCompat.createHangingSigns(wood, name, wallName);
-			ForgeRegistries.BLOCKS.register(signs.primary);
-			ForgeRegistries.BLOCKS.register(signs.secondary);
-			ForgeRegistries.ITEMS.register(signs.item);
-			RENDER_ITEMS.put(signs.primary, signs.item);
-			RENDERS.add(signs.primary);
-			return;
+			BlockBHCeilingHangingSign ceiling = new BlockBHCeilingHangingSign(name, SoundType.WOOD);
+			BlockBHHangingSign wall = new BlockBHHangingSign(wallName, SoundType.WOOD);
+			ItemBHHangingSign item = new ItemBHHangingSign(ceiling, wall);
+			item.setRegistryName(name);
+			item.setTranslationKey(name);
+			ceiling.setItem(item);
+			wall.setItem(item);
+			ForgeRegistries.BLOCKS.register(ceiling);
+			ForgeRegistries.BLOCKS.register(wall);
+			ForgeRegistries.ITEMS.register(item);
+			signs = new CompatSignSet(ceiling, wall, item);
 		}
-		BlockBHCeilingHangingSign ceiling = new BlockBHCeilingHangingSign(name, SoundType.WOOD);
-		BlockBHHangingSign wall = new BlockBHHangingSign(wallName, SoundType.WOOD);
-		ForgeRegistries.BLOCKS.register(ceiling);
-		ForgeRegistries.BLOCKS.register(wall);
-		ItemBHHangingSign item = new ItemBHHangingSign(ceiling, wall);
-		item.setRegistryName(name);
-		item.setTranslationKey(name);
-		ceiling.setItem(item);
-		wall.setItem(item);
-		ForgeRegistries.ITEMS.register(item);
-		RENDER_ITEMS.put(ceiling, item);
-		RENDERS.add(ceiling);
+		RENDER_ITEMS.put(signs.primary, signs.item);
+		RENDERS.add(signs.primary);
 	}
 
-	private static Block createChiseledBookshelf(String name)
+	private static void registerChiseledBookshelf(String name)
 	{
-		if (RetroFutureCompat.hasTrailsAndTales())
+		CompatBlockItem entry = ModernCompat.registerChiseledBookshelf(name);
+		if (entry == null)
 		{
-			return RetroFutureFurnitureCompat.createChiseledBookshelf(name);
+			BlockSimple block = new BlockSimple(name, Material.WOOD, MapColor.WOOD, SoundType.WOOD, 1.5F, 5.0F);
+			ItemBlock item = new ItemBlock(block);
+			item.setRegistryName(block.getRegistryName());
+			item.setCreativeTab(BetterNether.BN_TAB);
+			ForgeRegistries.BLOCKS.register(block);
+			ForgeRegistries.ITEMS.register(item);
+			entry = new CompatBlockItem(block, item);
 		}
-		if (ModernCompat.isFarmerFutureDelight())
-		{
-			return FarmerFutureFurnitureCompat.createChiseledBookshelf(name);
-		}
-		BlockSimple fallback = new BlockSimple(name, Material.WOOD, MapColor.WOOD, SoundType.WOOD, 1.5F, 5.0F);
-		return fallback;
+		RENDERS.add(entry.block);
 	}
 
 	private static void registerFurniture(String name, boolean cincinnasite)
@@ -191,7 +179,8 @@ public class FurnitureBlocksRegister
 		}
 		else if (name.endsWith("_chiseled_bookshelf"))
 		{
-			block = createChiseledBookshelf(name);
+			registerChiseledBookshelf(name);
+			return;
 		}
 		else if (name.endsWith("_chair") || name.endsWith("_bar_stool") || name.endsWith("_taburet"))
 		{

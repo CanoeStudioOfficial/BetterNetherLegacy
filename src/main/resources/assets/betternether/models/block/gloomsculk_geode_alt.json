@@ -5,7 +5,7 @@
         "particle": "betternether:blocks/gloomsculk_geode_alt_side",
         "side": "betternether:blocks/gloomsculk_geode_alt_side",
         "top": "betternether:blocks/gloomsculk_geode_alt_top",
-        "bottom": "retrofuturethewildupdate:block/sculk",
+        "bottom": "betternether:blocks/sculk",
         "core": "betternether:blocks/gloomsculk_geode_core"
     },
     "elements": [

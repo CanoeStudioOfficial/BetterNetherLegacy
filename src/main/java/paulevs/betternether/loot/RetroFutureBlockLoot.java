@@ -47,10 +47,11 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import paulevs.betternether.compat.ModernCompat;
 
 /**
  * BetterNether 26.3 方块战利品表的通用求值器。
- * 不依赖 RetroFuture 的 ModernLoot，RetroFuture 与 Farmer's Future Delight 二选一均可运行。
+ * 不依赖 RetroFuture 的 ModernLoot，RetroFuture 环境下运行。
  * 仍然在 HarvestDropsEvent 最高优先级替换 1.12.2 的 Java 掉落逻辑，并保留高版本爆炸掉落语义。
  */
 public final class RetroFutureBlockLoot
@@ -260,29 +261,55 @@ public final class RetroFutureBlockLoot
 		{
 			return cached;
 		}
+		JsonObject table = null;
+		// RetroFuture path: use CoreApi.modernLootTable (data packs + CoreApi/CraftTweaker edits).
+		JsonObject apiTable = ModernCompat.getLootTableJson("betternether:blocks/" + tableName);
+		if (apiTable != null)
+		{
+			try
+			{
+				JsonElement copy = new JsonParser().parse(apiTable.toString());
+				if (copy.isJsonObject())
+				{
+					table = copy.getAsJsonObject();
+				}
+			}
+			catch (Exception ignored)
+			{
+			}
+		}
+		if (table == null)
+		{
+			JsonElement raw = loadRawTableJson(tableName);
+			if (raw == null || !raw.isJsonObject())
+			{
+				return null;
+			}
+			table = raw.getAsJsonObject();
+		}
+		adapt(table, tableName);
+		TABLES.put(tableName, table);
+		return table;
+	}
+
+	/** Reads one of BN's modern block loot tables from the jar (used by CoreApi loot table source). */
+	@Nullable
+	public static JsonElement loadRawTableJson(String tableName)
+	{
 		InputStream in = RetroFutureBlockLoot.class.getResourceAsStream(LOOT_DIR + tableName + ".json");
 		if (in == null)
 		{
 			return null;
 		}
-		JsonObject table;
 		try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
 		{
-			JsonElement element = new JsonParser().parse(reader);
-			if (!element.isJsonObject())
-			{
-				return null;
-			}
-			table = element.getAsJsonObject();
+			return new JsonParser().parse(reader);
 		}
 		catch (Exception e)
 		{
 			LOGGER.error("Failed to read BetterNether loot table " + tableName, e);
 			return null;
 		}
-		adapt(table, tableName);
-		TABLES.put(tableName, table);
-		return table;
 	}
 
 	private static void adapt(JsonObject table, String tableName)

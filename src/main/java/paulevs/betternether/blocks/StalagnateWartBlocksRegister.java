@@ -20,11 +20,13 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
+import paulevs.betternether.compat.CompatSignSet;
+import paulevs.betternether.compat.ModernCompat;
 import paulevs.betternether.items.ItemBHWoodSign;
 
 /**
  * Completes the high-version stalagnate and wart wood sets (batch 17).
- * 不依赖 RetroFuture 的 WoodBlocks/WoodSign 类，FFD 环境下同样可用。
+ * 不依赖 RetroFuture 的 WoodBlocks/WoodSign 类，RetroFuture 环境下同样可用。
  */
 public class StalagnateWartBlocksRegister
 {
@@ -119,16 +121,9 @@ public class StalagnateWartBlocksRegister
 
 	private static void registerSign(String wood, String name, String wallName, MapColor color)
 	{
-		paulevs.betternether.compat.CompatSignSet signs;
-		if (paulevs.betternether.compat.RetroFutureCompat.hasCore())
-		{
-			signs = paulevs.betternether.compat.RetroFutureSignCompat.createWoodSigns(wood, name, wallName, color, color);
-		}
-		else if (paulevs.betternether.compat.ModernCompat.isFarmerFutureDelight())
-		{
-			signs = paulevs.betternether.compat.FarmerFutureSignCompat.createWoodSigns(wood, name, wallName);
-		}
-		else
+		CompatSignSet signs = ModernCompat
+				.registerWoodSigns(wood, name, wallName, color, color);
+		if (signs == null)
 		{
 			BlockBHStandingSign standing = new BlockBHStandingSign(name, SoundType.WOOD);
 			BlockBHWallSign wall = new BlockBHWallSign(wallName, SoundType.WOOD);
@@ -137,11 +132,11 @@ public class StalagnateWartBlocksRegister
 			signItem.setTranslationKey(name);
 			standing.setItem(signItem);
 			wall.setItem(signItem);
-			signs = new paulevs.betternether.compat.CompatSignSet(standing, wall, signItem);
+			ForgeRegistries.BLOCKS.register(standing);
+			ForgeRegistries.BLOCKS.register(wall);
+			ForgeRegistries.ITEMS.register(signItem);
+			signs = new CompatSignSet(standing, wall, signItem);
 		}
-		ForgeRegistries.BLOCKS.register(signs.primary);
-		ForgeRegistries.BLOCKS.register(signs.secondary);
-		ForgeRegistries.ITEMS.register(signs.item);
 		ITEM_RENDERS.add(signs.item);
 	}
 

@@ -1,6 +1,7 @@
 package paulevs.betternether.client.particle;
 
 import net.minecraft.client.Minecraft;
+import paulevs.betternether.compat.ModernCompat;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
@@ -8,6 +9,7 @@ import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import paulevs.betternether.config.BNConfig;
 
 /**
  * Registers and stores the custom drip particle sprites in the block texture atlas.
@@ -62,15 +64,14 @@ public final class ObsidianParticleSprites
 
 	public static void spawnHang(World world, double x, double y, double z, int variantId)
 	{
-		if (!paulevs.betternether.config.BNConfig.weepingParticles && variantId != 0)
+		if (!BNConfig.weepingParticles && variantId != 0)
 		{
 			variantId = 0;
 		}
 		// 原版垂泪黑曜石在 RetroFuture 存在时复用其哭泣黑曜石泪滴粒子。
 		if (variantId == 2)
 		{
-			paulevs.betternether.compat.RetroFutureCompat.spawnTear(world, x, y, z);
-			if (paulevs.betternether.compat.RetroFutureCompat.hasNetherUpdate())
+			if (ModernCompat.spawnTear(world, x, y, z))
 			{
 				return;
 			}

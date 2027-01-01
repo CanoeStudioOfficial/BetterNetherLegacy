@@ -9,6 +9,7 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
@@ -52,8 +53,8 @@ public class FunctionalBlocksRegister
 		VEINED_SAND = registerBlock(new BlockVeinedSand("veined_sand"));
 		FARMLAND = registerBlock(new BlockFarmland());
 		MOLTEN_GLOOMSCULK = registerBlock(new BlockMoltenGloomsculk());
-		VEINED_GLOOMSCULK = registerBlock(new BlockSimple("veined_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 3, net.minecraft.init.Blocks.NETHERRACK));
-		BLEACHED_GLOOMSCULK = registerBlock(new BlockSimple("bleached_gloomsculk", Material.ROCK, MapColor.QUARTZ, SoundType.STONE, 0.4F, 0.4F, net.minecraft.init.Blocks.NETHERRACK, "retrofuturethewildupdate:sculk"));
+		VEINED_GLOOMSCULK = registerBlock(new BlockSimple("veined_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 3, Blocks.NETHERRACK));
+		BLEACHED_GLOOMSCULK = registerBlock(new BlockSimple("bleached_gloomsculk", Material.ROCK, MapColor.QUARTZ, SoundType.STONE, 0.4F, 0.4F, Blocks.NETHERRACK, "retrofuturecore:sculk"));
 		GLOOMSCULK_GEODE = registerBlock(new BlockGloomsculkGeode());
 		GLOOMSCULK_LAMP = registerBlock(new BlockSimple("gloomsculk_lamp", Material.GLASS, MapColor.CYAN, SoundType.GLASS, 0.5F, 0.5F, 15));
 		Block anvil = new BlockCincinnasiteAnvil();

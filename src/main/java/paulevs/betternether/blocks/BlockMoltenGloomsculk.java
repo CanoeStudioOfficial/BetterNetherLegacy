@@ -6,6 +6,7 @@ import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -18,7 +19,7 @@ public class BlockMoltenGloomsculk extends BlockSimple
 
 	public BlockMoltenGloomsculk()
 	{
-		super("molten_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 2, net.minecraft.init.Blocks.NETHERRACK, "retrofuturethewildupdate:sculk");
+		super("molten_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 2, Blocks.NETHERRACK, "retrofuturecore:sculk");
 	}
 
 	@Override

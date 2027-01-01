@@ -6,7 +6,6 @@ import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
-import paulevs.betternether.BetterNether;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.blocks.BuildingBlocksRegister;
 import paulevs.betternether.blocks.DecorBlocksRegister;
@@ -21,11 +20,10 @@ import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.blocks.WoodsBlocksRegister;
 import paulevs.betternether.client.EmptyTileEntityRenderer;
 import paulevs.betternether.client.BHSignRenderer;
-import paulevs.betternether.client.RetroFutureClientCompat;
 import paulevs.betternether.client.particle.ObsidianParticleSprites;
+import paulevs.betternether.compat.ModernCompat;
 import paulevs.betternether.entities.render.EntityRenderRegister;
 import paulevs.betternether.items.ItemsRegister;
-import paulevs.betternether.items.BoatsRegister;
 import paulevs.betternether.items.EquipmentRegister;
 import paulevs.betternether.tileentities.TileEntityBHChest;
 import paulevs.betternether.tileentities.TileEntityBHSign;
@@ -40,10 +38,7 @@ public class ClientProxy extends CommonProxy
 		MinecraftForge.EVENT_BUS.register(FunctionalBlocksRegister.class);
 		MinecraftForge.EVENT_BUS.register(EquipmentRegister.class);
 		EntityRenderRegister.register();
-		if (BetterNether.hasRetroFuture())
-		{
-			RetroFutureClientCompat.registerCore();
-		}
+		ModernCompat.registerClientPreInit();
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHChest.class, new EmptyTileEntityRenderer());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHSign.class, new BHSignRenderer());
 	}
@@ -52,13 +47,10 @@ public class ClientProxy extends CommonProxy
 	public void init(FMLInitializationEvent event)
 	{
 		super.init(event);
-		if (BetterNether.hasRetroFuture())
-		{
-			RetroFutureClientCompat.registerModules();
-		}
+		ModernCompat.registerClientInit();
 		BlocksRegister.registerRender();
 		BuildingBlocksRegister.registerRender();
-		if (paulevs.betternether.compat.ModernCompat.hasModernProvider())
+		if (ModernCompat.hasModernProvider())
 		{
 			WoodsBlocksRegister.registerRender();
 		}
@@ -67,22 +59,15 @@ public class ClientProxy extends CommonProxy
 		QuartzGlassBlocksRegister.registerRender();
 		RoofsBlocksRegister.registerRender();
 		FunctionalBlocksRegister.registerRender();
-		if (paulevs.betternether.compat.ModernCompat.hasFurnitureProvider())
+		if (ModernCompat.hasFurnitureProvider())
 		{
 			FurnitureBlocksRegister.registerRender();
 		}
-		if (paulevs.betternether.compat.ModernCompat.hasModernProvider())
+		if (ModernCompat.hasModernProvider())
 		{
 			StalagnateWartBlocksRegister.registerRender();
 		}
-		if (BetterNether.hasRetroFuture())
-		{
-			BoatsRegister.registerRender();
-		}
-		else if (paulevs.betternether.compat.ModernCompat.isFarmerFutureDelight())
-		{
-			paulevs.betternether.items.BoatsFFDRegister.registerRender();
-		}
+		ModernCompat.registerBoatRender();
 		VinesPlantsBlocksRegister.registerRender();
 		StructuresBlocksRegister.registerRender();
 		EquipmentRegister.registerRender();

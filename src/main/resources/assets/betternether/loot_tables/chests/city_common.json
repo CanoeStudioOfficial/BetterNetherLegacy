@@ -36,7 +36,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturenetherupdate:crying_obsidian",
+                    "name": "retrofuturecore:crying_obsidian",
                     "weight": 3,
                     "functions": [
                         {
@@ -177,7 +177,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturenetherupdate:crying_obsidian",
+                    "name": "retrofuturecore:crying_obsidian",
                     "weight": 3,
                     "functions": [
                         {
@@ -296,7 +296,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturetrailsandtales:netherite_upgrade_smithing_template",
+                    "name": "retrofuturecore:netherite_upgrade_smithing_template",
                     "weight": 2
                 }
             ],

@@ -45,9 +45,6 @@ dependencies {
     // RetroFuture 2.0.0 (local prerequisite mod)
     implementation rfg.deobf(files('libs/retrofuture-2.0.0.jar'))
 
-    // Farmer's Future Delight 1.8.5 (与 RetroFuture 相似的高版本回填模组，二者只能二选一)
-    implementation rfg.deobf("curse.maven:farmers-future-delight-1637097:10698736")
-
 
     // JEI 1.12.2 (4.16.1.1013) - optional recipe/info integration
     implementation rfg.deobf('curse.maven:jei-238222:5846804')

@@ -1,5 +1,5 @@
 {
-    "parent": "retrofuturetrickytrials:item/spear_in_hand",
+    "parent": "betternether:item/spear_in_hand",
     "textures": {
         "layer0": "betternether:items/flaming_ruby_spear_in_hand"
     }

@@ -159,13 +159,13 @@
       "conditions": {
         "items": [
           {
-            "item": "retrofuturenetherupdate:crimson_stem"
+            "item": "retrofuturecore:crimson_stem"
           },
           {
-            "item": "retrofuturenetherupdate:crimson_hyphae"
+            "item": "retrofuturecore:crimson_hyphae"
           },
           {
-            "item": "retrofuturenetherupdate:crimson_planks"
+            "item": "retrofuturecore:crimson_planks"
           }
         ]
       }
@@ -175,13 +175,13 @@
       "conditions": {
         "items": [
           {
-            "item": "retrofuturenetherupdate:warped_stem"
+            "item": "retrofuturecore:warped_stem"
           },
           {
-            "item": "retrofuturenetherupdate:warped_hyphae"
+            "item": "retrofuturecore:warped_hyphae"
           },
           {
-            "item": "retrofuturenetherupdate:warped_planks"
+            "item": "retrofuturecore:warped_planks"
           }
         ]
       }

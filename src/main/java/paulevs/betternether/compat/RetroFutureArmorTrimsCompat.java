@@ -1,11 +1,12 @@
 package paulevs.betternether.compat;
 
+import com.canoestudio.retrofuturecore.api.CoreApi;
 import com.canoestudio.retrofuturecore.smithing.ArmorTrims;
 
 import paulevs.betternether.items.BNItemArmor;
 
 /**
- * RetroFutureCore 护甲纹饰兼容入口（仅 RF 路径加载）。
+ * RetroFutureCore armor trim compatibility entry (loaded only on the RetroFuture path).
  */
 public final class RetroFutureArmorTrimsCompat
 {
@@ -13,7 +14,7 @@ public final class RetroFutureArmorTrimsCompat
 
 	public static void register()
 	{
-		ArmorTrims.drawOnIcon(item -> item instanceof BNItemArmor);
-		ArmorTrims.moddedArmorSetting(() -> ArmorTrims.ModdedArmor.ALL);
+		CoreApi.moddedArmorSetting(() -> ArmorTrims.ModdedArmor.ALL);
+		CoreApi.drawTrimOnIcon(item -> item instanceof BNItemArmor);
 	}
 }

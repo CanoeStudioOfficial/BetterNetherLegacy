@@ -140,7 +140,7 @@ public final class BlockFallback
 		{
 			return "minecraft:skull";
 		}
-		// 高版本回填模组（RetroFuture 或 Farmer's Future Delight，二者只能二选一）
+		// 高版本回填模组（RetroFuture）
 		Block modern = ModernCompat.findBlock("minecraft:" + path);
 		if (modern != null && modern.getRegistryName() != null)
 		{

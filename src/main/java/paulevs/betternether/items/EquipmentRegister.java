@@ -4,24 +4,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
-import net.minecraft.util.registry.IRegistry;
-import net.minecraftforge.client.event.ModelBakeEvent;
-import net.minecraftforge.client.event.ModelRegistryEvent;
-import net.minecraftforge.client.model.ModelLoader;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import paulevs.betternether.client.SpearHeldModel;
+import paulevs.betternether.compat.ModernCompat;
+import paulevs.betternether.entities.EntityFirefly;
+import paulevs.betternether.entities.EntityFlyingPig;
+import paulevs.betternether.entities.EntityHydrogenJellyfish;
+import paulevs.betternether.entities.EntityJungleSkeleton;
+import paulevs.betternether.entities.EntityNaga;
+import paulevs.betternether.entities.EntitySkull;
+import paulevs.betternether.sounds.SoundRegister;
 
 /**
  * Tools, armor, consumables, smithing templates and music discs from BetterNether 26.3 (batch 11).
@@ -42,10 +42,9 @@ public class EquipmentRegister
 		registerItem(new ItemMedicine("agave_medicine", 40, 2));
 		registerItem(new ItemMedicine("herbal_medicine", 10, 5));
 		registerItem(new BNItemFood("hook_mushroom_cooked", 4, 0.4F, true));
-		if (paulevs.betternether.compat.ModernCompat.hasModernProvider())
+		if (ModernCompat.hasModernProvider())
 		{
-			// Smithing templates are a high-version vanilla feature supplied by RetroFuture
-			// or Farmer's Future Delight (mutually exclusive backport providers).
+			// Smithing templates are a high-version vanilla feature supplied by RetroFuture.
 			registerItem(new ItemBNSmithingTemplate("bowl_upgrade_smithing_template", "bowl_upgrade"));
 			registerItem(new ItemBNSmithingTemplate("cincinnasite_diamond_upgrade_smithing_template", "cincinnasite_diamond_upgrade"));
 			registerItem(new ItemBNSmithingTemplate("flaming_ruby_upgrade_smithing_template", "flaming_ruby_upgrade"));
@@ -79,14 +78,7 @@ public class EquipmentRegister
 		registerItem(new BNItemHoe("flaming_ruby_hoe", BNToolMaterials.FLAMING_RUBY));
 		registerItem(new BNItemSpade("flaming_ruby_shovel", BNToolMaterials.FLAMING_RUBY));
 		registerItem(new BNItemSword("flaming_ruby_sword", BNToolMaterials.FLAMING_RUBY));
-		if (paulevs.betternether.compat.RetroFutureCompat.hasTrickyTrials())
-		{
-			SpearRegister.registerSpears();
-		}
-		else if (paulevs.betternether.compat.ModernCompat.isFarmerFutureDelight())
-		{
-			SpearRegisterFFD.registerSpears();
-		}
+		ModernCompat.registerSpears();
 
 		// armor
 		registerArmor("cincinnasite", BNArmorMaterials.CINCINNASITE, 1);
@@ -94,17 +86,17 @@ public class EquipmentRegister
 		registerArmor("flaming_ruby", BNArmorMaterials.FLAMING_RUBY, 2);
 
 		// music discs
-		registerDisc("music_disc_gloom_woods", paulevs.betternether.sounds.SoundRegister.MUSIC_DISC_GLOOM_WOODS);
-		registerDisc("music_disc_gloom_wisps", paulevs.betternether.sounds.SoundRegister.MUSIC_DISC_GLOOM_WISPS);
-		registerDisc("music_disc_gloomsculk", paulevs.betternether.sounds.SoundRegister.MUSIC_DISC_GLOOMSCULK);
+		registerDisc("music_disc_gloom_woods", SoundRegister.MUSIC_DISC_GLOOM_WOODS);
+		registerDisc("music_disc_gloom_wisps", SoundRegister.MUSIC_DISC_GLOOM_WISPS);
+		registerDisc("music_disc_gloomsculk", SoundRegister.MUSIC_DISC_GLOOMSCULK);
 
 		// spawn eggs matching high-version item names
-		registerItem(new BNItemSpawnEgg("spawn_egg_firefly", paulevs.betternether.entities.EntityFirefly.class));
-		registerItem(new BNItemSpawnEgg("spawn_egg_flying_pig", paulevs.betternether.entities.EntityFlyingPig.class));
-		registerItem(new BNItemSpawnEgg("spawn_egg_hydrogen_jellyfish", paulevs.betternether.entities.EntityHydrogenJellyfish.class));
-		registerItem(new BNItemSpawnEgg("spawn_egg_jungle_skeleton", paulevs.betternether.entities.EntityJungleSkeleton.class));
-		registerItem(new BNItemSpawnEgg("spawn_egg_naga", paulevs.betternether.entities.EntityNaga.class));
-		registerItem(new BNItemSpawnEgg("spawn_egg_skull", paulevs.betternether.entities.EntitySkull.class));
+		registerItem(new BNItemSpawnEgg("spawn_egg_firefly", EntityFirefly.class));
+		registerItem(new BNItemSpawnEgg("spawn_egg_flying_pig", EntityFlyingPig.class));
+		registerItem(new BNItemSpawnEgg("spawn_egg_hydrogen_jellyfish", EntityHydrogenJellyfish.class));
+		registerItem(new BNItemSpawnEgg("spawn_egg_jungle_skeleton", EntityJungleSkeleton.class));
+		registerItem(new BNItemSpawnEgg("spawn_egg_naga", EntityNaga.class));
+		registerItem(new BNItemSpawnEgg("spawn_egg_skull", EntitySkull.class));
 	}
 
 	private static void setupRepairMaterials()
@@ -179,48 +171,6 @@ public class EquipmentRegister
 			if (item != null && item != Items.AIR)
 			{
 				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
-			}
-		}
-	}
-
-	/**
-	 * 参照 RetroFuture SpearClient：为长矛注册图标与手持两套物品模型，
-	 * 并在 ModelBakeEvent 中按视角切换，避免手持时显示扁平的 GUI 图标。
-	 */
-	@SubscribeEvent
-	@SideOnly(Side.CLIENT)
-	public static void registerSpearModels(ModelRegistryEvent event)
-	{
-		for (Item item : RENDERS)
-		{
-			if (item != null && item instanceof BNSpearItem && item.getRegistryName() != null)
-			{
-				ResourceLocation name = item.getRegistryName();
-				ModelLoader.registerItemVariants(item,
-						new ResourceLocation(name.getNamespace(), name.getPath()),
-						new ResourceLocation(name.getNamespace(), name.getPath() + "_in_hand"));
-			}
-		}
-	}
-
-	@SubscribeEvent
-	@SideOnly(Side.CLIENT)
-	public static void bakeSpearModels(ModelBakeEvent event)
-	{
-		IRegistry<ModelResourceLocation, IBakedModel> registry = event.getModelRegistry();
-		for (Item item : RENDERS)
-		{
-			if (item != null && item instanceof BNSpearItem && item.getRegistryName() != null)
-			{
-				ResourceLocation name = item.getRegistryName();
-				ModelResourceLocation iconLoc = new ModelResourceLocation(name, "inventory");
-				ModelResourceLocation heldLoc = new ModelResourceLocation(new ResourceLocation(name.getNamespace(), name.getPath() + "_in_hand"), "inventory");
-				IBakedModel icon = registry.getObject(iconLoc);
-				IBakedModel held = registry.getObject(heldLoc);
-				if (icon != null && held != null && !(icon instanceof SpearHeldModel))
-				{
-					registry.putObject(iconLoc, new SpearHeldModel(icon, held));
-				}
 			}
 		}
 	}

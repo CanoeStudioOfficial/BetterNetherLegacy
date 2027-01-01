@@ -36,7 +36,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturenetherupdate:crying_obsidian",
+                    "name": "retrofuturecore:crying_obsidian",
                     "weight": 3,
                     "functions": [
                         {
@@ -177,7 +177,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturenetherupdate:crying_obsidian",
+                    "name": "retrofuturecore:crying_obsidian",
                     "weight": 3,
                     "functions": [
                         {
@@ -308,7 +308,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturenetherupdate:netherite_block",
+                    "name": "retrofuturecore:netherite_block",
                     "weight": 3
                 },
                 {

@@ -3,6 +3,7 @@ package paulevs.betternether.items;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.canoestudio.retrofuturecore.api.BoatItem;
 import com.canoestudio.retrofuturecore.boat.BoatWood;
 import com.canoestudio.retrofuturecore.boat.EntityWoodBoat;
 import com.canoestudio.retrofuturecore.boat.ItemWoodBoat;
@@ -22,11 +23,13 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
 import paulevs.betternether.blocks.WoodsBlocksRegister;
+import paulevs.betternether.compat.ModernCompat;
 
 /**
  * Boats and chest boats ported from BetterNether 26.3 using RetroFutureCore boat entities (batch 14).
@@ -45,7 +48,7 @@ public class BoatsRegister
 		@Override
 		protected ItemStack dispenseStack(IBlockSource source, ItemStack stack)
 		{
-			if (!(stack.getItem() instanceof ItemWoodBoat))
+			if (!BoatItem.isBoat(stack))
 			{
 				return super.dispenseStack(source, stack);
 			}
@@ -81,6 +84,7 @@ public class BoatsRegister
 
 	public static void register()
 	{
+		RegistryEvent.Register<Item> event = ModernCompat.registerEvent(ForgeRegistries.ITEMS);
 		for (final String wood : BOAT_WOODS)
 		{
 			boolean raft = "nether_reed".equals(wood);
@@ -97,28 +101,26 @@ public class BoatsRegister
 					new ResourceLocation("betternether", "textures/entity/boat/" + boatName + ".png"),
 					new ResourceLocation("betternether", "textures/entity/chest_boat/" + chestName + ".png"));
 
-			Item boat = new ItemWoodBoat(boatWood, false)
-					.setRegistryName(boatName)
-					.setTranslationKey(boatName)
-					.setCreativeTab(BetterNether.BN_TAB);
-			boatWood.setBoatItem(boat);
-			registerItem(boat);
-			BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(boat, DISPENSE_BOAT);
+			ItemWoodBoat boat = BoatItem.register(event, new ResourceLocation(BetterNether.MODID, boatName), boatWood, false);
+			if (boat != null)
+			{
+				boat.setTranslationKey(boatName);
+				boat.setCreativeTab(BetterNether.BN_TAB);
+				boatWood.setBoatItem(boat);
+				RENDERS.add(boat);
+				BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(boat, DISPENSE_BOAT);
+			}
 
-			Item chestBoat = new ItemWoodBoat(boatWood, true)
-					.setRegistryName(chestName)
-					.setTranslationKey(chestName)
-					.setCreativeTab(BetterNether.BN_TAB);
-			boatWood.setChestBoatItem(chestBoat);
-			registerItem(chestBoat);
-			BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(chestBoat, DISPENSE_BOAT);
+			ItemWoodBoat chestBoat = BoatItem.register(event, new ResourceLocation(BetterNether.MODID, chestName), boatWood, true);
+			if (chestBoat != null)
+			{
+				chestBoat.setTranslationKey(chestName);
+				chestBoat.setCreativeTab(BetterNether.BN_TAB);
+				boatWood.setChestBoatItem(chestBoat);
+				RENDERS.add(chestBoat);
+				BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(chestBoat, DISPENSE_BOAT);
+			}
 		}
-	}
-
-	private static void registerItem(Item item)
-	{
-		ForgeRegistries.ITEMS.register(item);
-		RENDERS.add(item);
 	}
 
 	@SideOnly(Side.CLIENT)

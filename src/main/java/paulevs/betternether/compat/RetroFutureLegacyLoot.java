@@ -1,116 +1,79 @@
-package paulevs.betternether.loot;
+package paulevs.betternether.compat;
 
-import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.List;
 import java.util.Random;
 
+import com.canoestudio.retrofuturecore.api.CoreApi;
+import com.canoestudio.retrofuturecore.loot.LegacyLootTweaks;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.storage.loot.LootContext;
 import net.minecraft.world.storage.loot.LootEntry;
 import net.minecraft.world.storage.loot.LootEntryEmpty;
-import net.minecraft.world.storage.loot.LootPool;
-import net.minecraft.world.storage.loot.LootTable;
-import net.minecraft.world.storage.loot.RandomValueRange;
 import net.minecraft.world.storage.loot.conditions.LootCondition;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.LootTableLoadEvent;
-import net.minecraftforge.fml.common.eventhandler.EventPriority;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
-
 import paulevs.betternether.blocks.BuildingBlocksRegister;
 
 /**
- * 高版本 NetherLootAdditionProvider 的通用战利品追加实现。
- * 不再依赖 RetroFuture 的 LootModifiers，RetroFuture 与 FFD 二选一均可工作。
+ * Adds BN loot to 1.12.2 Forge chest/barter tables through RetroFuture's public legacy
+ * loot API (CoreApi.editAllLegacyLootTables). Loaded only when RetroFuture is present.
  */
-public final class RetroFutureLoot
+final class RetroFutureLegacyLoot
 {
 	private static final String[] RUINED_PORTAL_TABLES = new String[] {
-			"retrofuturenetherupdate:chests/ruined_portal",
-			"farmers_future_delight:chests/ruined_portal",
+			"retrofuturecore:chests/ruined_portal",
 			"minecraft:chests/ruined_portal"
 	};
-	private static final String[] NETHER_BRIDGE_TABLES = new String[] {
-			"minecraft:chests/nether_bridge"
-	};
+	private static final String[] NETHER_BRIDGE_TABLES = new String[] { "minecraft:chests/nether_bridge" };
 	private static final String[] BASTION_TABLES = new String[] {
-			"retrofuturenetherupdate:chests/bastion_bridge",
-			"retrofuturenetherupdate:chests/bastion_hoglin_stable",
-			"retrofuturenetherupdate:chests/bastion_treasure",
-			"farmers_future_delight:chests/bastion_bridge",
-			"farmers_future_delight:chests/bastion_hoglin_stable",
-			"farmers_future_delight:chests/bastion_treasure",
+			"retrofuturecore:chests/bastion_bridge",
+			"retrofuturecore:chests/bastion_hoglin_stable",
+			"retrofuturecore:chests/bastion_treasure",
 			"minecraft:chests/bastion_bridge",
 			"minecraft:chests/bastion_hoglin_stable",
 			"minecraft:chests/bastion_treasure"
 	};
 	private static final String[] BASTION_OTHER_TABLES = new String[] {
-			"retrofuturenetherupdate:chests/bastion_other",
-			"farmers_future_delight:chests/bastion_other",
+			"retrofuturecore:chests/bastion_other",
 			"minecraft:chests/bastion_other"
 	};
 	private static final String[] BARTER_TABLES = new String[] {
-			"retrofuturenetherupdate:gameplay/piglin_bartering",
-			"farmers_future_delight:gameplay/piglin_bartering",
+			"retrofuturecore:gameplay/piglin_bartering",
 			"minecraft:gameplay/piglin_bartering"
 	};
-
 	private static final LootCondition[] NO_CONDITIONS = new LootCondition[0];
 
-	private static boolean registered;
+	private RetroFutureLegacyLoot() {}
 
-	private RetroFutureLoot() {}
-
-	public static void register()
+	static void register()
 	{
-		if (registered)
-		{
-			return;
-		}
-		registered = true;
-		MinecraftForge.EVENT_BUS.register(new RetroFutureLoot());
-	}
-
-	@SubscribeEvent(priority = EventPriority.LOWEST)
-	public void onLootTableLoad(LootTableLoadEvent event)
-	{
-		if (event == null || event.getTable() == null || event.getName() == null)
-		{
-			return;
-		}
-		String name = event.getName().toString();
-		try
-		{
+		CoreApi.editAllLegacyLootTables(table -> {
+			String name = table.id;
 			if (matches(RUINED_PORTAL_TABLES, name) || matches(NETHER_BRIDGE_TABLES, name))
 			{
-				addRuinedPortalPools(event.getTable(), name);
+				addRuinedPortalPools(table, name);
 			}
 			else if (matches(BASTION_TABLES, name))
 			{
-				addBastionPools(event.getTable(), name, false);
+				addBastionPools(table, name, false);
 			}
 			else if (matches(BASTION_OTHER_TABLES, name))
 			{
-				addBastionPools(event.getTable(), name, true);
+				addBastionPools(table, name, true);
 			}
 			else if (matches(BARTER_TABLES, name))
 			{
-				addBarterEntry(event.getTable());
+				addBarterEntry(table);
 			}
-		}
-		catch (RuntimeException ignored)
-		{
-			// 战利品表已冻结或结构不符合预期时不影响正常加载。
-		}
+		});
 	}
 
 	private static boolean matches(String[] names, String id)
@@ -125,47 +88,44 @@ public final class RetroFutureLoot
 		return false;
 	}
 
-	private static void addRuinedPortalPools(LootTable table, String tableId)
+	private static void addRuinedPortalPools(LegacyLootTweaks.Table table, String tableId)
 	{
 		String suffix = tableId.replace(':', '_').replace('/', '_');
 		addObsidianPool(table, "bn_obsidian_" + suffix, 1, 2, 9);
 		addTemplatePool(table, "bn_template_" + suffix, 1, 9);
 	}
 
-	private static void addBastionPools(LootTable table, String tableId, boolean other)
+	private static void addBastionPools(LegacyLootTweaks.Table table, String tableId, boolean other)
 	{
 		String suffix = tableId.replace(':', '_').replace('/', '_');
-		if (table.getPool("bn_bastion_pool_" + suffix) != null)
+		String poolName = "bn_bastion_pool_" + suffix;
+		if (table.pool(poolName) != null)
 		{
 			return;
 		}
-		LootPool pool = new LootPool(new LootEntry[] {
-				new StackEntry(other ? 4 : 1, other ? 6 : 1, BuildingBlocksRegister.BLUE_OBSIDIAN, other ? 10 : 0, "bn_bastion_blue"),
-				new StackEntry(other ? 1 : 3, other ? 5 : 8, BuildingBlocksRegister.BLUE_CRYING_OBSIDIAN, 5, "bn_bastion_blue_crying"),
-				new StackEntry(1, other ? 2 : 4, BuildingBlocksRegister.BLUE_WEEPING_OBSIDIAN, 1, "bn_bastion_blue_weeping"),
-				new StackEntry(1, other ? 2 : 4, BuildingBlocksRegister.WEEPING_OBSIDIAN, 1, "bn_bastion_weeping"),
-				new LootEntryEmpty(50, 0, NO_CONDITIONS, "bn_bastion_empty")
-		}, NO_CONDITIONS, new RandomValueRange(1.0F, 2.0F), new RandomValueRange(0.0F, 0.0F), "bn_bastion_pool_" + suffix);
-		table.addPool(pool);
+		LegacyLootTweaks.Pool pool = table.addPool(poolName, 1.0F, 2.0F, 0.0F, 0.0F);
+		pool.entries().add(new StackEntry(other ? 4 : 1, other ? 6 : 1, BuildingBlocksRegister.BLUE_OBSIDIAN, other ? 10 : 0, "bn_bastion_blue"));
+		pool.entries().add(new StackEntry(other ? 1 : 3, other ? 5 : 8, BuildingBlocksRegister.BLUE_CRYING_OBSIDIAN, 5, "bn_bastion_blue_crying"));
+		pool.entries().add(new StackEntry(1, other ? 2 : 4, BuildingBlocksRegister.BLUE_WEEPING_OBSIDIAN, 1, "bn_bastion_blue_weeping"));
+		pool.entries().add(new StackEntry(1, other ? 2 : 4, BuildingBlocksRegister.WEEPING_OBSIDIAN, 1, "bn_bastion_weeping"));
+		pool.entries().add(new LootEntryEmpty(50, 0, NO_CONDITIONS, "bn_bastion_empty"));
 		addTemplatePool(table, "bn_template_" + suffix, 1, other ? 9 : 99);
 	}
 
-	private static void addObsidianPool(LootTable table, String poolName, int minCount, int maxCount, int emptyWeight)
+	private static void addObsidianPool(LegacyLootTweaks.Table table, String poolName, int minCount, int maxCount, int emptyWeight)
 	{
-		if (table.getPool(poolName) != null)
+		if (table.pool(poolName) != null)
 		{
 			return;
 		}
-		LootPool pool = new LootPool(new LootEntry[] {
-				new StackEntry(minCount, maxCount, BuildingBlocksRegister.BLUE_OBSIDIAN, 1, poolName + "_blue"),
-				new LootEntryEmpty(emptyWeight, 0, NO_CONDITIONS, poolName + "_empty")
-		}, NO_CONDITIONS, new RandomValueRange(0.0F, 4.0F), new RandomValueRange(0.0F, 0.0F), poolName);
-		table.addPool(pool);
+		LegacyLootTweaks.Pool pool = table.addPool(poolName, 0.0F, 4.0F, 0.0F, 0.0F);
+		pool.entries().add(new StackEntry(minCount, maxCount, BuildingBlocksRegister.BLUE_OBSIDIAN, 1, poolName + "_blue"));
+		pool.entries().add(new LootEntryEmpty(emptyWeight, 0, NO_CONDITIONS, poolName + "_empty"));
 	}
 
-	private static void addTemplatePool(LootTable table, String poolName, int weight, int emptyWeight)
+	private static void addTemplatePool(LegacyLootTweaks.Table table, String poolName, int weight, int emptyWeight)
 	{
-		if (table.getPool(poolName) != null)
+		if (table.pool(poolName) != null)
 		{
 			return;
 		}
@@ -174,56 +134,42 @@ public final class RetroFutureLoot
 		{
 			return;
 		}
-		LootPool pool = new LootPool(new LootEntry[] {
-				new ItemEntry(template, weight, "bn_template_item_" + poolName),
-				new LootEntryEmpty(emptyWeight, 0, NO_CONDITIONS, "bn_template_empty_" + poolName)
-		}, NO_CONDITIONS, new RandomValueRange(1.0F, 1.0F), new RandomValueRange(0.0F, 0.0F), poolName);
-		table.addPool(pool);
+		LegacyLootTweaks.Pool pool = table.addPool(poolName, 1.0F, 1.0F, 0.0F, 0.0F);
+		pool.entries().add(new ItemEntry(template, weight, "bn_template_item_" + poolName));
+		pool.entries().add(new LootEntryEmpty(emptyWeight, 0, NO_CONDITIONS, "bn_template_empty_" + poolName));
 	}
 
-	private static void addBarterEntry(LootTable table)
+	private static void addBarterEntry(LegacyLootTweaks.Table table)
 	{
-		LootPool pool = findBarterPool(table);
-		if (pool == null || pool.getEntry("bn_barter_addition") != null)
+		String[] names = new String[] { "barter", "bartering", "pool0", "main" };
+		LegacyLootTweaks.Pool pool = null;
+		for (String name : names)
+		{
+			pool = table.pool(name);
+			if (pool != null)
+			{
+				break;
+			}
+		}
+		if (pool == null)
+		{
+			List<String> poolNames = table.poolNames();
+			if (!poolNames.isEmpty())
+			{
+				pool = table.pool(poolNames.get(0));
+			}
+		}
+		if (pool == null || pool.hasEntryName("bn_barter_addition"))
 		{
 			return;
 		}
 		try
 		{
-			pool.addEntry(new BarterEntry());
+			pool.entries().add(new BarterEntry());
 		}
 		catch (RuntimeException ignored)
 		{
-			// 某些表可能已被冻结或已包含同名条目，忽略即可。
 		}
-	}
-
-	@SuppressWarnings("unchecked")
-	private static LootPool findBarterPool(LootTable table)
-	{
-		String[] names = new String[] { "barter", "bartering", "pool0", "main" };
-		for (String name : names)
-		{
-			LootPool pool = table.getPool(name);
-			if (pool != null)
-			{
-				return pool;
-			}
-		}
-		try
-		{
-			Field field = LootTable.class.getDeclaredField("pools");
-			field.setAccessible(true);
-			List<LootPool> pools = (List<LootPool>) field.get(table);
-			if (pools != null && !pools.isEmpty())
-			{
-				return pools.get(0);
-			}
-		}
-		catch (Throwable ignored)
-		{
-		}
-		return null;
 	}
 
 	private static class ItemEntry extends LootEntry
@@ -349,12 +295,12 @@ public final class RetroFutureLoot
 			return ItemStack.EMPTY;
 		}
 		Item item = Item.getItemFromBlock(block);
-		return item == null || item == net.minecraft.init.Items.AIR ? ItemStack.EMPTY : new ItemStack(item, count);
+		return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, count);
 	}
 
 	private static ItemStack itemStack(String id, int count)
 	{
 		Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
-		return item == null ? ItemStack.EMPTY : new ItemStack(item, count);
+		return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, count);
 	}
 }

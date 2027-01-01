@@ -18,6 +18,7 @@ import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.biomes.BiomeSurfaceRules;
 import paulevs.betternether.config.ConfigLoader;
 import paulevs.betternether.tree.TreeSpace;
+import paulevs.betternether.world.WorldUtils;
 import paulevs.betternether.tree.build.TreeBuilder;
 import paulevs.betternether.tree.build.TreeVoxels;
 import paulevs.betternether.tree.canopy.GhostCanopy;
@@ -121,11 +122,11 @@ public class GloomwoodTreeFeature {
                 || block == BlocksRegister.BLOCK_NETHERRACK_MOSS) {
             return true;
         }
-        if (block == modern("retrofuturenetherupdate:soul_soil")
-                || block == modern("retrofuturenetherupdate:crimson_nylium")
-                || block == modern("retrofuturenetherupdate:warped_nylium")
-                || block == modern("retrofuturenetherupdate:blackstone")
-                || block == modern("retrofuturenetherupdate:basalt")) {
+        if (block == modern("retrofuturecore:soul_soil")
+                || block == modern("retrofuturecore:crimson_nylium")
+                || block == modern("retrofuturecore:warped_nylium")
+                || block == modern("retrofuturecore:blackstone")
+                || block == modern("retrofuturecore:basalt")) {
             return true;
         }
         try {
@@ -145,7 +146,7 @@ public class GloomwoodTreeFeature {
                 || block == FunctionalBlocksRegister.VEINED_GLOOMSCULK
                 || block == FunctionalBlocksRegister.MOLTEN_GLOOMSCULK
                 || block == FunctionalBlocksRegister.GLOOMSCULK_GEODE
-                || block == modern("retrofuturethewildupdate:sculk");
+                || block == modern("retrofuturecore:sculk");
     }
 
     /**
@@ -361,8 +362,8 @@ public class GloomwoodTreeFeature {
                 if (!isMolten || !space.canWrite(dx, dz)) continue;
 
                 cursor.setPos(base.getX() + dx, base.getY(), base.getZ() + dz);
-                if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() != darkLog) continue;
-                paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, molten, SET_SILENT);
+                if (WorldUtils.getBlockState(world, cursor).getBlock() != darkLog) continue;
+                WorldUtils.setBlockState(world, cursor, molten, SET_SILENT);
             }
         }
     }
@@ -385,7 +386,7 @@ public class GloomwoodTreeFeature {
      * down to the roof of it and no further, and nothing structural is ever overwritten.
      */
     private void ancientDebrisRoots(World world, TreeSpace space, BlockPos base, Random random) {
-        // 1.12.2: ancient debris comes from RetroFuture (retrofuturenetherupdate:ancient_debris). If the
+        // 1.12.2: ancient debris comes from RetroFuture (retrofuturecore:ancient_debris). If the
         // block is missing, there is nothing to bury and the bleached tree simply stands without its
         // debris pocket.
         final IBlockState debris = ancientDebris();
@@ -398,19 +399,19 @@ public class GloomwoodTreeFeature {
                 if (!space.canWrite(dx, dz)) continue;
 
                 cursor.setPos(base.getX() + dx, base.getY(), base.getZ() + dz);
-                if (!isStructure(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor))) continue;
+                if (!isStructure(WorldUtils.getBlockState(world, cursor))) continue;
 
                 for (int down = 1; down <= depth; down++) {
                     cursor.setPos(base.getX() + dx, base.getY() - down, base.getZ() + dz);
-                    if (!isGround(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor))) break;
-                    paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, debris, SET_SILENT);
+                    if (!isGround(WorldUtils.getBlockState(world, cursor))) break;
+                    WorldUtils.setBlockState(world, cursor, debris, SET_SILENT);
                 }
             }
         }
     }
 
     private static IBlockState ancientDebris() {
-        return BiomeSurfaceRules.modern("retrofuturenetherupdate:ancient_debris", Blocks.AIR.getDefaultState());
+        return BiomeSurfaceRules.modern("retrofuturecore:ancient_debris", Blocks.AIR.getDefaultState());
     }
 
     /**
@@ -445,7 +446,7 @@ public class GloomwoodTreeFeature {
         final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(pos.getX(), pos.getY(), pos.getZ());
         int free = 0;
         while (free < MAX_CLEARANCE_SCAN) {
-            final IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor);
+            final IBlockState state = WorldUtils.getBlockState(world, cursor);
             if (!isAir(world, cursor, state) && !isReplaceable(world, cursor, state)) break;
             free++;
             cursor.move(EnumFacing.UP);

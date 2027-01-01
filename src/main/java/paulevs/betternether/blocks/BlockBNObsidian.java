@@ -16,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import paulevs.betternether.BetterNether;
 import paulevs.betternether.advancements.BNCriterion;
+import paulevs.betternether.compat.ModernCompat;
 
 /**
  * Obsidian variants ported from BetterNether 26.3:
@@ -59,7 +60,7 @@ public class BlockBNObsidian extends Block
 		{
 			BlockPos rodPos = pos.offset(facing);
 			IBlockState rodState = worldIn.getBlockState(rodPos);
-			if (paulevs.betternether.compat.RetroFutureCompat.isPoweredLightningRod(rodState))
+			if (ModernCompat.isPoweredLightningRod(rodState))
 			{
 				convertByLightning(worldIn, pos, this.transformsTo);
 				return;

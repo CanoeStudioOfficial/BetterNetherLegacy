@@ -2,11 +2,18 @@ package paulevs.betternether.biomes;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.entity.monster.EntityEnderman;
+import net.minecraft.entity.monster.EntityGhast;
+import net.minecraft.entity.monster.EntityMagmaCube;
+import net.minecraft.entity.monster.EntityPigZombie;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.ResourceLocation;
@@ -15,7 +22,14 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
+import paulevs.betternether.compat.ModernCompat;
 import paulevs.betternether.config.ConfigLoader;
+import paulevs.betternether.entities.EntityFirefly;
+import paulevs.betternether.entities.EntityFlyingPig;
+import paulevs.betternether.entities.EntityHydrogenJellyfish;
+import paulevs.betternether.entities.EntityJungleSkeleton;
+import paulevs.betternether.entities.EntityNaga;
+import paulevs.betternether.entities.EntitySkull;
 import paulevs.betternether.sounds.SoundRegister;
 
 public class BiomeRegister
@@ -241,8 +255,8 @@ public class BiomeRegister
 			{
 				naga = 20; // GravelDesert: NAGA 20
 				// Restore the 26.3 base ghast spawn that Nether API's legacy handler removed.
-				ensureSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
-						net.minecraft.entity.monster.EntityGhast.class, 50, 4, 4);
+				ensureSpawn(biome, EnumCreatureType.MONSTER,
+						EntityGhast.class, 50, 4, 4);
 			}
 			if (legacy == BIOME_CRIMSON_GLOWING_WOODS || legacy == BIOME_CRIMSON_PINEWOOD
 					|| legacy == BIOME_WART_FOREST || legacy == BIOME_WART_FOREST_EDGE)
@@ -264,52 +278,52 @@ public class BiomeRegister
 			boolean oldWarped = legacy == BIOME_OLD_WARPED_WOODS;
 			if (jungle || swampland || oldWarped)
 			{
-				removeSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER, net.minecraft.entity.monster.EntityGhast.class);
-				removeSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER, net.minecraft.entity.monster.EntityPigZombie.class);
+				removeSpawn(biome, EnumCreatureType.MONSTER, EntityGhast.class);
+				removeSpawn(biome, EnumCreatureType.MONSTER, EntityPigZombie.class);
 			}
 			if (jungle || oldWarped)
 			{
-				removeSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER, net.minecraft.entity.monster.EntityMagmaCube.class);
+				removeSpawn(biome, EnumCreatureType.MONSTER, EntityMagmaCube.class);
 			}
 			if (jungle || swampland)
 			{
-				removeSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER, net.minecraft.entity.monster.EntityEnderman.class);
+				removeSpawn(biome, EnumCreatureType.MONSTER, EntityEnderman.class);
 			}
 			if (swampland)
 			{
-				setSpawnWeight(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
-						net.minecraft.entity.monster.EntityMagmaCube.class, 40);
+				setSpawnWeight(biome, EnumCreatureType.MONSTER,
+						EntityMagmaCube.class, 40);
 			}
 
 			if (firefly > 0)
 			{
-				addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
-						paulevs.betternether.entities.EntityFirefly.class, firefly, 1, 3);
+				addSpawn(biome, EnumCreatureType.AMBIENT,
+						EntityFirefly.class, firefly, 1, 3);
 			}
 			if (flyingPig > 0)
 			{
-				addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
-						paulevs.betternether.entities.EntityFlyingPig.class, flyingPig, 2, 4);
+				addSpawn(biome, EnumCreatureType.AMBIENT,
+						EntityFlyingPig.class, flyingPig, 2, 4);
 			}
 			if (jellyfish > 0)
 			{
-				addSpawn(biome, net.minecraft.entity.EnumCreatureType.AMBIENT,
-						paulevs.betternether.entities.EntityHydrogenJellyfish.class, jellyfish, 2, 6);
+				addSpawn(biome, EnumCreatureType.AMBIENT,
+						EntityHydrogenJellyfish.class, jellyfish, 2, 6);
 			}
 			if (skeleton > 0)
 			{
-				addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
-						paulevs.betternether.entities.EntityJungleSkeleton.class, skeleton, 2, 4);
+				addSpawn(biome, EnumCreatureType.MONSTER,
+						EntityJungleSkeleton.class, skeleton, 2, 4);
 			}
 			if (naga > 0)
 			{
-				addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
-						paulevs.betternether.entities.EntityNaga.class, naga, 3, 5);
+				addSpawn(biome, EnumCreatureType.MONSTER,
+						EntityNaga.class, naga, 3, 5);
 			}
 			if (skull > 0)
 			{
-				addSpawn(biome, net.minecraft.entity.EnumCreatureType.MONSTER,
-						paulevs.betternether.entities.EntitySkull.class, skull, 2, 4);
+				addSpawn(biome, EnumCreatureType.MONSTER,
+						EntitySkull.class, skull, 2, 4);
 			}
 		}
 	}
@@ -384,14 +398,14 @@ public class BiomeRegister
 		}
 		if (!all.isEmpty())
 		{
-			paulevs.betternether.compat.RetroFutureCompat.addBiomeTag(
+			ModernCompat.addBiomeTag(
 					"minecraft:is_nether", all.toArray(new String[all.size()]));
-			paulevs.betternether.compat.RetroFutureCompat.addBiomeTag(
+			ModernCompat.addBiomeTag(
 					"betternether:nether_biomes", all.toArray(new String[all.size()]));
 		}
 		for (Map.Entry<String, List<String>> tag : tags.entrySet())
 		{
-			paulevs.betternether.compat.RetroFutureCompat.addBiomeTag(
+			ModernCompat.addBiomeTag(
 					tag.getKey(), tag.getValue().toArray(new String[tag.getValue().size()]));
 		}
 	}
@@ -410,10 +424,10 @@ public class BiomeRegister
 		}
 	}
 
-	private static void addSpawn(Biome biome, net.minecraft.entity.EnumCreatureType type,
-			Class<? extends net.minecraft.entity.EntityLiving> entityClass, int weight, int min, int max)
+	private static void addSpawn(Biome biome, EnumCreatureType type,
+			Class<? extends EntityLiving> entityClass, int weight, int min, int max)
 	{
-		java.util.List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
+		List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
 		for (Biome.SpawnListEntry entry : list)
 		{
 			if (entry.entityClass == entityClass)
@@ -427,20 +441,20 @@ public class BiomeRegister
 	private static void removeManagedSpawns(Biome biome)
 	{
 		Class<?>[] managed = new Class<?>[] {
-				paulevs.betternether.entities.EntityFirefly.class,
-				paulevs.betternether.entities.EntityFlyingPig.class,
-				paulevs.betternether.entities.EntityHydrogenJellyfish.class,
-				paulevs.betternether.entities.EntityJungleSkeleton.class,
-				paulevs.betternether.entities.EntityNaga.class,
-				paulevs.betternether.entities.EntitySkull.class
+				EntityFirefly.class,
+				EntityFlyingPig.class,
+				EntityHydrogenJellyfish.class,
+				EntityJungleSkeleton.class,
+				EntityNaga.class,
+				EntitySkull.class
 		};
-		for (net.minecraft.entity.EnumCreatureType type : new net.minecraft.entity.EnumCreatureType[] {
-				net.minecraft.entity.EnumCreatureType.AMBIENT, net.minecraft.entity.EnumCreatureType.MONSTER })
+		for (EnumCreatureType type : new EnumCreatureType[] {
+				EnumCreatureType.AMBIENT, EnumCreatureType.MONSTER })
 		{
-			java.util.Iterator<Biome.SpawnListEntry> iterator = biome.getSpawnableList(type).iterator();
+			Iterator<Biome.SpawnListEntry> iterator = biome.getSpawnableList(type).iterator();
 			while (iterator.hasNext())
 			{
-				Class<? extends net.minecraft.entity.EntityLiving> entityClass = iterator.next().entityClass;
+				Class<? extends EntityLiving> entityClass = iterator.next().entityClass;
 				for (Class<?> managedClass : managed)
 				{
 					if (entityClass == managedClass)
@@ -453,10 +467,10 @@ public class BiomeRegister
 		}
 	}
 
-	private static void ensureSpawn(Biome biome, net.minecraft.entity.EnumCreatureType type,
-			Class<? extends net.minecraft.entity.EntityLiving> entityClass, int weight, int min, int max)
+	private static void ensureSpawn(Biome biome, EnumCreatureType type,
+			Class<? extends EntityLiving> entityClass, int weight, int min, int max)
 	{
-		java.util.List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
+		List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
 		for (Biome.SpawnListEntry entry : list)
 		{
 			if (entry.entityClass == entityClass)
@@ -467,11 +481,11 @@ public class BiomeRegister
 		list.add(new Biome.SpawnListEntry(entityClass, weight, min, max));
 	}
 
-	private static void removeSpawn(Biome biome, net.minecraft.entity.EnumCreatureType type,
-			Class<? extends net.minecraft.entity.EntityLiving> entityClass)
+	private static void removeSpawn(Biome biome, EnumCreatureType type,
+			Class<? extends EntityLiving> entityClass)
 	{
-		java.util.List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
-		java.util.Iterator<Biome.SpawnListEntry> iterator = list.iterator();
+		List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
+		Iterator<Biome.SpawnListEntry> iterator = list.iterator();
 		while (iterator.hasNext())
 		{
 			if (iterator.next().entityClass == entityClass)
@@ -481,10 +495,10 @@ public class BiomeRegister
 		}
 	}
 
-	private static void setSpawnWeight(Biome biome, net.minecraft.entity.EnumCreatureType type,
-			Class<? extends net.minecraft.entity.EntityLiving> entityClass, int weight)
+	private static void setSpawnWeight(Biome biome, EnumCreatureType type,
+			Class<? extends EntityLiving> entityClass, int weight)
 	{
-		java.util.List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
+		List<Biome.SpawnListEntry> list = biome.getSpawnableList(type);
 		for (Biome.SpawnListEntry entry : list)
 		{
 			if (entry.entityClass == entityClass)

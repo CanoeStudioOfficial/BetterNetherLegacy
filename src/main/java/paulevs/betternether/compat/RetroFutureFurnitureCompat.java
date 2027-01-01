@@ -4,47 +4,31 @@ import java.util.Locale;
 
 import com.canoestudio.retrofuturetrailsandtales.bookshelf.BlockChiseledBookshelf;
 import com.canoestudio.retrofuturetrickytrials.shelf.BlockShelf;
-import com.canoestudio.retrofuturetrickytrials.shelf.ShelfContent;
 import com.canoestudio.retrofuturetrickytrials.shelf.ShelfWood;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.init.SoundEvents;
-import net.minecraft.item.Item;
 import net.minecraftforge.common.util.EnumHelper;
-import paulevs.betternether.BetterNether;
 
 /**
- * RetroFuture 路径的家具实现（雕纹书架 / 完整架子），只在 RF 存在时加载。
+ * RetroFuture furniture block factories (chiseled bookshelf / shelf). Registration is done through
+ * RetroFuture's public ModernContent and ShelfItem APIs in {@link RetroFutureProvider}.
  */
-public final class RetroFutureFurnitureCompat
+final class RetroFutureFurnitureCompat
 {
 	private RetroFutureFurnitureCompat() {}
 
-	public static Block createChiseledBookshelf(String name)
+	static BlockChiseledBookshelf createChiseledBookshelfBlock()
 	{
-		BlockChiseledBookshelf bookshelf = new BlockChiseledBookshelf(SoundType.WOOD,
+		return new BlockChiseledBookshelf(SoundType.WOOD,
 				SoundEvents.UI_BUTTON_CLICK, SoundEvents.UI_BUTTON_CLICK,
 				SoundEvents.ENTITY_ITEM_PICKUP, SoundEvents.ENTITY_ITEM_PICKUP);
-		bookshelf.setRegistryName(name);
-		bookshelf.setTranslationKey(name);
-		bookshelf.setCreativeTab(BetterNether.BN_TAB);
-		return bookshelf;
 	}
 
-	public static CompatBlockItem createShelf(String name, String wood, MapColor color)
+	static BlockShelf createShelfBlock(String wood, MapColor color)
 	{
-		ShelfWood shelfWood = getOrCreateShelfWood(wood, color);
-		BlockShelf shelf = new BlockShelf(shelfWood, SoundType.WOOD);
-		shelf.setRegistryName(name);
-		shelf.setTranslationKey(name);
-		shelf.setCreativeTab(BetterNether.BN_TAB);
-		Item item = new ShelfContent.ItemShelf(shelf);
-		item.setRegistryName(name);
-		item.setTranslationKey(name);
-		item.setCreativeTab(BetterNether.BN_TAB);
-		return new CompatBlockItem(shelf, item);
+		return new BlockShelf(getOrCreateShelfWood(wood, color), SoundType.WOOD);
 	}
 
 	private static ShelfWood getOrCreateShelfWood(String wood, MapColor color)
@@ -59,6 +43,10 @@ public final class RetroFutureFurnitureCompat
 		String enumName = wood.toUpperCase(Locale.ENGLISH);
 		try
 		{
+			// New RetroFuture ShelfWood(name, owner, planks, strippedLog, mapColor, flammable).
+			// Keep owner as a non-installed sentinel: ShelfWood.exists() stays false, so RF's own
+			// ShelfContent does not auto-register a duplicate retrofuturecore:<wood>_shelf; BN
+			// registers its betternether:<wood>_shelf explicitly with this enum value.
 			ShelfWood sw = EnumHelper.addEnum(ShelfWood.class, enumName,
 					new Class<?>[] { String.class, String.class, String.class, String.class, MapColor.class, boolean.class },
 					wood, "betternether_off", wood + "_planks", "stripped_" + wood + "_log", color, Boolean.TRUE);

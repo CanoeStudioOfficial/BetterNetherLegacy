@@ -23,6 +23,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.blocks.BlockBNObsidian;
+import paulevs.betternether.compat.ModernCompat;
 import paulevs.betternether.blocks.BuildingBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.world.BNWorldGenerator;
@@ -165,10 +166,10 @@ public class AdvancementEvents
 		}
 		World world = event.getWorld();
 		BlockPos strike = new BlockPos(event.getEntity());
-		Block crying = paulevs.betternether.compat.ModernCompat.findBlock("minecraft:crying_obsidian");
+		Block crying = ModernCompat.findBlock("minecraft:crying_obsidian");
 		for (BlockPos rod : BlockPos.getAllInBox(strike.add(-3, -3, -3), strike.add(3, 3, 3)))
 		{
-			if (!paulevs.betternether.compat.RetroFutureCompat.isLightningRod(world.getBlockState(rod).getBlock()))
+			if (!ModernCompat.isLightningRod(world.getBlockState(rod).getBlock()))
 			{
 				continue;
 			}

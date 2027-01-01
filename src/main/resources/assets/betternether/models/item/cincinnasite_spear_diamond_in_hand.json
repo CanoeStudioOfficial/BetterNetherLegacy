@@ -1,5 +1,5 @@
 {
-    "parent": "retrofuturetrickytrials:item/spear_in_hand",
+    "parent": "betternether:item/spear_in_hand",
     "textures": {
         "layer0": "betternether:items/cincinnasite_spear_diamond_in_hand"
     }

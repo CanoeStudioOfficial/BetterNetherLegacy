@@ -35,12 +35,12 @@ public final class LavaFeatures
 	private static final IBlockState LAVA = Blocks.LAVA.getDefaultState();
 	private static final IBlockState MAGMA = Blocks.MAGMA.getDefaultState();
 	private static final IBlockState NETHERRACK = Blocks.NETHERRACK.getDefaultState();
-	private static final IBlockState BASALT = lookupModern("retrofuturenetherupdate:basalt", Blocks.NETHERRACK);
+	private static final IBlockState BASALT = lookupModern("retrofuturecore:basalt", Blocks.NETHERRACK);
 	private static final IBlockState AIR = Blocks.AIR.getDefaultState();
 	private static final IBlockState MOLTEN = FunctionalBlocksRegister.MOLTEN_GLOOMSCULK.getDefaultState();
 	private static final IBlockState VEINED = FunctionalBlocksRegister.VEINED_GLOOMSCULK.getDefaultState();
 	private static final IBlockState BLEACHED = FunctionalBlocksRegister.BLEACHED_GLOOMSCULK.getDefaultState();
-	private static final IBlockState SCULK = lookupModern("retrofuturethewildupdate:sculk", Blocks.NETHERRACK);
+	private static final IBlockState SCULK = lookupModern("retrofuturecore:sculk", Blocks.NETHERRACK);
 
 	private static IBlockState lookupModern(String name, Block fallback)
 	{
@@ -227,7 +227,7 @@ public final class LavaFeatures
 			{
 				return null;
 			}
-			return paulevs.betternether.world.WorldUtils.getBlockState(world, pos);
+			return WorldUtils.getBlockState(world, pos);
 		}
 	}
 
@@ -377,7 +377,7 @@ public final class LavaFeatures
 		for (int y = 108; y >= 8; y--)
 		{
 			cursor.setPos(x, y, z);
-			IBlockState floor = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor);
+			IBlockState floor = WorldUtils.getBlockState(world, cursor);
 			if (!floor.isOpaqueCube() || floor.getMaterial().isLiquid())
 			{
 				continue;
@@ -386,7 +386,7 @@ public final class LavaFeatures
 			for (int i = 1; i <= HEADROOM; i++)
 			{
 				cursor.setPos(x, y + i, z);
-				if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() != Blocks.AIR)
+				if (WorldUtils.getBlockState(world, cursor).getBlock() != Blocks.AIR)
 				{
 					room = false;
 					break;
@@ -444,7 +444,7 @@ public final class LavaFeatures
 		for (int i = 1; i <= HEADROOM + 1; i++)
 		{
 			cursor.setPos(x, lake.centerY + i, z);
-			if (isOpen(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor)))
+			if (isOpen(WorldUtils.getBlockState(world, cursor)))
 			{
 				return i - 1;
 			}
@@ -465,18 +465,18 @@ public final class LavaFeatures
 		for (int y = surfaceY; y > bedY; y--)
 		{
 			cursor.setPos(x, y, z);
-			paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, LAVA, 18);
+			WorldUtils.setBlockState(world, cursor, LAVA, 18);
 		}
 		cursor.setPos(x, bedY, z);
-		paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, bowl > 0 ? MAGMA : MOLTEN, 18);
+		WorldUtils.setBlockState(world, cursor, bowl > 0 ? MAGMA : MOLTEN, 18);
 		for (int y = bedY - 1; y >= bedY - BED_SHELL; y--)
 		{
 			cursor.setPos(x, y, z);
-			if (!isOpen(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor)))
+			if (!isOpen(WorldUtils.getBlockState(world, cursor)))
 			{
 				break;
 			}
-			paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, NETHERRACK, 18);
+			WorldUtils.setBlockState(world, cursor, NETHERRACK, 18);
 		}
 		clearAbove(world, cursor, lake, x, z);
 	}
@@ -486,11 +486,11 @@ public final class LavaFeatures
 		for (int y = lake.centerY + 1; y <= lake.centerY + HEADROOM; y++)
 		{
 			cursor.setPos(x, y, z);
-			if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() == Blocks.AIR)
+			if (WorldUtils.getBlockState(world, cursor).getBlock() == Blocks.AIR)
 			{
 				continue;
 			}
-			paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, AIR, 18);
+			WorldUtils.setBlockState(world, cursor, AIR, 18);
 		}
 	}
 
@@ -524,7 +524,7 @@ public final class LavaFeatures
 
 		cursor.setPos(x, groundY, z);
 		IBlockState ground = shoreGround(lake, x, z, s);
-		paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, ground, 18);
+		WorldUtils.setBlockState(world, cursor, ground, 18);
 		if (random.nextDouble() < 1D - 0.75D * s)
 		{
 			vegetate(world, cursor, random, s, ground);
@@ -537,7 +537,7 @@ public final class LavaFeatures
 		for (int y = fromY - 1; y >= fromY - APRON_FILL_DEPTH; y--)
 		{
 			cursor.setPos(x, y, z);
-			IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor);
+			IBlockState state = WorldUtils.getBlockState(world, cursor);
 			if (!isOpen(state) && state.getMaterial().isSolid())
 			{
 				groundY = y;
@@ -551,12 +551,12 @@ public final class LavaFeatures
 		for (int y = fromY - 2; y > groundY; y--)
 		{
 			cursor.setPos(x, y, z);
-			paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, NETHERRACK, 18);
+			WorldUtils.setBlockState(world, cursor, NETHERRACK, 18);
 		}
 		if (fromY - 1 > groundY)
 		{
 			cursor.setPos(x, fromY - 1, z);
-			paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, VEINED, 18);
+			WorldUtils.setBlockState(world, cursor, VEINED, 18);
 		}
 		return true;
 	}
@@ -566,7 +566,7 @@ public final class LavaFeatures
 		for (int y = topY; y >= bottomY; y--)
 		{
 			cursor.setPos(x, y, z);
-			IBlockState state = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor);
+			IBlockState state = WorldUtils.getBlockState(world, cursor);
 			if (!isOpen(state) && state.getMaterial().isSolid())
 			{
 				return y;
@@ -588,7 +588,7 @@ public final class LavaFeatures
 	private static void vegetate(World world, BlockPos.MutableBlockPos ground, Random random, double s, IBlockState groundState)
 	{
 		BlockPos above = ground.up();
-		if (paulevs.betternether.world.WorldUtils.getBlockState(world, above).getBlock() != Blocks.AIR)
+		if (WorldUtils.getBlockState(world, above).getBlock() != Blocks.AIR)
 		{
 			return;
 		}
@@ -598,7 +598,7 @@ public final class LavaFeatures
 			boolean clear = true;
 			for (int i = 0; i < height; i++)
 			{
-				if (paulevs.betternether.world.WorldUtils.getBlockState(world, above.up(i)).getBlock() != Blocks.AIR)
+				if (WorldUtils.getBlockState(world, above.up(i)).getBlock() != Blocks.AIR)
 				{
 					clear = false;
 					break;
@@ -611,7 +611,7 @@ public final class LavaFeatures
 				{
 					BlockGloomwispVine.TripleShape shape = i == height - 1 ? BlockGloomwispVine.TripleShape.TOP
 							: (i == 0 ? BlockGloomwispVine.TripleShape.BOTTOM : BlockGloomwispVine.TripleShape.MIDDLE);
-					paulevs.betternether.world.WorldUtils.setBlockState(world, above.up(i),
+					WorldUtils.setBlockState(world, above.up(i),
 							stalk.withProperty(BlockGloomwispVine.SHAPE, shape), 18);
 				}
 				return;
@@ -628,7 +628,7 @@ public final class LavaFeatures
 			plant = (groundState == BLEACHED ? PlantsBlocksRegister.PALE_GLOOMGRASS
 					: PlantsBlocksRegister.GLOOMGRASS).getDefaultState();
 		}
-		paulevs.betternether.world.WorldUtils.setBlockState(world, above, plant, 18);
+		WorldUtils.setBlockState(world, above, plant, 18);
 	}
 
 	// ------------------------------------------------------------------
@@ -673,7 +673,7 @@ public final class LavaFeatures
 		for (EnumFacing dir : EnumFacing.HORIZONTALS)
 		{
 			probe.setPos(x + dir.getXOffset(), y, z + dir.getZOffset());
-			if (!isGroundOrLava(paulevs.betternether.world.WorldUtils.getBlockState(world, probe).getBlock()))
+			if (!isGroundOrLava(WorldUtils.getBlockState(world, probe).getBlock()))
 			{
 				return false;
 			}
@@ -684,7 +684,7 @@ public final class LavaFeatures
 			for (int d = 1; d <= 3; d++)
 			{
 				probe.setPos(x + dir.getXOffset() * d, y + 1, z + dir.getZOffset() * d);
-				if (isGroundOrLava(paulevs.betternether.world.WorldUtils.getBlockState(world, probe).getBlock()))
+				if (isGroundOrLava(WorldUtils.getBlockState(world, probe).getBlock()))
 				{
 					found = true;
 					break;
@@ -707,13 +707,13 @@ public final class LavaFeatures
 	{
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		cursor.setPos(x, floorY, z);
-		Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
+		Block block = WorldUtils.getBlockState(world, cursor).getBlock();
 		if (!TerrainShaper.isNaturalTerrain(block)) return;
 		cursor.setPos(x, floorY + 1, z);
-		if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() != Blocks.AIR) return;
+		if (WorldUtils.getBlockState(world, cursor).getBlock() != Blocks.AIR) return;
 		if (!isBasin(world, x, floorY, z)) return;
 		cursor.setPos(x, floorY, z);
-		paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, LAVA, 18);
+		WorldUtils.setBlockState(world, cursor, LAVA, 18);
 	}
 
 	private static void placeFloodedPit(World world, int x, int y, int z, Random random)
@@ -728,28 +728,28 @@ public final class LavaFeatures
 	{
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		cursor.setPos(x, floorY, z);
-		Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
+		Block block = WorldUtils.getBlockState(world, cursor).getBlock();
 		if (block == Blocks.LAVA || !TerrainShaper.isNaturalTerrain(block)) return;
 		int length = 1 + random.nextInt(3);
 		for (int i = 1; i <= length; i++)
 		{
 			cursor.setPos(x, floorY - i, z);
-			Block below = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
+			Block below = WorldUtils.getBlockState(world, cursor).getBlock();
 			if (TerrainShaper.isNaturalTerrain(below) || below == Blocks.LAVA)
 			{
-				paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, BASALT, 18);
+				WorldUtils.setBlockState(world, cursor, BASALT, 18);
 			}
 		}
 		cursor.setPos(x, floorY + 1, z);
-		if (paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock() != Blocks.AIR) return;
+		if (WorldUtils.getBlockState(world, cursor).getBlock() != Blocks.AIR) return;
 		cursor.setPos(x, floorY, z);
 		if (isBasin(world, x, floorY, z))
 		{
-			paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, LAVA, 18);
+			WorldUtils.setBlockState(world, cursor, LAVA, 18);
 		}
 		else
 		{
-			paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, random.nextBoolean() ? BASALT : AIR, 18);
+			WorldUtils.setBlockState(world, cursor, random.nextBoolean() ? BASALT : AIR, 18);
 		}
 	}
 
@@ -772,9 +772,9 @@ public final class LavaFeatures
 					continue;
 				}
 				cursor.setPos(wx, floorY, wz);
-				if (TerrainShaper.isNaturalTerrain(paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock()))
+				if (TerrainShaper.isNaturalTerrain(WorldUtils.getBlockState(world, cursor).getBlock()))
 				{
-					paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, MAGMA, 18);
+					WorldUtils.setBlockState(world, cursor, MAGMA, 18);
 				}
 			}
 		}
@@ -799,12 +799,12 @@ public final class LavaFeatures
 					continue;
 				}
 				cursor.setPos(wx, floorY, wz);
-				Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
+				Block block = WorldUtils.getBlockState(world, cursor).getBlock();
 				if (block == FunctionalBlocksRegister.BLEACHED_GLOOMSCULK
 						|| block == FunctionalBlocksRegister.VEINED_GLOOMSCULK
 						|| block == Blocks.NETHERRACK)
 				{
-					paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, MOLTEN, 18);
+					WorldUtils.setBlockState(world, cursor, MOLTEN, 18);
 				}
 			}
 		}
@@ -822,13 +822,13 @@ public final class LavaFeatures
 				for (int wy = y - 3; wy <= y + 3; wy++)
 				{
 					cursor.setPos(wx, wy, wz);
-					Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
+					Block block = WorldUtils.getBlockState(world, cursor).getBlock();
 					if (block == FunctionalBlocksRegister.BLEACHED_GLOOMSCULK
 							|| block == FunctionalBlocksRegister.VEINED_GLOOMSCULK)
 					{
 						if (random.nextInt(4) == 0)
 						{
-							paulevs.betternether.world.WorldUtils.setBlockState(world, cursor, MOLTEN, 18);
+							WorldUtils.setBlockState(world, cursor, MOLTEN, 18);
 						}
 						break;
 					}
@@ -843,7 +843,7 @@ public final class LavaFeatures
 		for (int y = top; y >= 5; y--)
 		{
 			cursor.setPos(x, y, z);
-			Block block = paulevs.betternether.world.WorldUtils.getBlockState(world, cursor).getBlock();
+			Block block = WorldUtils.getBlockState(world, cursor).getBlock();
 			if (TerrainShaper.isNaturalTerrain(block))
 			{
 				return y;

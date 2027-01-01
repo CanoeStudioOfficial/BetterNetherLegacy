@@ -7,6 +7,7 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import paulevs.betternether.compat.RetroFutureCompat;
 import paulevs.betternether.proxy.CommonProxy;
 import paulevs.betternether.tab.BNCreativeTab;
 
@@ -15,7 +16,7 @@ import paulevs.betternether.tab.BNCreativeTab;
 		name = BetterNether.NAME,
 		version = BetterNether.VERSION,
 		guiFactory = "paulevs.betternether.config.BNGuiFactory",
-		dependencies = "after:retrofuturecore;after:retrofuturenetherupdate;after:retrofuturethewildupdate;after:retrofuturevillageandpillage;after:retrofuturetrailsandtales;after:retrofuturelushcave;after:retrofuturetrickytrials;after:farmers_future_delight"
+		dependencies = "after:retrofuturecore"
 )
 public class BetterNether
 {
@@ -57,11 +58,11 @@ public class BetterNether
 
 	public static boolean hasRetroFuture()
 	{
-		return paulevs.betternether.compat.RetroFutureCompat.hasCore();
+		return RetroFutureCompat.hasCore();
 	}
 
 	public static boolean hasRetroFutureModule(String modid)
 	{
-		return paulevs.betternether.compat.RetroFutureCompat.isModLoaded(modid);
+		return RetroFutureCompat.isModLoaded(modid);
 	}
 }

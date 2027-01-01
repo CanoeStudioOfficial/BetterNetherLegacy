@@ -20,6 +20,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.ResourceLocation;
+import paulevs.betternether.compat.ModernCompat;
 
 /**
  * BetterNether criterion trigger fired when obsidian is converted by a lightning rod.
@@ -265,8 +266,7 @@ public class ConvertByLightningTrigger implements ICriterionTrigger<ConvertByLig
 
 		private static boolean isRetroFutureNamespace(String namespace)
 		{
-			return "retrofuturenetherupdate".equals(namespace) || "retrofuturecore".equals(namespace)
-					|| "farmers_future_delight".equals(namespace);
+			return ModernCompat.isRetroFutureNamespace(namespace);
 		}
 
 		@Override

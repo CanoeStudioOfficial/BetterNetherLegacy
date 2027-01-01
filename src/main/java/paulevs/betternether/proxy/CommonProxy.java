@@ -1,5 +1,7 @@
 package paulevs.betternether.proxy;
 
+import java.io.File;
+
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -18,34 +20,36 @@ import paulevs.betternether.blocks.StructuresBlocksRegister;
 import paulevs.betternether.blocks.StalagnateWartBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.blocks.WoodsBlocksRegister;
+import paulevs.betternether.compat.ModernCompat;
+import paulevs.betternether.config.BNConfig;
 import paulevs.betternether.config.ConfigLoader;
 import paulevs.betternether.entities.EntityRegister;
 import paulevs.betternether.events.EventsHandler;
 import paulevs.betternether.items.ItemsRegister;
 import paulevs.betternether.enchantments.EnchantmentsRegister;
-import paulevs.betternether.items.ArmorTrimsRegister;
-import paulevs.betternether.items.BoatsRegister;
 import paulevs.betternether.items.EquipmentRegister;
 import paulevs.betternether.recipes.BrewingRecipes;
 import paulevs.betternether.recipes.CraftingRecipesRegister;
 import paulevs.betternether.recipes.RecipeRegister;
+import paulevs.betternether.portals.PortalEventHandler;
 import paulevs.betternether.sounds.SoundRegister;
+import paulevs.betternether.tab.CreativeTabAssigner;
 import paulevs.betternether.tileentities.TileEntityRegister;
 import paulevs.betternether.world.BNWorldGenerator;
+import paulevs.betternether.world.NetherGameRules;
 
 public class CommonProxy
 {
 	public void preInit(FMLPreInitializationEvent event)
 	{
-		paulevs.betternether.config.BNConfig.load(new java.io.File(event.getModConfigurationDirectory(), "betternether-client.cfg"));
+		BNConfig.load(new File(event.getModConfigurationDirectory(), "betternether-client.cfg"));
 		ConfigLoader.load(event.getSuggestedConfigurationFile(), event.getModConfigurationDirectory());
 		EventsHandler.init();
 		BlocksRegister.register();
 		BlocksRegister.registerOreDictionary();
 		ItemsRegister.register();
 		BuildingBlocksRegister.register();
-		boolean retroFuture = paulevs.betternether.BetterNether.hasRetroFuture();
-		boolean modernProvider = paulevs.betternether.compat.ModernCompat.hasModernProvider();
+		boolean modernProvider = ModernCompat.hasModernProvider();
 		if (modernProvider)
 		{
 			WoodsBlocksRegister.register();
@@ -55,7 +59,7 @@ public class CommonProxy
 		QuartzGlassBlocksRegister.register();
 		RoofsBlocksRegister.register();
 		FunctionalBlocksRegister.register();
-		if (paulevs.betternether.compat.ModernCompat.hasFurnitureProvider())
+		if (ModernCompat.hasFurnitureProvider())
 		{
 			FurnitureBlocksRegister.register();
 		}
@@ -66,24 +70,17 @@ public class CommonProxy
 			StalagnateWartBlocksRegister.register();
 		}
 		EquipmentRegister.register();
-		if (retroFuture)
-		{
-			BoatsRegister.register();
-		}
-		else if (paulevs.betternether.compat.ModernCompat.isFarmerFutureDelight())
-		{
-			paulevs.betternether.items.BoatsFFDRegister.register();
-		}
+		ModernCompat.registerBoats();
 		EnchantmentsRegister.register();
 		RecipeRegister.register();
 		CraftingRecipesRegister.register();
 		BrewingRecipes.register();
-		ArmorTrimsRegister.register();
+		ModernCompat.registerArmorTrims();
 		SoundRegister.register();
-		paulevs.betternether.tab.CreativeTabAssigner.assign();
-		paulevs.betternether.loot.BNLootTables.register();
-		MinecraftForge.EVENT_BUS.register(paulevs.betternether.world.NetherGameRules.class);
-		MinecraftForge.EVENT_BUS.register(paulevs.betternether.portals.PortalEventHandler.class);
+		CreativeTabAssigner.assign();
+		ModernCompat.registerLoot();
+		MinecraftForge.EVENT_BUS.register(NetherGameRules.class);
+		MinecraftForge.EVENT_BUS.register(PortalEventHandler.class);
 		EntityRegister.register();
 		TileEntityRegister.register();
 		MinecraftForge.EVENT_BUS.register(new EventsHandler());
@@ -91,7 +88,7 @@ public class CommonProxy
 
 	public void init(FMLInitializationEvent event)
 	{
-		// 延迟到注册表事件之后再初始化群系，确保 RetroFuture / Farmer's Future Delight
+		// 延迟到注册表事件之后再初始化群系，确保 RetroFuture
 		// 提供的高版本方块已经注册，群系表层状态能解析到正确方块。
 		ConfigLoader.loadBiomes();
 		BiomeRegister.registerBiomes();

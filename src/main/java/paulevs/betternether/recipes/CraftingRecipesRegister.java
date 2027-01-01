@@ -1,5 +1,7 @@
 package paulevs.betternether.recipes;
 
+import net.minecraft.block.Block;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -7,6 +9,7 @@ import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.common.registry.GameRegistry;
+import paulevs.betternether.compat.ModernCompat;
 
 /**
  * Crafting recipes for ported wood sets and equipment (batch 14).
@@ -17,7 +20,7 @@ public class CraftingRecipesRegister
 
 	public static void register()
 	{
-		if (paulevs.betternether.compat.ModernCompat.hasModernProvider())
+		if (ModernCompat.hasModernProvider())
 		{
 			registerWoodRecipes();
 		}
@@ -37,22 +40,22 @@ public class CraftingRecipesRegister
 			{
 				String baseName = "cincinnasite_" + piece;
 				String resultName = baseName + "_diamond";
-				registerSmithingUpgrade(baseName, resultName, net.minecraft.init.Items.DIAMOND, diamondTemplate);
+				registerSmithingUpgrade(baseName, resultName, Items.DIAMOND, diamondTemplate);
 			}
 		}
 		if (flamingTemplate != null)
 		{
 			for (String piece : new String[] { "axe", "pickaxe", "hoe", "shovel", "sword", "spear", "hammer", "excavator" })
 			{
-				registerSmithingUpgrade("nether_ruby_" + piece, "flaming_ruby_" + piece, net.minecraft.init.Items.BLAZE_POWDER, flamingTemplate);
+				registerSmithingUpgrade("nether_ruby_" + piece, "flaming_ruby_" + piece, Items.BLAZE_POWDER, flamingTemplate);
 			}
 			for (String piece : new String[] { "helmet", "chestplate", "leggings", "boots" })
 			{
-				registerSmithingUpgrade("nether_ruby_" + piece, "flaming_ruby_" + piece, net.minecraft.init.Items.BLAZE_POWDER, flamingTemplate);
+				registerSmithingUpgrade("nether_ruby_" + piece, "flaming_ruby_" + piece, Items.BLAZE_POWDER, flamingTemplate);
 			}
 		}
 		Item bowlTemplate = item("bowl_upgrade_smithing_template");
-		Item netheriteIngot = retroItem("netherite_ingot", "retrofuturenetherupdate", "retrofuturecore", "farmers_future_delight");
+		Item netheriteIngot = ModernCompat.findItem("retrofuturecore:netherite_ingot");
 		if (bowlTemplate != null && netheriteIngot != null)
 		{
 			registerSmithingUpgrade("cincinnasite_fire_bowl", "netherite_fire_bowl", netheriteIngot, bowlTemplate);
@@ -85,7 +88,7 @@ public class CraftingRecipesRegister
 				Ingredient.fromStacks(new ItemStack(base)),
 				Ingredient.fromStacks(new ItemStack(material)),
 				Ingredient.fromStacks(new ItemStack(template)));
-		paulevs.betternether.compat.RetroFutureCompat.addSmithingTransform(
+		ModernCompat.addSmithingTransform(
 				Ingredient.fromStacks(new ItemStack(template)),
 				Ingredient.fromStacks(new ItemStack(base)),
 				Ingredient.fromStacks(new ItemStack(material)),
@@ -182,8 +185,8 @@ public class CraftingRecipesRegister
 
 	private static Item blockItem(String path)
 	{
-		net.minecraft.block.Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", path));
-		if (block == null || block == net.minecraft.init.Blocks.AIR)
+		Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", path));
+		if (block == null || block == Blocks.AIR)
 		{
 			return null;
 		}

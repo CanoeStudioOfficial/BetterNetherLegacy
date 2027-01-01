@@ -36,7 +36,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturenetherupdate:crying_obsidian",
+                    "name": "retrofuturecore:crying_obsidian",
                     "weight": 3,
                     "functions": [
                         {
@@ -142,7 +142,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturenetherupdate:netherite_pickaxe",
+                    "name": "retrofuturecore:netherite_pickaxe",
                     "weight": 2,
                     "functions": [
                         {
@@ -197,7 +197,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturetrailsandtales:netherite_upgrade_smithing_template",
+                    "name": "retrofuturecore:netherite_upgrade_smithing_template",
                     "weight": 3
                 }
             ]
@@ -212,7 +212,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturevillageandpillage:lectern",
+                    "name": "retrofuturecore:lectern",
                     "weight": 4
                 }
             ],

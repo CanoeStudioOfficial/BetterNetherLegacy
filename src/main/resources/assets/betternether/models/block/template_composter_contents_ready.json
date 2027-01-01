@@ -1,7 +1,7 @@
 {
     "textures": {
-        "particle": "retrofuturevillageandpillage:blocks/composter_compost",
-        "inside": "retrofuturevillageandpillage:blocks/composter_ready"
+        "particle": "retrofuturecore:blocks/composter_compost",
+        "inside": "retrofuturecore:blocks/composter_ready"
     },
     "elements": [
         {

@@ -1,13 +1,16 @@
 package paulevs.betternether.client;
 
-import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.tileentity.TileEntity;
+import com.canoestudio.retrofuturecore.wood.client.WoodSignRenderer;
+import com.canoestudio.retrofuturenetherupdate.blocks.client.BlocksClient;
+
+import net.minecraft.world.World;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import paulevs.betternether.compat.RetroFutureCompat;
+import paulevs.betternether.tileentities.TileEntityBHRFSign;
 
 /**
- * Optional client renderer bindings implemented through reflection so the mod
- * loads when RetroFuture (or one of its modules) is absent.
+ * Client renderer binding for BN's own RetroFuture sign tile. Unified RetroFuture
+ * registers the renderers for its own shelf/hanging-sign tiles itself.
  */
 public final class RetroFutureClientCompat
 {
@@ -19,62 +22,16 @@ public final class RetroFutureClientCompat
 		{
 			return;
 		}
-		try
-		{
-			Class<? extends TileEntity> signTe = Class.forName("paulevs.betternether.tileentities.TileEntityBHRFSign")
-					.asSubclass(TileEntity.class);
-			Object renderer = Class.forName("com.canoestudio.retrofuturecore.wood.client.WoodSignRenderer")
-					.getDeclaredConstructor().newInstance();
-			bind(signTe, renderer);
-		}
-		catch (Throwable ignored)
-		{
-		}
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHRFSign.class, new WoodSignRenderer());
 	}
 
-	public static void registerModules()
+	public static boolean spawnTear(World world, double x, double y, double z)
 	{
-		if (RetroFutureCompat.hasTrailsAndTales())
+		if (!RetroFutureCompat.hasCore())
 		{
-			try
-			{
-				Class<? extends TileEntity> te = Class.forName(
-						"com.canoestudio.retrofuturetrailsandtales.hangingsign.TileHangingSign")
-						.asSubclass(TileEntity.class);
-				Object renderer = Class.forName(
-						"com.canoestudio.retrofuturetrailsandtales.hangingsign.client.HangingSignRenderer")
-						.getDeclaredConstructor().newInstance();
-				bind(te, renderer);
-			}
-			catch (Throwable ignored)
-			{
-			}
+			return false;
 		}
-		if (RetroFutureCompat.hasTrickyTrials())
-		{
-			try
-			{
-				Class<? extends TileEntity> te = Class.forName(
-						"com.canoestudio.retrofuturetrickytrials.shelf.TileEntityShelf")
-						.asSubclass(TileEntity.class);
-				Object renderer = Class.forName(
-						"com.canoestudio.retrofuturetrickytrials.shelf.client.RenderShelf")
-						.getDeclaredConstructor().newInstance();
-				bind(te, renderer);
-			}
-			catch (Throwable ignored)
-			{
-			}
-		}
-	}
-
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	private static void bind(Class<? extends TileEntity> teClass, Object renderer) throws Exception
-	{
-		if (!(renderer instanceof TileEntitySpecialRenderer))
-		{
-			return;
-		}
-		ClientRegistry.bindTileEntitySpecialRenderer((Class) teClass, (TileEntitySpecialRenderer) renderer);
+		BlocksClient.tear(world, x, y, z);
+		return true;
 	}
 }
