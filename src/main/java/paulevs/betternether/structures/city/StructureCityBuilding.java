@@ -47,6 +47,15 @@ public class StructureCityBuilding extends StructureNBT
 	
 	private void init()
 	{
+		if (template == null)
+		{
+			bb = new BoundingBox(new BlockPos(0, 0, 0));
+			ends = new BlockPos[0];
+			dirs = new EnumFacing[0];
+			rotationOffset = new BlockPos(0, 0, 0);
+			rotation = Rotation.NONE;
+			return;
+		}
 		BlockPos size = template.getSize();
 		bb = new BoundingBox(size);
 		Map<BlockPos, String> map = template.getDataBlocks(BlockPos.ORIGIN, DEFAULT_SETTINGS);
@@ -91,6 +100,10 @@ public class StructureCityBuilding extends StructureNBT
 	
 	public void place(World world, BlockPos pos)
 	{
+		if (template == null)
+		{
+			return;
+		}
 		BlockPos p = pos.add(rotationOffset);
 		template.addBlocksToWorld(world, p, DEFAULT_SETTINGS.copy().setRotation(rotation), 18);
 		for (BlockPos rep : ends)
@@ -137,6 +150,10 @@ public class StructureCityBuilding extends StructureNBT
 
 	public void placeInChunk(World world, BlockPos pos, StructureBoundingBox boundingBox, net.minecraft.world.gen.structure.template.ITemplateProcessor processor)
 	{
+		if (template == null)
+		{
+			return;
+		}
 		BlockPos p = pos.add(rotationOffset);
 		net.minecraft.world.gen.structure.template.PlacementSettings settings = DEFAULT_SETTINGS.copy().setRotation(rotation).setBoundingBox(boundingBox);
 		if (processor != null)
@@ -203,6 +220,11 @@ public class StructureCityBuilding extends StructureNBT
 	public StructureCityBuilding getRotated(Rotation rotation)
 	{
 		StructureCityBuilding building = this.clone();
+		if (building.template == null)
+		{
+			building.rotation = Rotation.NONE;
+			return building;
+		}
 		building.rotation = rotation;
 		building.rotationOffset = building.template.getSize().rotate(rotation);
 		int x = building.rotationOffset.getX();

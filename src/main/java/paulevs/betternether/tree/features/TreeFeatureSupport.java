@@ -17,7 +17,9 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import paulevs.betternether.blocks.BlockBHLeaves;
+import paulevs.betternether.blocks.BlockFallback;
 import paulevs.betternether.blocks.BlocksRegister;
+import paulevs.betternether.compat.ModernCompat;
 
 /**
  * Shared 1.12.2 support used by the exact tree feature ports.
@@ -44,8 +46,7 @@ public final class TreeFeatureSupport
 
 	public static Block block(String name)
 	{
-		Block b = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", name));
-		return b == null ? Blocks.AIR : b;
+		return BlockFallback.get("betternether:" + name);
 	}
 
 	public static IBlockState state(String name)
@@ -56,7 +57,7 @@ public final class TreeFeatureSupport
 	public static IBlockState log(String woodName)
 	{
 		Block log = block(woodName + "_log");
-		return log != Blocks.AIR ? log.getDefaultState() : Blocks.NETHER_BRICK.getDefaultState();
+		return log != Blocks.AIR ? log.getDefaultState() : Blocks.AIR.getDefaultState();
 	}
 
 	public static IBlockState bark(String woodName)
@@ -156,14 +157,13 @@ public final class TreeFeatureSupport
 		{
 			return true;
 		}
-		String id = block.getRegistryName() == null ? "" : block.getRegistryName().toString();
-		return id.equals("retrofuturenetherupdate:soul_soil")
-				|| id.equals("retrofuturenetherupdate:crimson_nylium")
-				|| id.equals("retrofuturenetherupdate:warped_nylium")
-				|| id.equals("retrofuturenetherupdate:netherrack")
-				|| id.equals("retrofuturenetherupdate:blackstone")
-				|| id.equals("retrofuturenetherupdate:crimson_wart_block")
-				|| id.equals("retrofuturenetherupdate:warped_wart_block");
+		return ModernCompat.isModernBlock(block, "soul_soil")
+				|| ModernCompat.isModernBlock(block, "crimson_nylium")
+				|| ModernCompat.isModernBlock(block, "warped_nylium")
+				|| ModernCompat.isModernBlock(block, "netherrack")
+				|| ModernCompat.isModernBlock(block, "blackstone")
+				|| ModernCompat.isModernBlock(block, "crimson_wart_block")
+				|| ModernCompat.isModernBlock(block, "warped_wart_block");
 	}
 
 	public static boolean isSoulSand(IBlockState state)
@@ -173,8 +173,7 @@ public final class TreeFeatureSupport
 		{
 			return true;
 		}
-		String id = block.getRegistryName() == null ? "" : block.getRegistryName().toString();
-		return id.equals("retrofuturenetherupdate:soul_soil");
+		return ModernCompat.isModernBlock(block, "soul_soil");
 	}
 
 	public static boolean isMycelium(IBlockState state)

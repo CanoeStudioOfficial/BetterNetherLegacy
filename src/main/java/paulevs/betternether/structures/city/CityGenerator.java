@@ -45,6 +45,11 @@ public class CityGenerator
 	private void addBuildingToList(String name, int offsetY, List<StructureCityBuilding> buildings)
 	{
 		StructureCityBuilding building = new StructureCityBuilding("city/" + name, offsetY);
+		if (!building.hasTemplate())
+		{
+			System.out.println("[BetterNether] Missing city structure: city/" + name);
+			return;
+		}
 		buildings.add(building);
 		buildings.add(building.getRotated(Rotation.CLOCKWISE_90));
 		buildings.add(building.getRotated(Rotation.CLOCKWISE_180));
@@ -62,6 +67,10 @@ public class CityGenerator
 
 	private void attachBuildings(Random random, ArrayList<BuildingInfo> city)
 	{
+		if (buildings.isEmpty())
+		{
+			return;
+		}
 		for (BlockPos pos : ends)
 		{
 			boolean generate = true;
@@ -71,6 +80,10 @@ public class CityGenerator
 				for (int r = 0; r < 4 && generate; r++)
 				{
 					StructureCityBuilding building = buildings.get(b | r);
+					if (building.getEndsCount() == 0)
+					{
+						continue;
+					}
 					int index = random.nextInt(building.getEndsCount());
 					BlockPos offset = building.getPos(index);
 					BoundingBox bb = building.getBoundingBox().offset(pos).offsetNegative(offset);
@@ -101,6 +114,10 @@ public class CityGenerator
 			for (int n = 0; n < roadEnds.size(); n++)
 			{
 				StructureCityBuilding building = roadEnds.get(n);
+				if (building.getEndsCount() == 0)
+				{
+					continue;
+				}
 				BlockPos offset = building.getPos(0);
 				BoundingBox bb = building.getBoundingBox().offset(pos).offsetNegative(offset);
 				if (noCollisions(bb))
@@ -118,12 +135,24 @@ public class CityGenerator
 		add.clear();
 	}
 
+	public boolean hasUsableBuildings()
+	{
+		return !centers.isEmpty() && !buildings.isEmpty();
+	}
+
 	public ArrayList<BuildingInfo> generate(BlockPos pos, Random random)
 	{
 		ArrayList<BuildingInfo> city = new ArrayList<BuildingInfo>();
+		if (centers.isEmpty())
+		{
+			return city;
+		}
 		placeCenterBuilding(pos, centers.get(random.nextInt(centers.size())), city);
-		for (int i = 0; i < 2 + random.nextInt(4); i++)
-			attachBuildings(random, city);
+		if (!buildings.isEmpty())
+		{
+			for (int i = 0; i < 2 + random.nextInt(4); i++)
+				attachBuildings(random, city);
+		}
 		closeRoads(city);
 		return city;
 	}

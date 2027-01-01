@@ -58,6 +58,7 @@ public class BNWorldGenerator
 			ThreadLocal.<HashMap<Long, NetherBiome>>withInitial(HashMap::new);
 
 	private static CityStructureManager cityManager;
+	private static NetherStructureGenerator structureGenerator;
 
 	private static final int SURFACE_MIN_Y = 5;
 	private static final int SURFACE_MAX_Y = 124;
@@ -81,12 +82,16 @@ public class BNWorldGenerator
 		{
 			cityManager = null;
 		}
+		structureGenerator = new NetherStructureGenerator(seed);
+		structureGenerator.load(world);
 	}
 
 	public static void save(World world)
 	{
 		if (cityManager != null)
 			cityManager.save(world);
+		if (structureGenerator != null)
+			structureGenerator.save(world);
 	}
 
 	/**
@@ -104,8 +109,20 @@ public class BNWorldGenerator
 	/**
 	 * Modern structure phase: BetterNether 26.3 nether city placement.
 	 */
+	public static void onChunkLoad(World world, int cx, int cz)
+	{
+		if (structureGenerator != null)
+		{
+			structureGenerator.onChunkLoad(world, cx, cz);
+		}
+	}
+
 	public static void generateStructures(World world, int cx, int cz)
 	{
+		if (structureGenerator != null)
+		{
+			structureGenerator.generate(world, cx, cz);
+		}
 		if (cityManager != null)
 		{
 			cityManager.generate(world, cx, cz);

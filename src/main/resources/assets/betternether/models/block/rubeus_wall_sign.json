@@ -1,0 +1,7 @@
+{
+    "parent": "betternether:block/template_wall_sign",
+    "textures": {
+        "all": "betternether:blocks/rubeus_sign",
+        "particle": "betternether:blocks/rubeus_sign"
+    }
+}

@@ -58,7 +58,6 @@ public class StructureNBT
 			return false;
 		}
 
-		BlockPos blockpos2 = getSize(rotation);
 		ChunkPos chunkPos = new ChunkPos(pos);
 		int minX = chunkPos.x << 4;
 		int minZ = chunkPos.z << 4;
@@ -66,8 +65,32 @@ public class StructureNBT
 				.setRotation(rotation)
 				.setChunk(chunkPos)
 				.setBoundingBox(new StructureBoundingBox(minX, 0, minZ, minX + 15, 255, minZ + 15));
-		pos = pos.add(-blockpos2.getX() >> 1, 0, -blockpos2.getZ() >> 1);
-		template.addBlocksToWorld(world, pos, placementsettings, 18);
+		template.addBlocksToWorld(world, getCenteredOrigin(pos, rotation), placementsettings, 18);
+		return true;
+	}
+
+	public BlockPos getCenteredOrigin(BlockPos center, Rotation rotation) {
+		if (template == null) {
+			return center;
+		}
+		BlockPos size = template.getSize().rotate(rotation);
+		return center.add(-size.getX() >> 1, 0, -size.getZ() >> 1);
+	}
+
+	public boolean placeInChunk(World world, BlockPos center, Rotation rotation,
+			StructureBoundingBox bounds, net.minecraft.world.gen.structure.template.ITemplateProcessor processor) {
+		if (template == null) {
+			return false;
+		}
+		PlacementSettings placementsettings = DEFAULT_SETTINGS.copy()
+				.setRotation(rotation)
+				.setChunk(new ChunkPos(center))
+				.setBoundingBox(bounds);
+		if (processor != null) {
+			template.addBlocksToWorld(world, getCenteredOrigin(center, rotation), processor, placementsettings, 18);
+		} else {
+			template.addBlocksToWorld(world, getCenteredOrigin(center, rotation), placementsettings, 18);
+		}
 		return true;
 	}
 	
@@ -109,12 +132,17 @@ public class StructureNBT
             nbttagcompound.setInteger("DataVersion", 500);
         }
 
+        StructurePalette.convert(nbttagcompound);
+
         Template template = new Template();
         template.read(nbttagcompound);
         
         return template;
     }
 
+	public boolean hasTemplate() {
+		return template != null;
+	}
 
 	public BlockPos getSize(Rotation rotation) {
 		if (rotation == Rotation.NONE || rotation == Rotation.CLOCKWISE_180) {

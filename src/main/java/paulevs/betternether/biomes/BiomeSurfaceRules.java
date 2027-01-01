@@ -10,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.blocks.BlocksRegister;
+import paulevs.betternether.compat.ModernCompat;
 import paulevs.betternether.config.ConfigLoader;
 import paulevs.betternether.noise.SimplexNoise;
 
@@ -25,8 +26,7 @@ public final class BiomeSurfaceRules
 
 	public static IBlockState modern(String id, IBlockState fallback)
 	{
-		Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id));
-		return block == null || block == Blocks.AIR ? fallback : block.getDefaultState();
+		return ModernCompat.getStateOr(id, fallback);
 	}
 
 	public static IBlockState soulSoil()

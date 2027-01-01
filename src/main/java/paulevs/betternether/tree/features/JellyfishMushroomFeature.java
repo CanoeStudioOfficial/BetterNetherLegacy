@@ -92,8 +92,7 @@ public class JellyfishMushroomFeature
 		{
 			return true;
 		}
-		String id = block.getRegistryName() == null ? "" : block.getRegistryName().toString();
-		return id.equals("retrofuturenetherupdate:crimson_nylium")
-				|| id.equals("retrofuturenetherupdate:warped_nylium");
+		return paulevs.betternether.compat.ModernCompat.isModernBlock(block, "crimson_nylium")
+				|| paulevs.betternether.compat.ModernCompat.isModernBlock(block, "warped_nylium");
 	}
 }

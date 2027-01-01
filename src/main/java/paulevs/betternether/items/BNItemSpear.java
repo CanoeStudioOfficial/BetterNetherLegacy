@@ -15,7 +15,7 @@ import net.minecraftforge.common.util.EnumHelper;
 import net.minecraftforge.oredict.OreDictionary;
 import paulevs.betternether.BetterNether;
 
-public class BNItemSpear extends ItemSpear
+public class BNItemSpear extends ItemSpear implements BNSpearItem
 {
 	private static final Class<?>[] TIER_PARAM_TYPES = new Class<?>[] {
 			String.class, int.class, float.class, int.class, float.class, float.class,

@@ -1,16 +1,19 @@
 {
-    "variants":  {
-                     "facing=north":  {
-                                          "model":  "betternether:willow_sign"
-                                      },
-                     "facing=south":  {
-                                          "model":  "betternether:willow_sign"
-                                      },
-                     "facing=west":  {
-                                         "model":  "betternether:willow_sign"
-                                     },
-                     "facing=east":  {
-                                         "model":  "betternether:willow_sign"
-                                     }
-                 }
+    "variants": {
+        "facing=north": {
+            "model": "betternether:willow_wall_sign",
+            "y": 180
+        },
+        "facing=south": {
+            "model": "betternether:willow_wall_sign"
+        },
+        "facing=east": {
+            "model": "betternether:willow_wall_sign",
+            "y": 270
+        },
+        "facing=west": {
+            "model": "betternether:willow_wall_sign",
+            "y": 90
+        }
+    }
 }

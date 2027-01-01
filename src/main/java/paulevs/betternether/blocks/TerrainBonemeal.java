@@ -364,14 +364,7 @@ public final class TerrainBonemeal
 
 	private static Block resolve(String id)
 	{
-		ResourceLocation name = new ResourceLocation(id);
-		Block block = ForgeRegistries.BLOCKS.getValue(name);
-		if ((block == null || block == Blocks.AIR)
-				&& "minecraft".equals(name.getNamespace())
-				&& ("crimson_fungus".equals(name.getPath()) || "warped_fungus".equals(name.getPath())))
-		{
-			block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("retrofuturenetherupdate", name.getPath()));
-		}
+		Block block = paulevs.betternether.compat.ModernCompat.findBlock(id);
 		return block == null ? Blocks.AIR : block;
 	}
 

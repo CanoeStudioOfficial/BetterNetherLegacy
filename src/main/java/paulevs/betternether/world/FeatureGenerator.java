@@ -25,7 +25,9 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.biomes.NetherBiome;
 import paulevs.betternether.noise.SimplexNoise;
+import paulevs.betternether.blocks.BlockFallback;
 import paulevs.betternether.blocks.BlockGloomwispVine;
+import paulevs.betternether.compat.ModernCompat;
 import paulevs.betternether.blocks.BlockStalactite;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.blocks.BuildingBlocksRegister;
@@ -155,7 +157,7 @@ public final class FeatureGenerator
 
 	private static Block modern(String id)
 	{
-		Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id));
+		Block block = ModernCompat.findBlock(id);
 		return block == null ? Blocks.AIR : block;
 	}
 
@@ -2096,11 +2098,7 @@ public final class FeatureGenerator
 
 	private static Block cryingObsidian()
 	{
-		Block block = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("minecraft", "crying_obsidian"));
-		if (block == null || block == Blocks.AIR)
-		{
-			block = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("retrofuturethewildupdate", "crying_obsidian"));
-		}
+		Block block = ModernCompat.findBlock("minecraft:crying_obsidian");
 		return block == null || block == Blocks.AIR ? Blocks.OBSIDIAN : block;
 	}
 
@@ -2221,8 +2219,8 @@ public final class FeatureGenerator
 
 	private static boolean canGenerateLucis(World world, BlockPos pos)
 	{
-		Block anchor = named("anchor_tree_bark");
-		Block anchorLog = named("anchor_tree_log");
+		Block anchor = BlockFallback.get("betternether:anchor_tree_bark");
+		Block anchorLog = BlockFallback.get("betternether:anchor_tree_log");
 		for (EnumFacing dir : EnumFacing.HORIZONTALS)
 		{
 			Block b = paulevs.betternether.world.WorldUtils.getBlockState(world, pos.offset(dir)).getBlock();

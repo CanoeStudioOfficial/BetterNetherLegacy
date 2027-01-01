@@ -21,7 +21,7 @@ public final class RetroFutureClientCompat
 		}
 		try
 		{
-			Class<? extends TileEntity> signTe = Class.forName("paulevs.betternether.tileentities.TileEntityBHSign")
+			Class<? extends TileEntity> signTe = Class.forName("paulevs.betternether.tileentities.TileEntityBHRFSign")
 					.asSubclass(TileEntity.class);
 			Object renderer = Class.forName("com.canoestudio.retrofuturecore.wood.client.WoodSignRenderer")
 					.getDeclaredConstructor().newInstance();

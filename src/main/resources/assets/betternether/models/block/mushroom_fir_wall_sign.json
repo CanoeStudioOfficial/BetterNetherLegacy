@@ -1,0 +1,7 @@
+{
+    "parent": "betternether:block/template_wall_sign",
+    "textures": {
+        "all": "betternether:blocks/mushroom_fir_sign",
+        "particle": "betternether:blocks/mushroom_fir_sign"
+    }
+}

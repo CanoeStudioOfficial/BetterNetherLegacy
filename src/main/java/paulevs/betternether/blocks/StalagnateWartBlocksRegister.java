@@ -3,10 +3,6 @@ package paulevs.betternether.blocks;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.canoestudio.retrofuturecore.wood.WoodBlocks;
-import com.canoestudio.retrofuturecore.wood.WoodKind;
-import com.canoestudio.retrofuturecore.wood.WoodSign;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSlab;
 import net.minecraft.block.SoundType;
@@ -19,16 +15,16 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemDoor;
 import net.minecraft.item.ItemSlab;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
-import paulevs.betternether.tileentities.TileEntityBHSign;
+import paulevs.betternether.items.ItemBHWoodSign;
 
 /**
  * Completes the high-version stalagnate and wart wood sets (batch 17).
+ * 不依赖 RetroFuture 的 WoodBlocks/WoodSign 类，FFD 环境下同样可用。
  */
 public class StalagnateWartBlocksRegister
 {
@@ -37,32 +33,33 @@ public class StalagnateWartBlocksRegister
 
 	public static void register()
 	{
+		if (!RENDERS.isEmpty() || !ITEM_RENDERS.isEmpty())
+		{
+			return;
+		}
 		registerStalagnate();
 		registerWart();
 	}
 
 	private static void registerStalagnate()
 	{
-		WoodKind kind = new WoodKind("betternether", "stalagnate", MapColor.WOOD, MapColor.BROWN);
 		registerBlock(new BlockBHPillar("stalagnate_log", Material.WOOD, MapColor.WOOD, SoundType.WOOD, 2.0F, 3.0F, 0));
 		registerBlock(new BlockBHPillar("stalagnate_stripped_log", Material.WOOD, MapColor.WOOD, SoundType.WOOD, 2.0F, 3.0F, 0));
 		registerBlock(new BlockBHPillar("stalagnate_stripped_bark", Material.WOOD, MapColor.WOOD, SoundType.WOOD, 2.0F, 3.0F, 0));
-		registerBlock(new BlockBHStalagnateTrunk("stalagnate_trunk"));
-
 		Block planks = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", "stalagnate_planks"));
 		if (planks == null)
 		{
-			planks = registerBlock(new WoodBlocks.Planks(kind));
+			planks = registerBlock(new BlockSimple("stalagnate_planks", Material.WOOD, MapColor.WOOD, SoundType.WOOD, 2.0F, 3.0F));
 		}
-		registerBlock(nameBlock(new WoodBlocks.Stairs(kind, planks.getDefaultState()), "stalagnate_stairs"));
-		registerSlab(kind, "stalagnate_slab", "stalagnate_slab_double");
-		registerBlock(nameBlock(new WoodBlocks.Fence(kind), "stalagnate_fence"));
-		registerBlock(nameBlock(new WoodBlocks.FenceGate(kind), "stalagnate_gate"));
-		registerDoor(kind, "stalagnate_door");
-		registerBlock(nameBlock(new WoodBlocks.TrapDoor(kind), "stalagnate_trapdoor"));
-		registerBlock(nameBlock(new WoodBlocks.PressurePlate(kind), "stalagnate_plate"));
-		registerBlock(nameBlock(new WoodBlocks.Button(kind), "stalagnate_button"));
-		registerSign(kind, "stalagnate_sign");
+		registerBlock(nameBlock(new BlockBNStairs("stalagnate_stairs", planks, SoundType.WOOD, 2.0F, 3.0F), "stalagnate_stairs"));
+		registerSlab("stalagnate_slab", "stalagnate_slab_double", MapColor.WOOD);
+		registerBlock(nameBlock(new WoodenFence("stalagnate_fence", MapColor.WOOD), "stalagnate_fence"));
+		registerBlock(nameBlock(new BlockWoodenGate("stalagnate_gate"), "stalagnate_gate"));
+		registerDoor("stalagnate_door");
+		registerBlock(new BlockBHTrapDoor("stalagnate_trapdoor", MapColor.WOOD, SoundType.WOOD));
+		registerBlock(nameBlock(new BlockPlateWooden("stalagnate_plate"), "stalagnate_plate"));
+		registerBlock(nameBlock(new BlockWoodenButton("stalagnate_button"), "stalagnate_button"));
+		registerSign("stalagnate", "stalagnate_sign", "stalagnate_wall_sign", MapColor.WOOD);
 		registerBlock(new BlockBHLadder("stalagnate_ladder"));
 		registerBlock(new BlockSimple("stalagnate_bookshelf", Material.WOOD, MapColor.WOOD, SoundType.WOOD, 1.5F, 5.0F));
 		registerBlock(new BlockBHCraftingTable("stalagnate_crafting_table", MapColor.WOOD));
@@ -70,22 +67,21 @@ public class StalagnateWartBlocksRegister
 
 	private static void registerWart()
 	{
-		WoodKind kind = new WoodKind("betternether", "wart", MapColor.RED, MapColor.RED);
 		registerBlock(new BlockBHPillar("wart_log", Material.WOOD, MapColor.RED, SoundType.WOOD, 2.0F, 3.0F, 0));
 		registerBlock(new BlockBHPillar("wart_bark", Material.WOOD, MapColor.RED, SoundType.WOOD, 2.0F, 3.0F, 0));
 		registerBlock(new BlockBHPillar("wart_stripped_log", Material.WOOD, MapColor.RED, SoundType.WOOD, 2.0F, 3.0F, 0));
 		registerBlock(new BlockBHPillar("wart_stripped_bark", Material.WOOD, MapColor.RED, SoundType.WOOD, 2.0F, 3.0F, 0));
 
-		Block planks = registerBlock(nameBlock(new WoodBlocks.Planks(kind), "wart_planks"));
-		registerBlock(nameBlock(new WoodBlocks.Stairs(kind, planks.getDefaultState()), "wart_stairs"));
-		registerSlab(kind, "wart_slab", "wart_slab_double");
-		registerBlock(nameBlock(new WoodBlocks.Fence(kind), "wart_fence"));
-		registerBlock(nameBlock(new WoodBlocks.FenceGate(kind), "wart_gate"));
-		registerDoor(kind, "wart_door");
-		registerBlock(nameBlock(new WoodBlocks.TrapDoor(kind), "wart_trapdoor"));
-		registerBlock(nameBlock(new WoodBlocks.PressurePlate(kind), "wart_plate"));
-		registerBlock(nameBlock(new WoodBlocks.Button(kind), "wart_button"));
-		registerSign(kind, "wart_sign");
+		Block planks = registerBlock(new BlockSimple("wart_planks", Material.WOOD, MapColor.RED, SoundType.WOOD, 2.0F, 3.0F));
+		registerBlock(nameBlock(new BlockBNStairs("wart_stairs", planks, SoundType.WOOD, 2.0F, 3.0F), "wart_stairs"));
+		registerSlab("wart_slab", "wart_slab_double", MapColor.RED);
+		registerBlock(nameBlock(new WoodenFence("wart_fence", MapColor.RED), "wart_fence"));
+		registerBlock(nameBlock(new BlockWoodenGate("wart_gate"), "wart_gate"));
+		registerDoor("wart_door");
+		registerBlock(new BlockBHTrapDoor("wart_trapdoor", MapColor.RED, SoundType.WOOD));
+		registerBlock(nameBlock(new BlockPlateWooden("wart_plate"), "wart_plate"));
+		registerBlock(nameBlock(new BlockWoodenButton("wart_button"), "wart_button"));
+		registerSign("wart", "wart_sign", "wart_wall_sign", MapColor.RED);
 		registerBlock(new BlockBHLadder("wart_ladder"));
 		registerBlock(new BlockSimple("wart_bookshelf", Material.WOOD, MapColor.RED, SoundType.WOOD, 1.5F, 5.0F));
 		registerBlock(new BlockBHCraftingTable("wart_crafting_table", MapColor.RED));
@@ -99,10 +95,10 @@ public class StalagnateWartBlocksRegister
 		return block;
 	}
 
-	private static void registerSlab(WoodKind kind, String halfName, String doubleName)
+	private static void registerSlab(String halfName, String doubleName, MapColor color)
 	{
-		WoodBlocks.Slab.Half half = nameBlock(new WoodBlocks.Slab.Half(kind), halfName);
-		WoodBlocks.Slab.Double dbl = nameBlock(new WoodBlocks.Slab.Double(kind, half), doubleName);
+		BlockBHWoodSlab.Half half = new BlockBHWoodSlab.Half(halfName, Material.WOOD, color, SoundType.WOOD);
+		BlockBHWoodSlab.Double dbl = new BlockBHWoodSlab.Double(doubleName, Material.WOOD, color, SoundType.WOOD, half);
 		ForgeRegistries.BLOCKS.register(half);
 		ForgeRegistries.BLOCKS.register(dbl);
 		ForgeRegistries.ITEMS.register(new ItemSlab(half, (BlockSlab) half, (BlockSlab) dbl)
@@ -111,9 +107,9 @@ public class StalagnateWartBlocksRegister
 		RENDERS.add(half);
 	}
 
-	private static void registerDoor(WoodKind kind, String name)
+	private static void registerDoor(String name)
 	{
-		WoodBlocks.Door door = nameBlock(new WoodBlocks.Door(kind), name);
+		BlockBNDoor door = new BlockBNDoor(name, Material.WOOD, SoundType.WOOD);
 		ForgeRegistries.BLOCKS.register(door);
 		Item doorItem = new ItemDoor(door).setRegistryName(name).setTranslationKey(name).setCreativeTab(BetterNether.BN_TAB);
 		door.setItem(doorItem);
@@ -121,15 +117,32 @@ public class StalagnateWartBlocksRegister
 		ITEM_RENDERS.add(doorItem);
 	}
 
-	private static void registerSign(WoodKind kind, String name)
+	private static void registerSign(String wood, String name, String wallName, MapColor color)
 	{
-		WoodSign.Standing standing = nameBlock(new WoodSign.Standing(kind, TileEntityBHSign::new), name);
-		WoodSign.Wall wall = nameBlock(new WoodSign.Wall(kind, TileEntityBHSign::new), name.replace("_sign", "_wall_sign"));
-		ForgeRegistries.BLOCKS.register(standing);
-		ForgeRegistries.BLOCKS.register(wall);
-		Item signItem = new WoodSign.SignItem(standing, wall, 200).setRegistryName(name).setTranslationKey(name).setCreativeTab(BetterNether.BN_TAB);
-		ForgeRegistries.ITEMS.register(signItem);
-		ITEM_RENDERS.add(signItem);
+		paulevs.betternether.compat.CompatSignSet signs;
+		if (paulevs.betternether.compat.RetroFutureCompat.hasCore())
+		{
+			signs = paulevs.betternether.compat.RetroFutureSignCompat.createWoodSigns(wood, name, wallName, color, color);
+		}
+		else if (paulevs.betternether.compat.ModernCompat.isFarmerFutureDelight())
+		{
+			signs = paulevs.betternether.compat.FarmerFutureSignCompat.createWoodSigns(wood, name, wallName);
+		}
+		else
+		{
+			BlockBHStandingSign standing = new BlockBHStandingSign(name, SoundType.WOOD);
+			BlockBHWallSign wall = new BlockBHWallSign(wallName, SoundType.WOOD);
+			ItemBHWoodSign signItem = new ItemBHWoodSign(standing, wall);
+			signItem.setRegistryName(name);
+			signItem.setTranslationKey(name);
+			standing.setItem(signItem);
+			wall.setItem(signItem);
+			signs = new paulevs.betternether.compat.CompatSignSet(standing, wall, signItem);
+		}
+		ForgeRegistries.BLOCKS.register(signs.primary);
+		ForgeRegistries.BLOCKS.register(signs.secondary);
+		ForgeRegistries.ITEMS.register(signs.item);
+		ITEM_RENDERS.add(signs.item);
 	}
 
 	private static Block registerBlock(Block block)
@@ -150,14 +163,16 @@ public class StalagnateWartBlocksRegister
 			Item item = Item.getItemFromBlock(block);
 			if (item != null && item != Items.AIR)
 			{
-				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0, new ModelResourceLocation(block.getRegistryName(), "inventory"));
+				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0,
+						new ModelResourceLocation(block.getRegistryName(), "inventory"));
 			}
 		}
 		for (Item item : ITEM_RENDERS)
 		{
 			if (item != null && item != Items.AIR)
 			{
-				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
+				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0,
+						new ModelResourceLocation(item.getRegistryName(), "inventory"));
 			}
 		}
 	}

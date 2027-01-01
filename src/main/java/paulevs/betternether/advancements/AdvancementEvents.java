@@ -165,11 +165,7 @@ public class AdvancementEvents
 		}
 		World world = event.getWorld();
 		BlockPos strike = new BlockPos(event.getEntity());
-		Block crying = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("retrofuturenetherupdate", "crying_obsidian"));
-		if (crying == null)
-		{
-			crying = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("retrofuturecore", "crying_obsidian"));
-		}
+		Block crying = paulevs.betternether.compat.ModernCompat.findBlock("minecraft:crying_obsidian");
 		for (BlockPos rod : BlockPos.getAllInBox(strike.add(-3, -3, -3), strike.add(3, 3, 3)))
 		{
 			if (!paulevs.betternether.compat.RetroFutureCompat.isLightningRod(world.getBlockState(rod).getBlock()))

@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
@@ -17,23 +18,26 @@ import javax.annotation.Nullable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import com.canoestudio.retrofuturecore.datapack.PackFormat;
-import com.canoestudio.retrofuturecore.loot.ModernLoot;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.Explosion;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.MinecraftForge;
@@ -45,20 +49,14 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 /**
- * 使用 RetroFuture 的现代战利品系统运行 BetterNether 26.3 的 634 个方块战利品表。
- *
- * <p>RetroFuture 的 PackLootTables 只读取数据包，不读取模组 JAR 里的 data/，所以这里从
- * classpath 读取 data/betternether/loot_table/blocks/*.json，交给 ModernLoot.roll 计算。
- * 1.12.2 的方块掉落仍会先经过 Java 的 getDrops，这里在 HarvestDropsEvent 最高优先级替换掉。</p>
- *
- * <p>同时精确实现高版本爆炸掉落语义：ExplosionEvent.Detonate 记录爆炸半径，在战利品 roll
- * 期间把半径传给 survives_explosion 条件和 explosion_decay 函数，并把 1.12.2 的二次掉落概率设为 1。</p>
+ * BetterNether 26.3 方块战利品表的通用求值器。
+ * 不依赖 RetroFuture 的 ModernLoot，RetroFuture 与 Farmer's Future Delight 二选一均可运行。
+ * 仍然在 HarvestDropsEvent 最高优先级替换 1.12.2 的 Java 掉落逻辑，并保留高版本爆炸掉落语义。
  */
 public final class RetroFutureBlockLoot
 {
 	private static final Logger LOGGER = LogManager.getLogger("BetterNether");
 	private static final String LOOT_DIR = "/data/betternether/loot_table/blocks/";
-	private static final PackFormat FORMAT = new PackFormat(121, 0);
 	private static final Map<String, JsonObject> TABLES = new ConcurrentHashMap<String, JsonObject>();
 
 	private static final ThreadLocal<Map<BlockPos, Float>> EXPLOSION_RADII = new ThreadLocal<Map<BlockPos, Float>>()
@@ -70,8 +68,6 @@ public final class RetroFutureBlockLoot
 		}
 	};
 	private static final ThreadLocal<Float> ROLL_RADIUS = new ThreadLocal<Float>();
-
-	private static final Field EXPLOSION_SIZE = findExplosionSize();
 
 	private static WeakReference<World> brokenWorld = new WeakReference<World>(null);
 	private static BlockPos brokenPos;
@@ -88,34 +84,6 @@ public final class RetroFutureBlockLoot
 			return;
 		}
 		registered = true;
-
-		ModernLoot.registerCondition("survives_explosion", (condition, ctx) ->
-		{
-			Float radius = ROLL_RADIUS.get();
-			if (radius == null)
-			{
-				return true;
-			}
-			return ctx.random.nextFloat() <= 1.0F / radius;
-		});
-
-		ModernLoot.registerFunction("explosion_decay", (fn, stack, ctx) ->
-		{
-			Float radius = ROLL_RADIUS.get();
-			if (radius == null)
-			{
-				return ModernLoot.PASS;
-			}
-			if (stack.isEmpty())
-			{
-				return stack;
-			}
-			float factor = 1.0F / radius;
-			int count = MathHelper.floor(stack.getCount() * factor + ctx.random.nextFloat());
-			stack.setCount(count);
-			return stack;
-		});
-
 		MinecraftForge.EVENT_BUS.register(new RetroFutureBlockLoot());
 	}
 
@@ -134,15 +102,10 @@ public final class RetroFutureBlockLoot
 		}
 
 		ItemStack tool = event.getHarvester() == null ? ItemStack.EMPTY : event.getHarvester().getHeldItemMainhand();
-		NBTTagCompound blockEntity = blockEntity(world, event.getPos());
-		ModernLoot.Context ctx = new ModernLoot.Context(world.rand, null, FORMAT)
-				.forBlock((WorldServer) world, tool)
-				.at(event.getPos())
-				.withBlockEntity(blockEntity)
-				.withState(event.getState())
-				.by(event.getHarvester());
+		EvalContext ctx = new EvalContext(world.rand, event.getState(), event.getPos(), tool,
+				blockEntity(world, event.getPos()), EXPLOSION_RADII.get().get(event.getPos()));
 
-		Float radius = EXPLOSION_RADII.get().get(event.getPos());
+		Float radius = ctx.explosionRadius;
 		if (radius != null)
 		{
 			ROLL_RADIUS.set(radius);
@@ -155,7 +118,7 @@ public final class RetroFutureBlockLoot
 		List<ItemStack> drops;
 		try
 		{
-			drops = ModernLoot.roll(table, ctx);
+			drops = evalTable(table, ctx);
 		}
 		catch (RuntimeException e)
 		{
@@ -322,12 +285,6 @@ public final class RetroFutureBlockLoot
 		return table;
 	}
 
-	/**
-	 * 把 26.3 的方块战利品表适配到 1.12.2 移植版：
-	 * 1) 高版本单方块双台阶用 type=double 判定，移植版是独立的 _double / _double_slab 方块；
-	 * 2) 高版本椅子有 top 属性，移植版椅子是单方块；
-	 * 3) 移植版部分台阶物品名是 _slab_half，高版本是 _slab。
-	 */
 	private static void adapt(JsonObject table, String tableName)
 	{
 		String selfBlock = "betternether:" + tableName;
@@ -366,8 +323,8 @@ public final class RetroFutureBlockLoot
 
 	private static void adaptCondition(JsonObject obj, String tableName, String selfBlock, String doubleBlock)
 	{
-		String type = ModernLoot.string(obj, "condition", ModernLoot.string(obj, "type", ""));
-		String simpleType = ModernLoot.name(type);
+		String type = string(obj, "condition", string(obj, "type", ""));
+		String simpleType = simpleName(type);
 		if (!"match_block".equals(simpleType) && !"block_state_property".equals(simpleType))
 		{
 			return;
@@ -496,39 +453,820 @@ public final class RetroFutureBlockLoot
 		return null;
 	}
 
+	private static float explosionRadius(net.minecraft.world.Explosion explosion)
+	{
+		try
+		{
+			Field size = findExplosionSize();
+			if (size != null)
+			{
+				return size.getFloat(explosion);
+			}
+		}
+		catch (Throwable ignored)
+		{
+		}
+		return 0.0F;
+	}
+
 	@Nullable
 	private static Field findExplosionSize()
 	{
-		for (Field field : Explosion.class.getDeclaredFields())
+		try
 		{
-			if (field.getType() == float.class)
-			{
-				try
-				{
-					field.setAccessible(true);
-				}
-				catch (RuntimeException ignored)
-				{
-				}
-				return field;
-			}
+			Field field = net.minecraft.world.Explosion.class.getDeclaredField("size");
+			field.setAccessible(true);
+			return field;
 		}
-		return null;
+		catch (Throwable ignored)
+		{
+			return null;
+		}
 	}
 
-	private static float explosionRadius(Explosion explosion)
+	// ==================== 通用战利品表求值器 ====================
+
+	private static final class EvalContext
 	{
-		if (EXPLOSION_SIZE == null)
+		final Random rand;
+		final IBlockState state;
+		final BlockPos pos;
+		final ItemStack tool;
+		@Nullable final NBTTagCompound blockEntity;
+		@Nullable final Float explosionRadius;
+
+		EvalContext(Random rand, IBlockState state, BlockPos pos, ItemStack tool,
+				@Nullable NBTTagCompound blockEntity, @Nullable Float explosionRadius)
 		{
-			return -1.0F;
+			this.rand = rand;
+			this.state = state;
+			this.pos = pos;
+			this.tool = tool == null ? ItemStack.EMPTY : tool;
+			this.blockEntity = blockEntity;
+			this.explosionRadius = explosionRadius;
+		}
+	}
+
+	private static List<ItemStack> evalTable(JsonObject table, EvalContext ctx)
+	{
+		List<ItemStack> drops = new ArrayList<ItemStack>();
+		JsonElement poolsEl = table.get("pools");
+		if (poolsEl == null || !poolsEl.isJsonArray())
+		{
+			return drops;
+		}
+		for (JsonElement poolEl : poolsEl.getAsJsonArray())
+		{
+			if (!poolEl.isJsonObject())
+			{
+				continue;
+			}
+			JsonObject pool = poolEl.getAsJsonObject();
+			if (!conditionsPass(pool, ctx))
+			{
+				continue;
+			}
+			int rolls = readRolls(pool.get("rolls"), ctx);
+			JsonElement entriesEl = pool.get("entries");
+			if (entriesEl == null || !entriesEl.isJsonArray())
+			{
+				continue;
+			}
+			JsonArray entries = entriesEl.getAsJsonArray();
+			for (int i = 0; i < rolls; i++)
+			{
+				JsonObject selected = selectWeighted(entries, ctx);
+				if (selected != null)
+				{
+					evaluateEntry(selected, ctx, drops, false);
+				}
+			}
+		}
+		return drops;
+	}
+
+	private static int readRolls(JsonElement el, EvalContext ctx)
+	{
+		if (el == null)
+		{
+			return 1;
+		}
+		if (el.isJsonPrimitive())
+		{
+			return Math.max(0, el.getAsInt());
+		}
+		if (el.isJsonObject())
+		{
+			JsonObject obj = el.getAsJsonObject();
+			JsonElement minEl = obj.get("min");
+			JsonElement maxEl = obj.get("max");
+			if (minEl != null && maxEl != null)
+			{
+				int min = minEl.getAsInt();
+				int max = maxEl.getAsInt();
+				return min + ctx.rand.nextInt(max - min + 1);
+			}
+			if (obj.has("count"))
+			{
+				return readRolls(obj.get("count"), ctx);
+			}
+		}
+		return 1;
+	}
+
+	@Nullable
+	private static JsonObject selectWeighted(JsonArray entries, EvalContext ctx)
+	{
+		List<JsonObject> candidates = new ArrayList<JsonObject>();
+		List<Integer> weights = new ArrayList<Integer>();
+		int total = 0;
+		for (JsonElement el : entries)
+		{
+			if (!el.isJsonObject())
+			{
+				continue;
+			}
+			JsonObject entry = el.getAsJsonObject();
+			if (!conditionsPass(entry, ctx))
+			{
+				continue;
+			}
+			int weight = Math.max(0, intValue(entry.get("weight"), 1));
+			if (weight > 0)
+			{
+				candidates.add(entry);
+				weights.add(weight);
+				total += weight;
+			}
+		}
+		if (total <= 0)
+		{
+			return null;
+		}
+		int pick = ctx.rand.nextInt(total);
+		for (int i = 0; i < candidates.size(); i++)
+		{
+			pick -= weights.get(i);
+			if (pick < 0)
+			{
+				return candidates.get(i);
+			}
+		}
+		return candidates.get(candidates.size() - 1);
+	}
+
+	private static void evaluateEntry(JsonObject entry, EvalContext ctx, List<ItemStack> drops, boolean checkConditions)
+	{
+		if (checkConditions && !conditionsPass(entry, ctx))
+		{
+			return;
+		}
+		String type = simpleName(string(entry, "type", "item"));
+		if ("alternatives".equals(type))
+		{
+			JsonElement childrenEl = entry.get("children");
+			if (childrenEl != null && childrenEl.isJsonArray())
+			{
+				for (JsonElement childEl : childrenEl.getAsJsonArray())
+				{
+					if (!childEl.isJsonObject())
+					{
+						continue;
+					}
+					JsonObject child = childEl.getAsJsonObject();
+					if (conditionsPass(child, ctx))
+					{
+						evaluateEntry(child, ctx, drops, false);
+						return;
+					}
+				}
+			}
+			return;
+		}
+		if (!"item".equals(type))
+		{
+			return;
+		}
+		String itemId = string(entry, "name", "");
+		if (itemId.isEmpty())
+		{
+			return;
+		}
+		Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(itemId));
+		if (item == null || item == net.minecraft.init.Items.AIR)
+		{
+			return;
+		}
+		ItemStack stack = new ItemStack(item, 1);
+		JsonElement modifiers = entry.get("modifier");
+		if (modifiers == null)
+		{
+			modifiers = entry.get("modifiers");
+		}
+		if (modifiers == null)
+		{
+			modifiers = entry.get("functions");
+		}
+		applyFunctions(modifiers, ctx, stack);
+		if (!stack.isEmpty())
+		{
+			drops.add(stack);
+		}
+	}
+
+	private static void applyFunctions(JsonElement el, EvalContext ctx, ItemStack stack)
+	{
+		if (el == null || stack.isEmpty())
+		{
+			return;
+		}
+		if (el.isJsonArray())
+		{
+			for (JsonElement child : el.getAsJsonArray())
+			{
+				applyFunctions(child, ctx, stack);
+			}
+			return;
+		}
+		if (!el.isJsonObject())
+		{
+			return;
+		}
+		JsonObject fn = el.getAsJsonObject();
+		if (!conditionsPass(fn, ctx))
+		{
+			return;
+		}
+		String type = simpleName(string(fn, "type", string(fn, "function", "")));
+		if ("set_count".equals(type))
+		{
+			int count = readAmount(fn.get("count"), ctx);
+			stack.setCount(Math.max(0, count));
+		}
+		else if ("explosion_decay".equals(type))
+		{
+			if (ctx.explosionRadius != null && !stack.isEmpty())
+			{
+				float factor = 1.0F / ctx.explosionRadius.floatValue();
+				int count = MathHelper.floor(stack.getCount() * factor + ctx.rand.nextFloat());
+				stack.setCount(Math.max(0, count));
+			}
+		}
+		else if ("copy_components".equals(type))
+		{
+			copyCustomName(fn, ctx, stack);
+		}
+		else if ("apply_bonus".equals(type))
+		{
+			applyBonus(fn, ctx, stack);
+		}
+	}
+
+	private static void copyCustomName(JsonObject fn, EvalContext ctx, ItemStack stack)
+	{
+		if (ctx.blockEntity == null || stack.isEmpty())
+		{
+			return;
+		}
+		boolean copyName = false;
+		JsonElement includeEl = fn.get("include");
+		if (includeEl != null)
+		{
+			if (includeEl.isJsonArray())
+			{
+				for (JsonElement inc : includeEl.getAsJsonArray())
+				{
+					if (inc.isJsonPrimitive() && isCustomNameKey(inc.getAsString()))
+					{
+						copyName = true;
+					}
+				}
+			}
+			else if (includeEl.isJsonPrimitive() && isCustomNameKey(includeEl.getAsString()))
+			{
+				copyName = true;
+			}
+		}
+		else
+		{
+			copyName = true;
+		}
+		if (!copyName)
+		{
+			return;
+		}
+		String customName = null;
+		if (ctx.blockEntity.hasKey("CustomName", 8))
+		{
+			customName = ctx.blockEntity.getString("CustomName");
+		}
+		else if (ctx.blockEntity.hasKey("display", 10))
+		{
+			NBTTagCompound display = ctx.blockEntity.getCompoundTag("display");
+			if (display.hasKey("Name", 8))
+			{
+				customName = display.getString("Name");
+			}
+		}
+		if (customName == null || customName.isEmpty())
+		{
+			return;
+		}
+		String nameJson = customName;
+		if (customName.startsWith("{"))
+		{
+			try
+			{
+				ITextComponent parsed = ITextComponent.Serializer.jsonToComponent(customName);
+				if (parsed != null)
+				{
+					nameJson = ITextComponent.Serializer.componentToJson(parsed);
+				}
+			}
+			catch (Throwable ignored)
+			{
+				nameJson = ITextComponent.Serializer.componentToJson(new TextComponentString(customName));
+			}
+		}
+		else
+		{
+			nameJson = ITextComponent.Serializer.componentToJson(new TextComponentString(customName));
+		}
+		NBTTagCompound tag = stack.hasTagCompound() ? stack.getTagCompound() : new NBTTagCompound();
+		NBTTagCompound display = tag.hasKey("display", 10) ? tag.getCompoundTag("display") : new NBTTagCompound();
+		display.setString("Name", nameJson);
+		tag.setTag("display", display);
+		stack.setTagCompound(tag);
+	}
+
+	private static boolean isCustomNameKey(String key)
+	{
+		return "minecraft:custom_name".equals(key) || "custom_name".equals(key) || "Name".equals(key);
+	}
+
+	private static void applyBonus(JsonObject fn, EvalContext ctx, ItemStack stack)
+	{
+		String formula = simpleName(string(fn, "formula", ""));
+		if (!"ore_drops".equals(formula))
+		{
+			return;
+		}
+		int level = enchantmentLevel(string(fn, "enchantment", ""), ctx.tool);
+		if (level <= 0)
+		{
+			return;
+		}
+		int multiplier = Math.max(0, ctx.rand.nextInt(level + 2) - 1) + 1;
+		stack.setCount(stack.getCount() * multiplier);
+	}
+
+	private static int readAmount(JsonElement el, EvalContext ctx)
+	{
+		if (el == null)
+		{
+			return 1;
+		}
+		if (el.isJsonPrimitive())
+		{
+			return el.getAsInt();
+		}
+		if (el.isJsonObject())
+		{
+			JsonObject obj = el.getAsJsonObject();
+			JsonElement minEl = obj.get("min");
+			JsonElement maxEl = obj.get("max");
+			if (minEl != null && maxEl != null)
+			{
+				int min = minEl.getAsInt();
+				int max = maxEl.getAsInt();
+				return min + ctx.rand.nextInt(max - min + 1);
+			}
+			if (obj.has("value"))
+			{
+				return readAmount(obj.get("value"), ctx);
+			}
+		}
+		return 1;
+	}
+
+	private static boolean conditionsPass(JsonObject obj, EvalContext ctx)
+	{
+		if (obj.has("condition"))
+		{
+			JsonElement condition = obj.get("condition");
+			if (condition.isJsonArray())
+			{
+				for (JsonElement el : condition.getAsJsonArray())
+				{
+					if (el.isJsonObject() && !checkCondition(el.getAsJsonObject(), ctx))
+					{
+						return false;
+					}
+				}
+			}
+			else if (condition.isJsonObject() && !checkCondition(condition.getAsJsonObject(), ctx))
+			{
+				return false;
+			}
+		}
+		if (obj.has("conditions"))
+		{
+			JsonElement conditions = obj.get("conditions");
+			if (conditions.isJsonArray())
+			{
+				for (JsonElement el : conditions.getAsJsonArray())
+				{
+					if (el.isJsonObject() && !checkCondition(el.getAsJsonObject(), ctx))
+					{
+						return false;
+					}
+				}
+			}
+			else if (conditions.isJsonObject() && !checkCondition(conditions.getAsJsonObject(), ctx))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static boolean checkCondition(JsonObject condition, EvalContext ctx)
+	{
+		String type = simpleName(string(condition, "type", string(condition, "condition", "")));
+		if ("survives_explosion".equals(type))
+		{
+			return ctx.explosionRadius == null || ctx.rand.nextFloat() <= 1.0F / ctx.explosionRadius.floatValue();
+		}
+		if ("match_block".equals(type) || "block_state_property".equals(type))
+		{
+			return matchBlock(condition, ctx);
+		}
+		if ("match_tool".equals(type))
+		{
+			return matchTool(condition, ctx);
+		}
+		if ("all_of".equals(type))
+		{
+			for (JsonObject term : terms(condition))
+			{
+				if (!checkCondition(term, ctx))
+				{
+					return false;
+				}
+			}
+			return true;
+		}
+		if ("any_of".equals(type))
+		{
+			for (JsonObject term : terms(condition))
+			{
+				if (checkCondition(term, ctx))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+		if ("inverted".equals(type))
+		{
+			JsonElement termEl = condition.get("term");
+			if (termEl == null)
+			{
+				termEl = condition.get("condition");
+			}
+			if (termEl == null)
+			{
+				termEl = condition.get("terms");
+			}
+			if (termEl != null && termEl.isJsonObject())
+			{
+				return !checkCondition(termEl.getAsJsonObject(), ctx);
+			}
+			return true;
+		}
+		if ("table_bonus".equals(type))
+		{
+			JsonElement chancesEl = condition.get("chances");
+			if (chancesEl == null || !chancesEl.isJsonArray())
+			{
+				return false;
+			}
+			int level = enchantmentLevel(string(condition, "enchantment", ""), ctx.tool);
+			JsonArray chances = chancesEl.getAsJsonArray();
+			if (chances.size() == 0)
+			{
+				return false;
+			}
+			int index = Math.min(Math.max(level, 0), chances.size() - 1);
+			return ctx.rand.nextFloat() < chances.get(index).getAsFloat();
+		}
+		if ("random_chance".equals(type))
+		{
+			return ctx.rand.nextFloat() < floatValue(condition.get("chance"), 0.0F);
+		}
+		return true;
+	}
+
+	private static List<JsonObject> terms(JsonObject condition)
+	{
+		List<JsonObject> result = new ArrayList<JsonObject>();
+		JsonElement termsEl = condition.get("terms");
+		if (termsEl != null)
+		{
+			if (termsEl.isJsonArray())
+			{
+				for (JsonElement el : termsEl.getAsJsonArray())
+				{
+					if (el.isJsonObject())
+					{
+						result.add(el.getAsJsonObject());
+					}
+				}
+			}
+			else if (termsEl.isJsonObject())
+			{
+				result.add(termsEl.getAsJsonObject());
+			}
+		}
+		return result;
+	}
+
+	private static boolean matchBlock(JsonObject condition, EvalContext ctx)
+	{
+		ResourceLocation currentId = ctx.state.getBlock().getRegistryName();
+		if (currentId == null)
+		{
+			return false;
+		}
+		String current = currentId.toString();
+		JsonElement blocksEl = condition.get("blocks");
+		if (blocksEl == null)
+		{
+			blocksEl = condition.get("block");
+		}
+		if (blocksEl != null)
+		{
+			boolean matched = false;
+			if (blocksEl.isJsonPrimitive())
+			{
+				matched = current.equals(blocksEl.getAsString());
+			}
+			else if (blocksEl.isJsonArray())
+			{
+				for (JsonElement el : blocksEl.getAsJsonArray())
+				{
+					if (el.isJsonPrimitive() && current.equals(el.getAsString()))
+					{
+						matched = true;
+						break;
+					}
+				}
+			}
+			if (!matched)
+			{
+				return false;
+			}
+		}
+		JsonElement stateEl = condition.get("state");
+		if (stateEl == null)
+		{
+			stateEl = condition.get("properties");
+		}
+		if (stateEl != null && stateEl.isJsonObject())
+		{
+			for (Map.Entry<String, JsonElement> entry : stateEl.getAsJsonObject().entrySet())
+			{
+				if (!matchesProperty(ctx.state, entry.getKey(), entry.getValue()))
+				{
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	private static boolean matchesProperty(IBlockState state, String name, JsonElement expectedEl)
+	{
+		if (expectedEl == null || !expectedEl.isJsonPrimitive())
+		{
+			return true;
+		}
+		String expected = expectedEl.getAsString();
+		for (IProperty<?> property : state.getPropertyKeys())
+		{
+			if (!property.getName().equals(name))
+			{
+				continue;
+			}
+			Object value = state.getValue(property);
+			if (value == null)
+			{
+				return false;
+			}
+			return expected.equalsIgnoreCase(String.valueOf(value));
+		}
+		return false;
+	}
+
+	private static boolean matchTool(JsonObject condition, EvalContext ctx)
+	{
+		JsonElement predicateEl = condition.get("predicate");
+		if (predicateEl == null)
+		{
+			predicateEl = condition.get("predicates");
+		}
+		if (predicateEl == null || !predicateEl.isJsonObject())
+		{
+			return true;
+		}
+		JsonObject predicate = predicateEl.getAsJsonObject();
+		JsonElement itemsEl = predicate.get("items");
+		if (itemsEl != null && !itemMatches(itemsEl, ctx.tool))
+		{
+			return false;
+		}
+		JsonElement predicatesEl = predicate.get("predicates");
+		if (predicatesEl != null && predicatesEl.isJsonObject())
+		{
+			JsonObject predicates = predicatesEl.getAsJsonObject();
+			JsonElement enchantsEl = predicates.get("minecraft:enchantments");
+			if (enchantsEl == null)
+			{
+				enchantsEl = predicates.get("enchantments");
+			}
+			if (enchantsEl != null && !enchantmentsMatch(enchantsEl, ctx.tool))
+			{
+				return false;
+			}
+		}
+		JsonElement enchantsEl = predicate.get("enchantments");
+		if (enchantsEl != null && !enchantmentsMatch(enchantsEl, ctx.tool))
+		{
+			return false;
+		}
+		return true;
+	}
+
+	private static boolean itemMatches(JsonElement itemsEl, ItemStack tool)
+	{
+		if (tool.isEmpty() || tool.getItem().getRegistryName() == null)
+		{
+			return false;
+		}
+		String id = tool.getItem().getRegistryName().toString();
+		if (itemsEl.isJsonPrimitive())
+		{
+			return id.equals(itemsEl.getAsString());
+		}
+		if (itemsEl.isJsonArray())
+		{
+			for (JsonElement el : itemsEl.getAsJsonArray())
+			{
+				if (el.isJsonPrimitive() && id.equals(el.getAsString()))
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static boolean enchantmentsMatch(JsonElement enchantsEl, ItemStack tool)
+	{
+		if (!enchantsEl.isJsonArray())
+		{
+			return true;
+		}
+		for (JsonElement entryEl : enchantsEl.getAsJsonArray())
+		{
+			if (!entryEl.isJsonObject())
+			{
+				continue;
+			}
+			JsonObject entry = entryEl.getAsJsonObject();
+			JsonElement namesEl = entry.get("enchantments");
+			if (namesEl == null)
+			{
+				namesEl = entry.get("enchantment");
+			}
+			if (namesEl == null)
+			{
+				continue;
+			}
+			JsonElement levelsEl = entry.get("levels");
+			int min = 1;
+			int max = Integer.MAX_VALUE;
+			if (levelsEl != null && levelsEl.isJsonObject())
+			{
+				JsonObject levels = levelsEl.getAsJsonObject();
+				if (levels.has("min"))
+				{
+					min = intValue(levels.get("min"), 1);
+				}
+				if (levels.has("max"))
+				{
+					max = intValue(levels.get("max"), Integer.MAX_VALUE);
+				}
+			}
+			else if (levelsEl != null && levelsEl.isJsonPrimitive())
+			{
+				min = levelsEl.getAsInt();
+				max = min;
+			}
+			boolean matched = false;
+			if (namesEl.isJsonPrimitive())
+			{
+				matched = levelMatches(stringValue(namesEl, ""), min, max, tool);
+			}
+			else if (namesEl.isJsonArray())
+			{
+				for (JsonElement nameEl : namesEl.getAsJsonArray())
+				{
+					if (nameEl.isJsonPrimitive() && levelMatches(nameEl.getAsString(), min, max, tool))
+					{
+						matched = true;
+						break;
+					}
+				}
+			}
+			if (!matched)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static boolean levelMatches(String enchantmentId, int min, int max, ItemStack tool)
+	{
+		int level = enchantmentLevel(enchantmentId, tool);
+		return level >= min && level <= max;
+	}
+
+	private static int enchantmentLevel(String enchantmentId, ItemStack tool)
+	{
+		if (tool.isEmpty() || enchantmentId == null || enchantmentId.isEmpty())
+		{
+			return 0;
+		}
+		Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(new ResourceLocation(enchantmentId));
+		return enchantment == null ? 0 : EnchantmentHelper.getEnchantmentLevel(enchantment, tool);
+	}
+
+	private static int intValue(JsonElement el, int def)
+	{
+		if (el == null)
+		{
+			return def;
 		}
 		try
 		{
-			return EXPLOSION_SIZE.getFloat(explosion);
+			return el.isJsonPrimitive() ? el.getAsInt() : def;
 		}
-		catch (IllegalAccessException e)
+		catch (RuntimeException e)
 		{
-			return -1.0F;
+			return def;
 		}
+	}
+
+	private static float floatValue(JsonElement el, float def)
+	{
+		if (el == null)
+		{
+			return def;
+		}
+		try
+		{
+			return el.isJsonPrimitive() ? el.getAsFloat() : def;
+		}
+		catch (RuntimeException e)
+		{
+			return def;
+		}
+	}
+
+	private static String string(JsonObject obj, String key, String def)
+	{
+		if (obj == null)
+		{
+			return def;
+		}
+		JsonElement el = obj.get(key);
+		return el != null && el.isJsonPrimitive() ? el.getAsString() : def;
+	}
+
+	private static String stringValue(JsonElement el, String def)
+	{
+		return el != null && el.isJsonPrimitive() ? el.getAsString() : def;
+	}
+
+	private static String simpleName(String type)
+	{
+		if (type == null)
+		{
+			return "";
+		}
+		int split = type.indexOf(':');
+		return split >= 0 ? type.substring(split + 1) : type;
 	}
 }

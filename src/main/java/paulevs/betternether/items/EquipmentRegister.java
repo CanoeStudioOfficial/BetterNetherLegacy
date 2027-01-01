@@ -42,9 +42,10 @@ public class EquipmentRegister
 		registerItem(new ItemMedicine("agave_medicine", 40, 2));
 		registerItem(new ItemMedicine("herbal_medicine", 10, 5));
 		registerItem(new BNItemFood("hook_mushroom_cooked", 4, 0.4F, true));
-		if (paulevs.betternether.compat.RetroFutureCompat.hasCore())
+		if (paulevs.betternether.compat.ModernCompat.hasModernProvider())
 		{
-			// Smithing templates are a high-version vanilla feature supplied by RetroFuture.
+			// Smithing templates are a high-version vanilla feature supplied by RetroFuture
+			// or Farmer's Future Delight (mutually exclusive backport providers).
 			registerItem(new ItemBNSmithingTemplate("bowl_upgrade_smithing_template", "bowl_upgrade"));
 			registerItem(new ItemBNSmithingTemplate("cincinnasite_diamond_upgrade_smithing_template", "cincinnasite_diamond_upgrade"));
 			registerItem(new ItemBNSmithingTemplate("flaming_ruby_upgrade_smithing_template", "flaming_ruby_upgrade"));
@@ -81,6 +82,10 @@ public class EquipmentRegister
 		if (paulevs.betternether.compat.RetroFutureCompat.hasTrickyTrials())
 		{
 			SpearRegister.registerSpears();
+		}
+		else if (paulevs.betternether.compat.ModernCompat.isFarmerFutureDelight())
+		{
+			SpearRegisterFFD.registerSpears();
 		}
 
 		// armor
@@ -153,6 +158,19 @@ public class EquipmentRegister
 		RENDERS.add(item);
 	}
 
+	public static List<Item> getArmorItems()
+	{
+		List<Item> armor = new ArrayList<Item>();
+		for (Item item : RENDERS)
+		{
+			if (item instanceof ItemArmor)
+			{
+				armor.add(item);
+			}
+		}
+		return armor;
+	}
+
 	@SideOnly(Side.CLIENT)
 	public static void registerRender()
 	{
@@ -175,7 +193,7 @@ public class EquipmentRegister
 	{
 		for (Item item : RENDERS)
 		{
-			if (item != null && "BNItemSpear".equals(item.getClass().getSimpleName()) && item.getRegistryName() != null)
+			if (item != null && item instanceof BNSpearItem && item.getRegistryName() != null)
 			{
 				ResourceLocation name = item.getRegistryName();
 				ModelLoader.registerItemVariants(item,
@@ -192,7 +210,7 @@ public class EquipmentRegister
 		IRegistry<ModelResourceLocation, IBakedModel> registry = event.getModelRegistry();
 		for (Item item : RENDERS)
 		{
-			if (item != null && "BNItemSpear".equals(item.getClass().getSimpleName()) && item.getRegistryName() != null)
+			if (item != null && item instanceof BNSpearItem && item.getRegistryName() != null)
 			{
 				ResourceLocation name = item.getRegistryName();
 				ModelResourceLocation iconLoc = new ModelResourceLocation(name, "inventory");

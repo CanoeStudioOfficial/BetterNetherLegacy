@@ -75,7 +75,12 @@ public class BigStructureCity extends BigStructure
 					new BuildingStructureProcessor(cityPalette),
 					new StructureAvoidingProcessor());
 			for (BuildingInfo b: buildings)
-				b.building.placeInChunk(world, b.pos, boundingBox, processor);
+			{
+				if (b != null && b.building != null && b.building.hasTemplate())
+				{
+					b.building.placeInChunk(world, b.pos, boundingBox, processor);
+				}
+			}
 			/*for (int y = 60; y < 120; y++)
 			{
 				for (int x = 0; x < 16; x++)
@@ -160,6 +165,10 @@ public class BigStructureCity extends BigStructure
 
 	public int getCitySide()
 	{
+		if (buildings == null || buildings.isEmpty())
+		{
+			return 0;
+		}
 		BuildingInfo info = buildings.get(0);
 		int minX = info.pos.getX();
 		int maxX = info.building.getBoundingBox().getMaxX() + info.pos.getX();

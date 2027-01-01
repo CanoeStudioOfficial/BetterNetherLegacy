@@ -19,6 +19,8 @@ import paulevs.betternether.BetterNether;
 
 public class BlockBNDoor extends BlockDoor
 {
+	private Item item;
+
 	protected BlockBNDoor(String name, Material material, SoundType sound)
 	{
 		super(material);
@@ -30,6 +32,11 @@ public class BlockBNDoor extends BlockDoor
 		this.setCreativeTab(BetterNether.BN_TAB);
 	}
 	
+	public void setItem(Item item)
+	{
+		this.item = item;
+	}
+
 	public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state, EntityLivingBase player, ItemStack stack)
     {
 		state = state.withProperty(FACING, player.getAdjustedHorizontalFacing());
@@ -43,8 +50,15 @@ public class BlockBNDoor extends BlockDoor
 	
 	public Item getItemDropped(IBlockState state, Random rand, int fortune)
     {
-        return state.getValue(HALF) == BlockDoor.EnumDoorHalf.UPPER ? Items.AIR : Item.getItemFromBlock(this);
+        return state.getValue(HALF) == BlockDoor.EnumDoorHalf.UPPER ? Items.AIR
+                : (this.item != null ? this.item : Item.getItemFromBlock(this));
     }
+
+	@Override
+	public ItemStack getItem(World worldIn, BlockPos pos, IBlockState state)
+	{
+		return this.item != null ? new ItemStack(this.item) : super.getItem(worldIn, pos, state);
+	}
 	
 	public boolean canPlaceBlockAt(World world, BlockPos pos)
     {
@@ -55,6 +69,6 @@ public class BlockBNDoor extends BlockDoor
 	
 	public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player)
     {
-        return new ItemStack(this);
+        return this.item != null ? new ItemStack(this.item) : new ItemStack(this);
     }
 }

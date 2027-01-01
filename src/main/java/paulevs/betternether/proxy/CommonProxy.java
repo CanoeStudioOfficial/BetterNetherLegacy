@@ -45,7 +45,8 @@ public class CommonProxy
 		ItemsRegister.register();
 		BuildingBlocksRegister.register();
 		boolean retroFuture = paulevs.betternether.BetterNether.hasRetroFuture();
-		if (retroFuture)
+		boolean modernProvider = paulevs.betternether.compat.ModernCompat.hasModernProvider();
+		if (modernProvider)
 		{
 			WoodsBlocksRegister.register();
 		}
@@ -54,32 +55,30 @@ public class CommonProxy
 		QuartzGlassBlocksRegister.register();
 		RoofsBlocksRegister.register();
 		FunctionalBlocksRegister.register();
-		if (retroFuture
-				&& paulevs.betternether.compat.RetroFutureCompat.hasTrailsAndTales()
-				&& paulevs.betternether.compat.RetroFutureCompat.hasTrickyTrials())
+		if (paulevs.betternether.compat.ModernCompat.hasFurnitureProvider())
 		{
 			FurnitureBlocksRegister.register();
 		}
 		VinesPlantsBlocksRegister.register();
 		StructuresBlocksRegister.register();
-		if (retroFuture)
+		if (modernProvider)
 		{
 			StalagnateWartBlocksRegister.register();
 		}
-		ConfigLoader.loadBiomes();
 		EquipmentRegister.register();
 		if (retroFuture)
 		{
 			BoatsRegister.register();
 		}
+		else if (paulevs.betternether.compat.ModernCompat.isFarmerFutureDelight())
+		{
+			paulevs.betternether.items.BoatsFFDRegister.register();
+		}
 		EnchantmentsRegister.register();
 		RecipeRegister.register();
 		CraftingRecipesRegister.register();
 		BrewingRecipes.register();
-		if (retroFuture)
-		{
-			ArmorTrimsRegister.register();
-		}
+		ArmorTrimsRegister.register();
 		SoundRegister.register();
 		paulevs.betternether.tab.CreativeTabAssigner.assign();
 		paulevs.betternether.loot.BNLootTables.register();
@@ -92,6 +91,9 @@ public class CommonProxy
 
 	public void init(FMLInitializationEvent event)
 	{
+		// 延迟到注册表事件之后再初始化群系，确保 RetroFuture / Farmer's Future Delight
+		// 提供的高版本方块已经注册，群系表层状态能解析到正确方块。
+		ConfigLoader.loadBiomes();
 		BiomeRegister.registerBiomes();
 		ConfigLoader.init();
 	}

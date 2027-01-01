@@ -1,19 +1,19 @@
 {
-  "variants": {
-    "facing=east": {
-      "model": "betternether:stalagnate_wall_sign",
-      "y": 270
-    },
-    "facing=north": {
-      "model": "betternether:stalagnate_wall_sign",
-      "y": 180
-    },
-    "facing=south": {
-      "model": "betternether:stalagnate_wall_sign"
-    },
-    "facing=west": {
-      "model": "betternether:stalagnate_wall_sign",
-      "y": 90
+    "variants": {
+        "facing=north": {
+            "model": "betternether:stalagnate_wall_sign",
+            "y": 180
+        },
+        "facing=south": {
+            "model": "betternether:stalagnate_wall_sign"
+        },
+        "facing=east": {
+            "model": "betternether:stalagnate_wall_sign",
+            "y": 270
+        },
+        "facing=west": {
+            "model": "betternether:stalagnate_wall_sign",
+            "y": 90
+        }
     }
-  }
 }

@@ -95,7 +95,7 @@ public class BlockSimple extends Block
 		Block drop = this.nonSilkDrop;
 		if (this.nonSilkDropId != null)
 		{
-			Block modern = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation(this.nonSilkDropId));
+			Block modern = paulevs.betternether.compat.ModernCompat.findBlock(this.nonSilkDropId);
 			if (modern != null && modern != net.minecraft.init.Blocks.AIR)
 			{
 				drop = modern;

@@ -20,6 +20,7 @@ import paulevs.betternether.blocks.StalagnateWartBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.blocks.WoodsBlocksRegister;
 import paulevs.betternether.client.EmptyTileEntityRenderer;
+import paulevs.betternether.client.BHSignRenderer;
 import paulevs.betternether.client.RetroFutureClientCompat;
 import paulevs.betternether.client.particle.ObsidianParticleSprites;
 import paulevs.betternether.entities.render.EntityRenderRegister;
@@ -27,6 +28,7 @@ import paulevs.betternether.items.ItemsRegister;
 import paulevs.betternether.items.BoatsRegister;
 import paulevs.betternether.items.EquipmentRegister;
 import paulevs.betternether.tileentities.TileEntityBHChest;
+import paulevs.betternether.tileentities.TileEntityBHSign;
 
 public class ClientProxy extends CommonProxy
 {
@@ -43,6 +45,7 @@ public class ClientProxy extends CommonProxy
 			RetroFutureClientCompat.registerCore();
 		}
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHChest.class, new EmptyTileEntityRenderer());
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHSign.class, new BHSignRenderer());
 	}
 
 	@Override
@@ -55,7 +58,7 @@ public class ClientProxy extends CommonProxy
 		}
 		BlocksRegister.registerRender();
 		BuildingBlocksRegister.registerRender();
-		if (BetterNether.hasRetroFuture())
+		if (paulevs.betternether.compat.ModernCompat.hasModernProvider())
 		{
 			WoodsBlocksRegister.registerRender();
 		}
@@ -64,15 +67,21 @@ public class ClientProxy extends CommonProxy
 		QuartzGlassBlocksRegister.registerRender();
 		RoofsBlocksRegister.registerRender();
 		FunctionalBlocksRegister.registerRender();
+		if (paulevs.betternether.compat.ModernCompat.hasFurnitureProvider())
+		{
+			FurnitureBlocksRegister.registerRender();
+		}
+		if (paulevs.betternether.compat.ModernCompat.hasModernProvider())
+		{
+			StalagnateWartBlocksRegister.registerRender();
+		}
 		if (BetterNether.hasRetroFuture())
 		{
-			if (paulevs.betternether.compat.RetroFutureCompat.hasTrailsAndTales()
-					&& paulevs.betternether.compat.RetroFutureCompat.hasTrickyTrials())
-			{
-				FurnitureBlocksRegister.registerRender();
-			}
-			StalagnateWartBlocksRegister.registerRender();
 			BoatsRegister.registerRender();
+		}
+		else if (paulevs.betternether.compat.ModernCompat.isFarmerFutureDelight())
+		{
+			paulevs.betternether.items.BoatsFFDRegister.registerRender();
 		}
 		VinesPlantsBlocksRegister.registerRender();
 		StructuresBlocksRegister.registerRender();

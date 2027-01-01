@@ -24,6 +24,7 @@ import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
 import paulevs.betternether.noise.OpenSimplexNoise;
 import paulevs.betternether.biomes.NetherBiome;
+import paulevs.betternether.compat.ModernCompat;
 
 /**
  * High-version lava pits, magma blobs, flooded pits, lava swamps/terraces and the
@@ -34,17 +35,17 @@ public final class LavaFeatures
 	private static final IBlockState LAVA = Blocks.LAVA.getDefaultState();
 	private static final IBlockState MAGMA = Blocks.MAGMA.getDefaultState();
 	private static final IBlockState NETHERRACK = Blocks.NETHERRACK.getDefaultState();
-	private static final IBlockState BASALT = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("retrofuturenetherupdate", "basalt")) != null ? net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation("retrofuturenetherupdate", "basalt")).getDefaultState() : Blocks.NETHERRACK.getDefaultState();
+	private static final IBlockState BASALT = lookupModern("retrofuturenetherupdate:basalt", Blocks.NETHERRACK);
 	private static final IBlockState AIR = Blocks.AIR.getDefaultState();
 	private static final IBlockState MOLTEN = FunctionalBlocksRegister.MOLTEN_GLOOMSCULK.getDefaultState();
 	private static final IBlockState VEINED = FunctionalBlocksRegister.VEINED_GLOOMSCULK.getDefaultState();
 	private static final IBlockState BLEACHED = FunctionalBlocksRegister.BLEACHED_GLOOMSCULK.getDefaultState();
-	private static final IBlockState SCULK = lookupModern("retrofuturethewildupdate:sculk");
+	private static final IBlockState SCULK = lookupModern("retrofuturethewildupdate:sculk", Blocks.NETHERRACK);
 
-	private static IBlockState lookupModern(String name)
+	private static IBlockState lookupModern(String name, Block fallback)
 	{
-		Block block = net.minecraftforge.fml.common.registry.ForgeRegistries.BLOCKS.getValue(new net.minecraft.util.ResourceLocation(name));
-		return block == null ? Blocks.NETHERRACK.getDefaultState() : block.getDefaultState();
+		Block block = ModernCompat.findBlock(name);
+		return block == null ? fallback.getDefaultState() : block.getDefaultState();
 	}
 
 	// MegaLavaLake placement (high version random_spread: spacing 24, separation 8, salt 353194681)

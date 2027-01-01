@@ -1,16 +1,19 @@
 {
-    "variants":  {
-                     "facing=north":  {
-                                          "model":  "betternether:rubeus_sign"
-                                      },
-                     "facing=south":  {
-                                          "model":  "betternether:rubeus_sign"
-                                      },
-                     "facing=west":  {
-                                         "model":  "betternether:rubeus_sign"
-                                     },
-                     "facing=east":  {
-                                         "model":  "betternether:rubeus_sign"
-                                     }
-                 }
+    "variants": {
+        "facing=north": {
+            "model": "betternether:rubeus_wall_sign",
+            "y": 180
+        },
+        "facing=south": {
+            "model": "betternether:rubeus_wall_sign"
+        },
+        "facing=east": {
+            "model": "betternether:rubeus_wall_sign",
+            "y": 270
+        },
+        "facing=west": {
+            "model": "betternether:rubeus_wall_sign",
+            "y": 90
+        }
+    }
 }

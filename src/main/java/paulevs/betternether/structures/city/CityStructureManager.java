@@ -59,6 +59,11 @@ public class CityStructureManager extends StructureManager
 		{
 			return;
 		}
+		if (!generator.hasUsableBuildings())
+		{
+			skippedCities.add(key);
+			return;
+		}
 		int blockX = nearest.getX() << 4;
 		int blockZ = nearest.getZ() << 4;
 		NetherBiome biome = BNWorldGenerator.getBiome(world, new BlockPos(blockX, 48, blockZ));

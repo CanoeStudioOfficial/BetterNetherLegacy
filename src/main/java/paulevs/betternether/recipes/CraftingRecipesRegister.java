@@ -17,7 +17,7 @@ public class CraftingRecipesRegister
 
 	public static void register()
 	{
-		if (paulevs.betternether.BetterNether.hasRetroFuture())
+		if (paulevs.betternether.compat.ModernCompat.hasModernProvider())
 		{
 			registerWoodRecipes();
 		}
@@ -52,7 +52,7 @@ public class CraftingRecipesRegister
 			}
 		}
 		Item bowlTemplate = item("bowl_upgrade_smithing_template");
-		Item netheriteIngot = retroItem("netherite_ingot", "retrofuturenetherupdate", "retrofuturecore");
+		Item netheriteIngot = retroItem("netherite_ingot", "retrofuturenetherupdate", "retrofuturecore", "farmers_future_delight");
 		if (bowlTemplate != null && netheriteIngot != null)
 		{
 			registerSmithingUpgrade("cincinnasite_fire_bowl", "netherite_fire_bowl", netheriteIngot, bowlTemplate);
@@ -188,6 +188,10 @@ public class CraftingRecipesRegister
 			return null;
 		}
 		Item item = Item.getItemFromBlock(block);
+		if (item == null || item == Items.AIR)
+		{
+			item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("betternether", path));
+		}
 		return item == null || item == Items.AIR ? null : item;
 	}
 

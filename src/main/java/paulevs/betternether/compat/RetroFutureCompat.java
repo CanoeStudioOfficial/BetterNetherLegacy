@@ -75,14 +75,16 @@ public final class RetroFutureCompat
 
 	public static boolean isLightningRod(Block block)
 	{
-		if (block == null || !hasLushCave())
+		if (block == null)
 		{
 			return false;
 		}
 		Class<?> type = block.getClass();
 		while (type != null && type != Block.class)
 		{
-			if ("com.canoestudio.retrofuturelushcave.copper.BlockLightningRod".equals(type.getName()))
+			String name = type.getName();
+			if ("com.canoestudio.retrofuturelushcave.copper.BlockLightningRod".equals(name)
+					|| "xy177.farmersfuturedelight.common.block.BlockLightningRod".equals(name))
 			{
 				return true;
 			}

@@ -1,27 +1,32 @@
 package paulevs.betternether.blocks;
 
-import com.canoestudio.retrofuturecore.wood.WoodBlocks;
-import com.canoestudio.retrofuturecore.wood.WoodKind;
-
+import net.minecraft.block.BlockRotatedPillar;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumFacing;
-
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
+import paulevs.betternether.BetterNether;
 import paulevs.betternether.blocks.BlockGloomwispVine.TripleShape;
 
 /**
- * 26.3 RubeusLog / RubeusBark 的 1.12.2 移植：在 RetroFuture WoodBlocks.Log 基础上增加 BOTTOM/MIDDLE/TOP 形态。
+ * 26.3 RubeusLog / RubeusBark 的 1.12.2 移植：增加 BOTTOM/MIDDLE/TOP 形态。
  */
-public class BlockRubeusLog extends WoodBlocks.Log
+public class BlockRubeusLog extends BlockRotatedPillar
 {
 	public static final PropertyEnum<TripleShape> SHAPE = PropertyEnum.<TripleShape>create("shape", TripleShape.class);
 
-	public BlockRubeusLog(WoodKind kind, MapColor top, MapColor side, SoundType sound)
+	public BlockRubeusLog(MapColor color, SoundType sound)
 	{
-		super(kind, top, side, sound);
+		super(Material.WOOD, color);
+		this.setSoundType(sound == null ? SoundType.WOOD : sound);
+		this.setHardness(2.0F);
+		this.setResistance(3.0F);
+		this.setCreativeTab(BetterNether.BN_TAB);
 		this.setDefaultState(this.blockState.getBaseState()
 				.withProperty(AXIS, EnumFacing.Axis.Y)
 				.withProperty(SHAPE, TripleShape.BOTTOM));
@@ -47,5 +52,17 @@ public class BlockRubeusLog extends WoodBlocks.Log
 	public int getMetaFromState(IBlockState state)
 	{
 		return state.getValue(AXIS).ordinal() | (state.getValue(SHAPE).ordinal() << 2);
+	}
+
+	@Override
+	public boolean isWood(IBlockAccess world, BlockPos pos)
+	{
+		return true;
+	}
+
+	@Override
+	public boolean canSustainLeaves(IBlockState state, IBlockAccess world, BlockPos pos)
+	{
+		return true;
 	}
 }

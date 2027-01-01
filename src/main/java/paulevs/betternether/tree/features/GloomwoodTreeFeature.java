@@ -13,6 +13,7 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.blocks.FunctionalBlocksRegister;
+import paulevs.betternether.compat.ModernCompat;
 import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.biomes.BiomeSurfaceRules;
 import paulevs.betternether.config.ConfigLoader;
@@ -591,11 +592,11 @@ public class GloomwoodTreeFeature {
     }
 
     private static Block block(String name) {
-        return ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", name));
+        return TreeFeatureSupport.block(name);
     }
 
     private static Block modern(String id) {
-        final Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id));
+        final Block block = ModernCompat.findBlock(id);
         return block == null || block == Blocks.AIR ? null : block;
     }
 }

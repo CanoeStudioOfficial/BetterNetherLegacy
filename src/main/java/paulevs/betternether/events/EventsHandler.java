@@ -17,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.entity.player.BonemealEvent;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.event.terraingen.PopulateChunkEvent;
+import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.Event.Result;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
@@ -98,6 +99,16 @@ public class EventsHandler
 		if (event.getWorld().provider.getDimensionType() == DimensionType.NETHER && !event.getWorld().isRemote)
 		{
 			BNWorldGenerator.save(event.getWorld());
+		}
+	}
+
+	@SubscribeEvent
+	public void onChunkLoad(ChunkEvent.Load event)
+	{
+		if (!event.getWorld().isRemote && event.getWorld().provider.getDimensionType() == DimensionType.NETHER
+				&& event.getChunk() != null)
+		{
+			BNWorldGenerator.onChunkLoad(event.getWorld(), event.getChunk().x, event.getChunk().z);
 		}
 	}
 

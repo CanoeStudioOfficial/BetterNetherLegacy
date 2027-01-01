@@ -358,9 +358,7 @@ public class AnchorTreeRootFeature
 	private static boolean isNetherrack(IBlockState state)
 	{
 		Block block = state.getBlock();
-		if (block == Blocks.NETHERRACK) return true;
-		String id = block.getRegistryName() == null ? "" : block.getRegistryName().toString();
-		return id.equals("retrofuturenetherupdate:netherrack");
+		return block == Blocks.NETHERRACK || paulevs.betternether.compat.ModernCompat.isModernBlock(block, "netherrack");
 	}
 
 	private static boolean isAnchorTreeLog(Block block)

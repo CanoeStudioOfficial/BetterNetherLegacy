@@ -1,0 +1,7 @@
+{
+    "parent": "betternether:block/template_wall_sign",
+    "textures": {
+        "all": "betternether:blocks/willow_sign",
+        "particle": "betternether:blocks/willow_sign"
+    }
+}

@@ -5,10 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.canoestudio.retrofuturecore.wood.WoodBlocks;
-import com.canoestudio.retrofuturecore.wood.WoodKind;
-import com.canoestudio.retrofuturecore.wood.WoodSign;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSlab;
 import net.minecraft.block.SoundType;
@@ -25,10 +21,11 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
-import paulevs.betternether.tileentities.TileEntityBHSign;
+import paulevs.betternether.items.ItemBHWoodSign;
 
 /**
  * Wood sets ported from BetterNether 26.3 (batch 2: core wood construction blocks).
+ * 使用自有实现，兼容 RetroFuture 或 Farmer's Future Delight（二选一）提供的高版本环境。
  */
 public class WoodsBlocksRegister
 {
@@ -67,8 +64,10 @@ public class WoodsBlocksRegister
 
 	public static void register()
 	{
-		WoodSign.registerTile(TileEntityBHSign.class, "betternether");
-
+		if (!WOODS.isEmpty())
+		{
+			return;
+		}
 		registerWood("anchor_tree", true, MapColor.ADOBE, MapColor.BROWN);
 		registerWood("gloomwood", true, MapColor.PURPLE, MapColor.BLACK);
 		registerWood("gloomwood_dark", true, MapColor.PURPLE, MapColor.BLACK);
@@ -88,41 +87,44 @@ public class WoodsBlocksRegister
 			Item item = Item.getItemFromBlock(block);
 			if (item != null && item != Items.AIR)
 			{
-				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0, new ModelResourceLocation(block.getRegistryName(), "inventory"));
+				Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0,
+						new ModelResourceLocation(block.getRegistryName(), "inventory"));
 			}
 		}
 		for (Item item : ITEM_RENDERS)
 		{
-			Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
+			Minecraft.getMinecraft().getRenderItem().getItemModelMesher().register(item, 0,
+					new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		}
 	}
 
 	private static void registerWood(String name, boolean tree, MapColor planksColor, MapColor barkColor)
 	{
-		WoodKind kind = new WoodKind("betternether", name, planksColor, barkColor);
 		WoodBundle bundle = new WoodBundle(name);
 
 		if (tree)
 		{
 			if ("rubeus".equals(name))
 			{
-				bundle.log = registerBlock(nameBlock(new BlockRubeusLog(kind, planksColor, barkColor, kind.sound), name + "_log"));
-				bundle.bark = registerBlock(nameBlock(new BlockRubeusLog(kind, barkColor, barkColor, kind.sound), name + "_bark"));
+				bundle.log = registerBlock(nameBlock(new BlockRubeusLog(barkColor, SoundType.WOOD), name + "_log"));
+				bundle.bark = registerBlock(nameBlock(new BlockRubeusLog(barkColor, SoundType.WOOD), name + "_bark"));
+				bundle.strippedLog = registerBlock(new BlockBHPillar(name + "_stripped_log", Material.WOOD, planksColor, SoundType.WOOD, 2.0F, 3.0F, 0));
+				bundle.strippedBark = registerBlock(new BlockBHPillar(name + "_stripped_bark", Material.WOOD, planksColor, SoundType.WOOD, 2.0F, 3.0F, 0));
 			}
 			else
 			{
-				bundle.log = registerBlock(nameBlock(new WoodBlocks.Log(kind, planksColor, barkColor, kind.sound), name + "_log"));
-				bundle.bark = registerBlock(nameBlock(new WoodBlocks.Log(kind, barkColor, barkColor, kind.sound), name + "_bark"));
+				bundle.log = registerBlock(new BlockBHPillar(name + "_log", Material.WOOD, barkColor, SoundType.WOOD, 2.0F, 3.0F, 0));
+				bundle.bark = registerBlock(new BlockBHPillar(name + "_bark", Material.WOOD, barkColor, SoundType.WOOD, 2.0F, 3.0F, 0));
+				bundle.strippedLog = registerBlock(new BlockBHPillar(name + "_stripped_log", Material.WOOD, planksColor, SoundType.WOOD, 2.0F, 3.0F, 0));
+				bundle.strippedBark = registerBlock(new BlockBHPillar(name + "_stripped_bark", Material.WOOD, planksColor, SoundType.WOOD, 2.0F, 3.0F, 0));
 			}
-			bundle.strippedLog = registerBlock(nameBlock(new WoodBlocks.Log(kind, planksColor, planksColor, kind.sound), name + "_stripped_log"));
-			bundle.strippedBark = registerBlock(nameBlock(new WoodBlocks.Log(kind, planksColor, planksColor, kind.sound), name + "_stripped_bark"));
 		}
 
-		bundle.planks = registerBlock(nameBlock(new WoodBlocks.Planks(kind), name + "_planks"));
-		bundle.stairs = registerBlock(nameBlock(new WoodBlocks.Stairs(kind, bundle.planks.getDefaultState()), name + "_stairs"));
+		bundle.planks = registerBlock(new BlockSimple(name + "_planks", Material.WOOD, planksColor, SoundType.WOOD, 2.0F, 3.0F));
+		bundle.stairs = registerBlock(new BlockBNStairs(name + "_stairs", bundle.planks, SoundType.WOOD, 2.0F, 3.0F));
 
-		WoodBlocks.Slab.Half half = nameBlock(new WoodBlocks.Slab.Half(kind), name + "_slab");
-		WoodBlocks.Slab.Double dbl = nameBlock(new WoodBlocks.Slab.Double(kind, half), name + "_double_slab");
+		BlockBHWoodSlab.Half half = new BlockBHWoodSlab.Half(name + "_slab", Material.WOOD, planksColor, SoundType.WOOD);
+		BlockBHWoodSlab.Double dbl = new BlockBHWoodSlab.Double(name + "_double_slab", Material.WOOD, planksColor, SoundType.WOOD, half);
 		ForgeRegistries.BLOCKS.register(half);
 		ForgeRegistries.BLOCKS.register(dbl);
 		ForgeRegistries.ITEMS.register(new ItemSlab(half, (BlockSlab) half, (BlockSlab) dbl)
@@ -132,30 +134,52 @@ public class WoodsBlocksRegister
 		bundle.doubleSlab = dbl;
 		RENDERS.add(half);
 
-		bundle.fence = registerBlock(nameBlock(new WoodBlocks.Fence(kind), name + "_fence"));
-		bundle.gate = registerBlock(nameBlock(new WoodBlocks.FenceGate(kind), name + "_gate"));
+		bundle.fence = registerBlock(nameBlock(new WoodenFence(name + "_fence", planksColor), name + "_fence"));
+		bundle.gate = registerBlock(nameBlock(new BlockWoodenGate(name + "_gate"), name + "_gate"));
 
-		WoodBlocks.Door door = nameBlock(new WoodBlocks.Door(kind), name + "_door");
+		BlockBNDoor door = new BlockBNDoor(name + "_door", Material.WOOD, SoundType.WOOD);
 		ForgeRegistries.BLOCKS.register(door);
-		Item doorItem = new ItemDoor(door).setRegistryName(name + "_door").setTranslationKey(name + "_door").setCreativeTab(BetterNether.BN_TAB);
+		Item doorItem = new ItemDoor(door)
+				.setRegistryName(name + "_door")
+				.setTranslationKey(name + "_door")
+				.setCreativeTab(BetterNether.BN_TAB);
 		door.setItem(doorItem);
 		ForgeRegistries.ITEMS.register(doorItem);
 		bundle.door = door;
 		ITEM_RENDERS.add(doorItem);
 
-		bundle.trapdoor = registerBlock(nameBlock(new WoodBlocks.TrapDoor(kind), name + "_trapdoor"));
-		bundle.plate = registerBlock(nameBlock(new WoodBlocks.PressurePlate(kind), name + "_plate"));
-		bundle.button = registerBlock(nameBlock(new WoodBlocks.Button(kind), name + "_button"));
+		bundle.trapdoor = registerBlock(new BlockBHTrapDoor(name + "_trapdoor", planksColor, SoundType.WOOD));
+		bundle.plate = registerBlock(nameBlock(new BlockPlateWooden(name + "_plate"), name + "_plate"));
+		bundle.button = registerBlock(nameBlock(new BlockWoodenButton(name + "_button"), name + "_button"));
 
-		WoodSign.Standing standing = nameBlock(new WoodSign.Standing(kind, TileEntityBHSign::new), name + "_sign");
-		WoodSign.Wall wall = nameBlock(new WoodSign.Wall(kind, TileEntityBHSign::new), name + "_wall_sign");
-		ForgeRegistries.BLOCKS.register(standing);
-		ForgeRegistries.BLOCKS.register(wall);
-		Item signItem = new WoodSign.SignItem(standing, wall, 200).setRegistryName(name + "_sign").setTranslationKey(name + "_sign").setCreativeTab(BetterNether.BN_TAB);
-		ForgeRegistries.ITEMS.register(signItem);
-		bundle.sign = standing;
-		bundle.wallSign = wall;
-		ITEM_RENDERS.add(signItem);
+		paulevs.betternether.compat.CompatSignSet signs;
+		String signName = name + "_sign";
+		String wallSignName = name + "_wall_sign";
+		if (paulevs.betternether.compat.RetroFutureCompat.hasCore())
+		{
+			signs = paulevs.betternether.compat.RetroFutureSignCompat.createWoodSigns(name, signName, wallSignName, planksColor, barkColor);
+		}
+		else if (paulevs.betternether.compat.ModernCompat.isFarmerFutureDelight())
+		{
+			signs = paulevs.betternether.compat.FarmerFutureSignCompat.createWoodSigns(name, signName, wallSignName);
+		}
+		else
+		{
+			BlockBHStandingSign standing = new BlockBHStandingSign(signName, SoundType.WOOD);
+			BlockBHWallSign wall = new BlockBHWallSign(wallSignName, SoundType.WOOD);
+			ItemBHWoodSign signItem = new ItemBHWoodSign(standing, wall);
+			signItem.setRegistryName(signName);
+			signItem.setTranslationKey(signName);
+			standing.setItem(signItem);
+			wall.setItem(signItem);
+			signs = new paulevs.betternether.compat.CompatSignSet(standing, wall, signItem);
+		}
+		ForgeRegistries.BLOCKS.register(signs.primary);
+		ForgeRegistries.BLOCKS.register(signs.secondary);
+		ForgeRegistries.ITEMS.register(signs.item);
+		bundle.sign = signs.primary;
+		bundle.wallSign = signs.secondary;
+		ITEM_RENDERS.add(signs.item);
 
 		bundle.ladder = registerBlock(new BlockBHLadder(name + "_ladder"));
 		bundle.bookshelf = registerBlock(new BlockSimple(name + "_bookshelf", Material.WOOD, planksColor, SoundType.WOOD, 1.5F, 5.0F));
