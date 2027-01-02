@@ -26,10 +26,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
 
 /**
- * 高版本内容兼容层：主分支强制依赖 RetroFuture；本分支（FFD 分支）同时支持
- * RetroFuture 与 Farmer's Future Delight（farmers_future_delight）。
- * RetroFuture 存在时优先走 RetroFuture；否则走 Farmer's Future Delight。
- * 找不到时返回 null，由调用方降级。
+ * 高版本内容兼容层（FFD 分支）：Farmer's Future Delight（farmers_future_delight）
+ * 作为唯一现代内容提供方，不再包含 RetroFuture 依赖或代码路径。
+ * 同时为 BN 的历史资源/配方 id 提供到 FFD 命名空间的别名解析。
  */
 public final class ModernCompat
 {
@@ -55,25 +54,17 @@ public final class ModernCompat
 
 	public static boolean hasModernProvider()
 	{
-		return RetroFutureCompat.hasCore() || isFarmerFutureDelight();
+		return isFarmerFutureDelight();
 	}
 
 	public static boolean hasFurnitureProvider()
 	{
-		return RetroFutureCompat.hasCore() || isFarmerFutureDelight();
+		return isFarmerFutureDelight();
 	}
 
 	public static ModernProvider getProvider()
 	{
-		if (RetroFutureCompat.hasCore())
-		{
-			return RetroFutureProvider.INSTANCE;
-		}
-		if (isFarmerFutureDelight())
-		{
-			return FarmerFutureProvider.INSTANCE;
-		}
-		return null;
+		return isFarmerFutureDelight() ? FarmerFutureProvider.INSTANCE : null;
 	}
 
 	private static ModernProvider generalProvider()
@@ -96,8 +87,7 @@ public final class ModernCompat
 
 	public static <T extends IForgeRegistryEntry<T>> RegistryEvent.Register<T> registerEvent(IForgeRegistry<T> registry)
 	{
-		// Forge 1.12 accepts direct registration during preInit; RetroFuture's public APIs expose
-		// RegistryEvent.Register based helpers, so wrap the registry for those calls.
+		// Kept for source compatibility with shared registration helpers; direct registration in preInit works.
 		return new RegistryEvent.Register<T>(new ResourceLocation(BetterNether.MODID, "compat"), registry);
 	}
 
@@ -174,15 +164,7 @@ public final class ModernCompat
 
 	public static boolean isLightningRod(Block block)
 	{
-		if (block == null)
-		{
-			return false;
-		}
-		if (RetroFutureCompat.hasCore() && RetroFutureProvider.INSTANCE.isLightningRod(block))
-		{
-			return true;
-		}
-		return isFarmerFutureDelight() && FarmerFutureProvider.INSTANCE.isLightningRod(block);
+		return block != null && isFarmerFutureDelight() && FarmerFutureProvider.INSTANCE.isLightningRod(block);
 	}
 
 	public static boolean isPoweredLightningRod(IBlockState state)
@@ -382,7 +364,7 @@ public final class ModernCompat
 				|| FFD_NAMESPACE.equals(namespace);
 	}
 
-	/** @return true when a registry name belongs to RetroFuture's unified namespace. */
+	/** @return true when a registry name belongs to the legacy RetroFuture namespace. */
 	public static boolean isRetroFutureNamespace(String namespace)
 	{
 		return "retrofuturecore".equals(namespace);

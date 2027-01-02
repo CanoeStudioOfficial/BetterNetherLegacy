@@ -3,10 +3,8 @@ package paulevs.betternether.compat;
 import net.minecraftforge.fml.common.Loader;
 
 /**
- * Optional RetroFuture detection. RetroFuture 2.0 ships all modules as the single
- * {@code retrofuturecore} mod; actual API calls live in the RetroFuture-only adapters
- * ({@link RetroFutureProvider} and the client compatibility helper), which are loaded
- * only after {@link #hasCore()} is true.
+ * Mod-presence helper kept for source compatibility. The FFD branch does not
+ * ship RetroFuture API adapters or require RetroFuture at compile/runtime.
  */
 public final class RetroFutureCompat
 {

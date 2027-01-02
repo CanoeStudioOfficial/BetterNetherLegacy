@@ -50,8 +50,8 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.compat.ModernCompat;
 
 /**
- * BetterNether 26.3 方块战利品表的通用求值器。
- * 通过 ModernCompat 读取数据包/脚本修改后的现代表（RetroFuture 走 CoreApi；FFD 分支回退到原始表），并使用自有求值器结算。
+ * BetterNether 26.3 方块战利品表的通用求值器（FFD 分支）。
+ * 直接读取 BN 自带的原始现代表并通过自有求值器结算，不依赖 RetroFuture 的 CoreApi。
  * 仍然在 HarvestDropsEvent 最高优先级替换 1.12.2 的 Java 掉落逻辑，并保留高版本爆炸掉落语义。
  */
 public final class RetroFutureBlockLoot

@@ -16,7 +16,7 @@ import paulevs.betternether.tab.BNCreativeTab;
 		name = BetterNether.NAME,
 		version = BetterNether.VERSION,
 		guiFactory = "paulevs.betternether.config.BNGuiFactory",
-		dependencies = "after:retrofuturecore;after:farmers_future_delight"
+		dependencies = "required-after:farmers_future_delight"
 )
 public class BetterNether
 {

@@ -29,18 +29,19 @@ This document is the English code-path reference for the 1.12.2 Forge port of Be
 
 ### 1.1.1 FFD Branch (`mc_1.12.2-ffd`) Changes
 
-- `gradle/scripts/dependencies.gradle` re-adds `implementation rfg.deobf("curse.maven:farmers-future-delight-1637097:10698736")` for runtime FFD content; the local `libs/retrofuture-2.0.0.jar` is `compileOnly` on this branch so the FFD dev runtime actually runs FFD-only while shared RF provider classes still compile.
-- `BetterNether` uses `dependencies = "after:retrofuturecore;after:farmers_future_delight"` so FFD remains usable when RetroFuture is absent and does not fail when RetroFuture 2.0's `FarmersFutureDelightBridge` disables FFD in a both-installed session.
-- `ModernCompat` selects `RetroFutureProvider` when `retrofuturecore` is loaded, otherwise `FarmerFutureProvider` when `farmers_future_delight` is loaded; FFD lookups also translate `chain` to FFD `iron_chain`.
-- Restored FFD implementations:
+- `gradle/scripts/dependencies.gradle` uses only `implementation rfg.deobf("curse.maven:farmers-future-delight-1637097:10698736")` for modern content; the RetroFuture jar is not a compile or runtime dependency on this branch because RetroFuture and FFD are mutually exclusive.
+- `BetterNether` declares `dependencies = "required-after:farmers_future_delight"` on this branch (the main branch keeps `required-after:retrofuturecore`).
+- `ModernCompat` is FFD-only and always targets the `farmers_future_delight` namespace when FFD is loaded; it maps BN's legacy `retrofuturecore:` recipe/resource ids to FFD item/block paths (including `chain` <-> `iron_chain`), and `RecipeLoader.resolveStack` resolves items through `ModernCompat.findItem` so `port_recipes.json` works unchanged.
+- RetroFuture-only classes and APIs were removed from this branch: `RetroFutureProvider`, `RetroFutureSignCompat`, `RetroFutureFurnitureCompat`, `RetroFutureArmorTrimsCompat`, `RetroFutureLegacyLoot`, `RetroFutureClientCompat`, `TileEntityBHRFSign`, `BoatsRegister`, `SpearRegister`, `BNBlueRuinedPortalProcessor`, `BNRetroFutureHooks`. `BNTransformer`/`BNHooks` still use only vanilla/ASM and string-name RF target checks, so they compile and load without a RetroFuture jar.
+- FFD implementations:
   - `FarmerFutureProvider` implements the full `ModernProvider` interface (`findBlock`/`findItem`, signs, hanging signs, chiseled bookshelves, shelves, boats, spears, armor trims, loot, smithing transforms).
   - `FarmerFutureSignCompat`, `FarmerFutureFurnitureCompat`, `FarmerFutureArmorTrimsCompat`.
   - `BoatsFFDRegister` + `EntityBHBBoatFFD` / `ItemBHBBoatFFD` / `RenderBHBBoatFFD`.
   - `SpearRegisterFFD` + `BNItemSpearFFD` / `BNSpearItem`, with `SpearHeldModel` model hooks restored in `EquipmentRegister`.
-  - `loot/RetroFutureLoot` legacy chest/barter injection; `RetroFutureBlockLoot` adapts BN modern tables from raw resources because `FarmerFutureProvider.getLootTableJson` returns null when RF's `CoreApi` is unavailable.
+  - `loot/RetroFutureLoot` legacy chest/barter injection (matches `farmers_future_delight`, `retrofuturecore` aliases and `minecraft` table ids); `RetroFutureBlockLoot` adapts BN modern tables from raw resources because FFD has no `CoreApi` loot source.
 - FFD smithing upgrades register through `WorkstationRecipes.Type.SMITHING` with template/base/addition inputs and `copySmithingData` (template slot 0, base slot 1, addition slot 2), in addition to BN's shapeless fallback recipe.
-- FFD shelves pass `burns=false` to `BlockDisplayShelf` so BN Nether wood shelves stay non-flammable, matching the main branch and fallback shelf.
-- FFD branch keeps the main branch's RF 2.0 provider code for coexistence; runtime loading is safe when only FFD is installed because RF provider classes are only touched after `RetroFutureCompat.hasCore()` succeeds.
+- FFD shelves pass `burns=false` to `BlockDisplayShelf` so BN Nether wood shelves stay non-flammable, matching the fallback shelf.
+- `RetroFutureCompat` remains only as a small `Loader.isModLoaded` helper for `BetterNether.hasRetroFuture()` source compatibility; it imports no RetroFuture classes.
 
 ## 2. Runtime Entry Points and Build
 

@@ -27,6 +27,7 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.oredict.OreDictionary;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import paulevs.betternether.compat.ModernCompat;
 
 /**
  * Data-driven loader for the BetterNether 26.3 recipe tree.
@@ -473,7 +474,7 @@ public class RecipeLoader
 	private static ItemStack resolveStack(JsonObject object)
 	{
 		String id = object.get("item").getAsString();
-		Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
+		Item item = ModernCompat.findItem(id);
 		if (item == null || item == net.minecraft.init.Items.AIR)
 		{
 			return ItemStack.EMPTY;
