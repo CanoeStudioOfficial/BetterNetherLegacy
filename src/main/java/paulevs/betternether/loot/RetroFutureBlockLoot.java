@@ -18,6 +18,8 @@ import javax.annotation.Nullable;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.canoestudio.retrofuturecore.loot.LootTableTweaks;
+import com.canoestudio.retrofuturecore.tag.Tags;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -41,8 +43,10 @@ import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.ExplosionEvent;
+import net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -75,6 +79,8 @@ public final class RetroFutureBlockLoot
 	private static NBTTagCompound brokenEntity;
 
 	private static boolean registered;
+	private static volatile int cachedTagGeneration = Integer.MIN_VALUE;
+	private static volatile int cachedLootChanges = Integer.MIN_VALUE;
 
 	private RetroFutureBlockLoot() {}
 
@@ -86,6 +92,37 @@ public final class RetroFutureBlockLoot
 		}
 		registered = true;
 		MinecraftForge.EVENT_BUS.register(new RetroFutureBlockLoot());
+	}
+
+	public static void clearCache()
+	{
+		TABLES.clear();
+		cachedTagGeneration = Integer.MIN_VALUE;
+		cachedLootChanges = Integer.MIN_VALUE;
+	}
+
+	private static void refreshTableCache()
+	{
+		int tagGeneration = Tags.generation();
+		int lootChanges = LootTableTweaks.changes();
+		if (tagGeneration != cachedTagGeneration || lootChanges != cachedLootChanges)
+		{
+			TABLES.clear();
+			cachedTagGeneration = tagGeneration;
+			cachedLootChanges = lootChanges;
+		}
+	}
+
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public void onLootTableLoad(LootTableLoadEvent event)
+	{
+		clearCache();
+	}
+
+	@SubscribeEvent
+	public void onServerAboutToStart(FMLServerAboutToStartEvent event)
+	{
+		clearCache();
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -256,6 +293,7 @@ public final class RetroFutureBlockLoot
 	@Nullable
 	private static JsonObject loadTable(String tableName)
 	{
+		refreshTableCache();
 		JsonObject cached = TABLES.get(tableName);
 		if (cached != null)
 		{

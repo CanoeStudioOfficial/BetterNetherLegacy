@@ -1,9 +1,14 @@
 package paulevs.betternether.blocks;
 
+import java.util.Locale;
+
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.properties.PropertyBool;
+import net.minecraft.block.properties.PropertyEnum;
+import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.InventoryHelper;
@@ -11,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -18,10 +24,32 @@ import paulevs.betternether.tileentities.TileEntityBHShelf;
 
 public class BlockBHShelf extends BlockBHHorizontal implements ITileEntityProvider
 {
+	public static final PropertyBool POWERED = PropertyBool.create("powered");
+	public static final PropertyEnum<SideChain> SIDE_CHAIN = PropertyEnum.create("side_chain", SideChain.class);
+
+	public enum SideChain implements IStringSerializable
+	{
+		UNCONNECTED, LEFT, RIGHT, CENTER;
+
+		private final String name = this.name().toLowerCase(Locale.ROOT);
+
+		@Override
+		public String getName()
+		{
+			return this.name;
+		}
+	}
+
 	public BlockBHShelf(String name, Material material, MapColor color, SoundType sound, float hardness, float resistance, int light)
 	{
 		super(name, material, color, sound, hardness, resistance, light);
 		this.hasTileEntity = true;
+	}
+
+	@Override
+	protected BlockStateContainer createBlockState()
+	{
+		return new BlockStateContainer(this, FACING, POWERED, SIDE_CHAIN);
 	}
 
 	@Override

@@ -148,7 +148,7 @@ public class FurnitureBlocksRegister
 		CompatBlockItem entry = ModernCompat.registerChiseledBookshelf(name);
 		if (entry == null)
 		{
-			BlockSimple block = new BlockSimple(name, Material.WOOD, MapColor.WOOD, SoundType.WOOD, 1.5F, 5.0F);
+			BlockSimple block = new BlockBHFallbackBookshelf(name, Material.WOOD, MapColor.WOOD, SoundType.WOOD, 1.5F, 5.0F);
 			ItemBlock item = new ItemBlock(block);
 			item.setRegistryName(block.getRegistryName());
 			item.setCreativeTab(BetterNether.BN_TAB);
