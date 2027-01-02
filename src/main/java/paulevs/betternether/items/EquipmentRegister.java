@@ -50,7 +50,7 @@ public class EquipmentRegister
 		registerItem(new ItemMedicine("agave_medicine", 40, 2));
 		registerItem(new ItemMedicine("herbal_medicine", 10, 5));
 		registerItem(new BNItemFood("hook_mushroom_cooked", 4, 0.4F, true));
-		// Smithing templates are a high-version vanilla feature supplied by RetroFuture.
+		// Smithing templates are a high-version vanilla feature supplied by Farmer's Future Delight.
 		registerItem(new ItemBNSmithingTemplate("bowl_upgrade_smithing_template", "bowl_upgrade"));
 		registerItem(new ItemBNSmithingTemplate("cincinnasite_diamond_upgrade_smithing_template", "cincinnasite_diamond_upgrade"));
 		registerItem(new ItemBNSmithingTemplate("flaming_ruby_upgrade_smithing_template", "flaming_ruby_upgrade"));
@@ -181,7 +181,7 @@ public class EquipmentRegister
 	}
 
 	/**
-	 * 参照 RetroFuture SpearClient：为长矛注册图标与手持两套物品模型，
+	 * 为 FFD 长矛注册图标与手持两套物品模型，
 	 * 并在 ModelBakeEvent 中按视角切换，避免手持时显示扁平的 GUI 图标。
 	 */
 	@SubscribeEvent

@@ -29,13 +29,12 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.blocks.BuildingBlocksRegister;
 
 /**
- * 高版本 NetherLootAdditionProvider 的通用战利品追加实现。
- * 不再依赖 RetroFuture 的 LootModifiers，RetroFuture 与 FFD 二选一均可工作。
+ * Farmer's Future Delight 分支的箱子/猪灵交易战利品追加实现。
+ * 匹配 FFD 与 minecraft 的战利品表 id，不依赖 RetroFuture。
  */
-public final class RetroFutureLoot
+public final class ModernLoot
 {
 	private static final String[] RUINED_PORTAL_TABLES = new String[] {
-			"retrofuturecore:chests/ruined_portal",
 			"farmers_future_delight:chests/ruined_portal",
 			"minecraft:chests/ruined_portal"
 	};
@@ -43,9 +42,6 @@ public final class RetroFutureLoot
 			"minecraft:chests/nether_bridge"
 	};
 	private static final String[] BASTION_TABLES = new String[] {
-			"retrofuturecore:chests/bastion_bridge",
-			"retrofuturecore:chests/bastion_hoglin_stable",
-			"retrofuturecore:chests/bastion_treasure",
 			"farmers_future_delight:chests/bastion_bridge",
 			"farmers_future_delight:chests/bastion_hoglin_stable",
 			"farmers_future_delight:chests/bastion_treasure",
@@ -54,12 +50,10 @@ public final class RetroFutureLoot
 			"minecraft:chests/bastion_treasure"
 	};
 	private static final String[] BASTION_OTHER_TABLES = new String[] {
-			"retrofuturecore:chests/bastion_other",
 			"farmers_future_delight:chests/bastion_other",
 			"minecraft:chests/bastion_other"
 	};
 	private static final String[] BARTER_TABLES = new String[] {
-			"retrofuturecore:gameplay/piglin_bartering",
 			"farmers_future_delight:gameplay/piglin_bartering",
 			"minecraft:gameplay/piglin_bartering"
 	};
@@ -68,7 +62,7 @@ public final class RetroFutureLoot
 
 	private static boolean registered;
 
-	private RetroFutureLoot() {}
+	private ModernLoot() {}
 
 	public static void register()
 	{
@@ -77,7 +71,7 @@ public final class RetroFutureLoot
 			return;
 		}
 		registered = true;
-		MinecraftForge.EVENT_BUS.register(new RetroFutureLoot());
+		MinecraftForge.EVENT_BUS.register(new ModernLoot());
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)

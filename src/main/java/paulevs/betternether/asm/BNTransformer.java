@@ -20,17 +20,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 public final class BNTransformer implements IClassTransformer
 {
 	private static final String HOOKS = "paulevs/betternether/asm/BNHooks";
-	private static final String HOOKS_RF = "paulevs/betternether/asm/BNRetroFutureHooks";
-	private static final String COPPER_TRANSPORT = "com/canoestudio/retrofuturetrickytrials/coppergolem/CopperGolemTransport";
-	private static final String COPPER_TARGET = COPPER_TRANSPORT + "$Target";
-	private static final String TARGET_DESC = "(Lnet/minecraft/world/World;Lnet/minecraft/tileentity/TileEntityChest;)L" + COPPER_TARGET + ";";
 	private static final String STATE_DESC = "Lnet/minecraft/block/state/IBlockState;";
-	private static final String PROCESSOR = "com/canoestudio/retrofuturecore/structure/TemplateProcessor";
-	private static final String PIGLIN_TASKS = "com/canoestudio/retrofuturenetherupdate/piglin/PiglinTasks";
-	private static final String PIGLIN = "com/canoestudio/retrofuturenetherupdate/piglin/EntityPiglin";
-	private static final String PIGLIN_BRUTE = "com/canoestudio/retrofuturenetherupdate/piglin/EntityPiglinBrute";
-	private static final String MODERN_PROCESSORS = "com/canoestudio/retrofuturecore/structure/ModernProcessors";
-	private static final String INITIAL_SPAWN_DESC = "(Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/entity/IEntityLivingData;)Lnet/minecraft/entity/IEntityLivingData;";
 
 	@Override
 	public byte[] transform(String name, String transformedName, byte[] basicClass)
@@ -38,14 +28,6 @@ public final class BNTransformer implements IClassTransformer
 		if (basicClass == null)
 		{
 			return null;
-		}
-		if (COPPER_TARGET.equals(name) || COPPER_TARGET.equals(transformedName))
-		{
-			return patchCopperTarget(basicClass);
-		}
-		if (COPPER_TRANSPORT.equals(name) || COPPER_TRANSPORT.equals(transformedName))
-		{
-			return patchCopperTransport(basicClass);
 		}
 		if ("net/minecraft/inventory/ContainerWorkbench".equals(name))
 		{
@@ -66,22 +48,6 @@ public final class BNTransformer implements IClassTransformer
 		if ("net/minecraft/entity/player/EntityPlayer".equals(name))
 		{
 			return patchEntityPlayer(basicClass);
-		}
-		if (MODERN_PROCESSORS.equals(name))
-		{
-			return patchModernProcessors(basicClass);
-		}
-		if (PIGLIN_TASKS.equals(name))
-		{
-			return patchPiglinTasks(basicClass);
-		}
-		if (PIGLIN.equals(name))
-		{
-			return patchPiglinSpawn(basicClass);
-		}
-		if (PIGLIN_BRUTE.equals(name))
-		{
-			return patchPiglinBruteSpawn(basicClass);
 		}
 		if ("net/minecraft/client/renderer/entity/layers/LayerBipedArmor".equals(name))
 		{
@@ -308,199 +274,6 @@ public final class BNTransformer implements IClassTransformer
 		body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "getStatueSpawn",
 				"(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/util/math/BlockPos;", false));
 		body.add(new InsnNode(Opcodes.ARETURN));
-		if (!ifAtHead(node, method, test, body))
-		{
-			return basicClass;
-		}
-		return write(node);
-	}
-
-	private static byte[] patchModernProcessors(byte[] basicClass)
-	{
-		ClassNode node = read(basicClass);
-		MethodNode method = findMethod(node, "blockAge", "(F)L" + PROCESSOR + ";");
-		if (method == null)
-		{
-			return basicClass;
-		}
-		InsnList wrap = new InsnList();
-		wrap.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS_RF, "wrapBlockAge",
-				"(L" + PROCESSOR + ";)L" + PROCESSOR + ";", false));
-		boolean changed = false;
-		for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
-		{
-			if (insn.getOpcode() == Opcodes.ARETURN)
-			{
-				method.instructions.insertBefore(insn, wrap);
-				changed = true;
-			}
-		}
-		return changed ? write(node) : basicClass;
-	}
-
-	private static byte[] patchPiglinTasks(byte[] basicClass)
-	{
-		ClassNode node = read(basicClass);
-		MethodNode method = findMethod(node, "isWearingGold",
-				"(Lnet/minecraft/entity/EntityLivingBase;)Z");
-		if (method == null)
-		{
-			return basicClass;
-		}
-		InsnList test = new InsnList();
-		test.add(new VarInsnNode(Opcodes.ALOAD, 0));
-		test.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "isPiglinSafeArmor",
-				"(Lnet/minecraft/entity/EntityLivingBase;)Z", false));
-		InsnList body = new InsnList();
-		body.add(new InsnNode(Opcodes.ICONST_1));
-		body.add(new InsnNode(Opcodes.IRETURN));
-		if (!ifAtHead(node, method, test, body))
-		{
-			return basicClass;
-		}
-		return write(node);
-	}
-
-	private static byte[] patchPiglinSpawn(byte[] basicClass)
-	{
-		ClassNode node = read(basicClass);
-		MethodNode method = findMethod(node, "onInitialSpawn", INITIAL_SPAWN_DESC);
-		if (method == null)
-		{
-			method = findMethod(node, "func_180482_a", INITIAL_SPAWN_DESC);
-		}
-		if (method == null)
-		{
-			return basicClass;
-		}
-		// RF EntityPiglin wears golden armor via maybeWear(...) inside an isAdult() block.
-		// Replace that block head with BetterNether's 2/10/30 roll; when a set is picked
-		// the vanilla block is skipped (matches high-version PiglinMixin + ci.cancel()).
-		AbstractInsnNode firstWear = null;
-		AbstractInsnNode lastWear = null;
-		for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
-		{
-			if (insn instanceof MethodInsnNode)
-			{
-				MethodInsnNode call = (MethodInsnNode) insn;
-				if (PIGLIN.equals(call.owner) && "maybeWear".equals(call.name))
-				{
-					if (firstWear == null)
-					{
-						firstWear = insn;
-					}
-					lastWear = insn;
-				}
-			}
-		}
-		if (firstWear == null || lastWear == null)
-		{
-			return basicClass;
-		}
-		AbstractInsnNode adultCall = null;
-		for (AbstractInsnNode insn = firstWear; insn != null; insn = insn.getPrevious())
-		{
-			if (insn instanceof MethodInsnNode)
-			{
-				MethodInsnNode call = (MethodInsnNode) insn;
-				if (PIGLIN.equals(call.owner) && ("isAdult".equals(call.name) || "func_70631_g_".equals(call.name)))
-				{
-					adultCall = insn;
-					break;
-				}
-			}
-		}
-		if (adultCall == null || adultCall.getPrevious() == null)
-		{
-			return basicClass;
-		}
-		AbstractInsnNode receiver = adultCall.getPrevious();
-		org.objectweb.asm.tree.LabelNode skip = new org.objectweb.asm.tree.LabelNode();
-		method.instructions.insert(lastWear, skip);
-		InsnList test = new InsnList();
-		test.add(new VarInsnNode(Opcodes.ALOAD, 0));
-		test.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS_RF, "tryApplyPiglinArmor",
-				"(Lnet/minecraft/entity/EntityLivingBase;)Z", false));
-		test.add(new org.objectweb.asm.tree.JumpInsnNode(Opcodes.IFNE, skip));
-		method.instructions.insertBefore(receiver, test);
-		return write(node);
-	}
-
-	private static byte[] patchPiglinBruteSpawn(byte[] basicClass)
-	{
-		ClassNode node = read(basicClass);
-		MethodNode method = findMethod(node, "onInitialSpawn", INITIAL_SPAWN_DESC);
-		if (method == null)
-		{
-			method = findMethod(node, "func_180482_a", INITIAL_SPAWN_DESC);
-		}
-		if (method == null)
-		{
-			return basicClass;
-		}
-		boolean changed = false;
-		for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
-		{
-			if (insn.getOpcode() == Opcodes.ARETURN)
-			{
-				InsnList call = new InsnList();
-				call.add(new VarInsnNode(Opcodes.ALOAD, 0));
-				call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS_RF, "applyPiglinBruteArmor",
-						"(Lnet/minecraft/entity/EntityLivingBase;)V", false));
-				method.instructions.insertBefore(insn, call);
-				changed = true;
-			}
-		}
-		return changed ? write(node) : basicClass;
-	}
-
-	private static byte[] patchCopperTarget(byte[] basicClass)
-	{
-		ClassNode node = read(basicClass);
-		MethodNode method = findMethod(node, "tryCreate", TARGET_DESC);
-		if (method == null)
-		{
-			return basicClass;
-		}
-		InsnList test = new InsnList();
-		test.add(new VarInsnNode(Opcodes.ALOAD, 0));
-		test.add(new VarInsnNode(Opcodes.ALOAD, 1));
-		test.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "isBNChest",
-				"(Lnet/minecraft/world/World;Lnet/minecraft/tileentity/TileEntityChest;)Z", false));
-
-		InsnList body = new InsnList();
-		body.add(new VarInsnNode(Opcodes.ALOAD, 0));
-		body.add(new VarInsnNode(Opcodes.ALOAD, 1));
-		body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "createBNTarget",
-				"(Lnet/minecraft/world/World;Lnet/minecraft/tileentity/TileEntityChest;)Ljava/lang/Object;", false));
-		body.add(new TypeInsnNode(Opcodes.CHECKCAST, COPPER_TARGET));
-		body.add(new InsnNode(Opcodes.ARETURN));
-
-		if (!ifAtHead(node, method, test, body))
-		{
-			return basicClass;
-		}
-		return write(node);
-	}
-
-	private static byte[] patchCopperTransport(byte[] basicClass)
-	{
-		ClassNode node = read(basicClass);
-		MethodNode method = findMethod(node, "isWantedBlock", "(" + STATE_DESC + ")Z");
-		if (method == null)
-		{
-			return basicClass;
-		}
-		InsnList test = new InsnList();
-		test.add(new VarInsnNode(Opcodes.ALOAD, 1));
-		test.add(new VarInsnNode(Opcodes.ALOAD, 0));
-		test.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "isBNChestDestination",
-				"(" + STATE_DESC + "Ljava/lang/Object;)Z", false));
-
-		InsnList body = new InsnList();
-		body.add(new InsnNode(Opcodes.ICONST_1));
-		body.add(new InsnNode(Opcodes.IRETURN));
-
 		if (!ifAtHead(node, method, test, body))
 		{
 			return basicClass;

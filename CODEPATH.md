@@ -13,7 +13,7 @@ This document is the English code-path reference for the 1.12.2 Forge port of Be
 - RetroFuture 2.0 unifies all modules under the single mod id and registry namespace `retrofuturecore`; the Java package names still keep the legacy module names (`com.canoestudio.retrofuturetrickytrials`, `com.canoestudio.retrofuturetrailsandtales`, etc.).
 - Branch layout:
   - Main branch `mc_1.12.2`: RetroFuture is a hard prerequisite (`required-after:retrofuturecore`). Built-in Farmer's Future Delight (FFD) compatibility is removed because RetroFuture 2.0 includes `FarmersFutureDelightBridge`, which disables FFD for the session when both mods are installed.
-  - Branch `mc_1.12.2-ffd`: Farmer's Future Delight (FFD) compatibility branch. It restores the FFD Gradle dependency and built-in FFD provider (`FarmerFutureProvider`) for signs, hanging signs, shelves, chiseled bookshelves, boats, spears, armor trims and loot, while keeping RetroFuture integration optional/coexisting (RetroFuture is chosen first when present; FFD is used when RetroFuture is absent).
+  - Branch `mc_1.12.2-ffd`: Farmer's Future Delight (FFD) dedicated branch (`required-after:farmers_future_delight`). It depends only on FFD (no RetroFuture jar, imports, provider, or legacy namespace aliases); the main branch remains the RetroFuture-only branch.
 
 ### 1.1 Recent RetroFuture 2.0 Updates
 
@@ -31,24 +31,30 @@ This document is the English code-path reference for the 1.12.2 Forge port of Be
 
 - `gradle/scripts/dependencies.gradle` uses only `implementation rfg.deobf("curse.maven:farmers-future-delight-1637097:10698736")` for modern content; the RetroFuture jar is not a compile or runtime dependency on this branch because RetroFuture and FFD are mutually exclusive.
 - `BetterNether` declares `dependencies = "required-after:farmers_future_delight"` on this branch (the main branch keeps `required-after:retrofuturecore`).
-- `ModernCompat` is FFD-only and always targets the `farmers_future_delight` namespace when FFD is loaded; it maps BN's legacy `retrofuturecore:` recipe/resource ids to FFD item/block paths (including `chain` <-> `iron_chain`), and `RecipeLoader.resolveStack` resolves items through `ModernCompat.findItem` so `port_recipes.json` works unchanged.
-- BN resources on this branch use the `farmers_future_delight` namespace directly: advancements, chest loot tables, block models, data tags and `port_recipes.json` were converted from `retrofuturecore:` (FFD's `blocks/modern/basalt_*` references use FFD's `blocks/basalt_*` path and `retrofuturecore:chain` maps to `farmers_future_delight:iron_chain`). Worldgen/biome code string ids were also switched to `farmers_future_delight:` while `ModernCompat` keeps the legacy `retrofuturecore` alias for external data.
-- RetroFuture-only classes and APIs were removed from this branch: `RetroFutureProvider`, `RetroFutureSignCompat`, `RetroFutureFurnitureCompat`, `RetroFutureArmorTrimsCompat`, `RetroFutureLegacyLoot`, `RetroFutureClientCompat`, `TileEntityBHRFSign`, `BoatsRegister`, `SpearRegister`, `BNBlueRuinedPortalProcessor`, `BNRetroFutureHooks`. `BNTransformer`/`BNHooks` still contain inert string-name RF target checks (no imports, no jar dependency, never triggered without RF).
+- `ModernCompat` is FFD-only and targets only the `farmers_future_delight` and `minecraft` namespaces (no `retrofuturecore` alias); `RecipeLoader.resolveStack` resolves items through `ModernCompat.findItem` with FFD resources directly.
+- BN resources and code on this branch use the `farmers_future_delight` namespace directly: advancements, chest loot tables, block models, data tags, `port_recipes.json`, worldgen/biome ids, and biome surface rules were converted from `retrofuturecore:` (FFD's `blocks/modern/basalt_*` references use FFD's `blocks/basalt_*` path and chain uses `farmers_future_delight:iron_chain`).
+- RetroFuture-only classes, APIs, hooks and compatibility methods were removed from this branch:
+  - Deleted `RetroFutureProvider`, `RetroFutureSignCompat`, `RetroFutureFurnitureCompat`, `RetroFutureArmorTrimsCompat`, `RetroFutureLegacyLoot`, `RetroFutureClientCompat`, `RetroFutureCompat`, `TileEntityBHRFSign`, `BoatsRegister`, `SpearRegister`, `BNBlueRuinedPortalProcessor`, `BNRetroFutureHooks`.
+  - Removed `BetterNether.hasRetroFuture()/hasRetroFutureModule()`, provider no-op methods (`spawnTear`, `getLootTableJson`, `addBiomeTag`, `registerClientPreInit/Init`), and all RetroFuture-only branches/reflection helpers from `BNTransformer` and `BNHooks`; only vanilla ASM hooks remain.
+  - Loot classes renamed to `loot/ModernLoot` (FFD + minecraft chest/barter tables only) and `loot/ModernBlockLoot` (reads raw BN modern block tables directly, no `CoreApi` branch).
+- FFD-specific adaptations replacing former RF-only behavior:
+  - Biome registration uses Forge `BiomeDictionary.Type.NETHER` for all BN biomes, which FFD's modern biome resolver reads, instead of RF biome tags.
+  - Crying-obsidian drip particles always use BN's own `ParticleObsidianDrip` path (no RF particle helper hook).
+  - FFD smithing upgrades register through `WorkstationRecipes.Type.SMITHING`; FFD shelves pass `burns=false`; FFD signs/hanging signs/bookshelves/boats/spears/armor trims/loot remain registered through `FarmerFutureProvider`.
 - FFD implementations:
   - `FarmerFutureProvider` implements the full `ModernProvider` interface (`findBlock`/`findItem`, signs, hanging signs, chiseled bookshelves, shelves, boats, spears, armor trims, loot, smithing transforms).
   - `FarmerFutureSignCompat`, `FarmerFutureFurnitureCompat`, `FarmerFutureArmorTrimsCompat`.
   - `BoatsFFDRegister` + `EntityBHBBoatFFD` / `ItemBHBBoatFFD` / `RenderBHBBoatFFD`.
   - `SpearRegisterFFD` + `BNItemSpearFFD` / `BNSpearItem`, with `SpearHeldModel` model hooks restored in `EquipmentRegister`.
-  - `loot/RetroFutureLoot` legacy chest/barter injection (matches `farmers_future_delight`, `retrofuturecore` aliases and `minecraft` table ids); `RetroFutureBlockLoot` adapts BN modern tables from raw resources because FFD has no `CoreApi` loot source.
+  - `loot/ModernLoot` matches `farmers_future_delight` and `minecraft` chest/barter table ids only; `ModernBlockLoot` adapts BN modern block tables from raw resources.
 - FFD smithing upgrades register through `WorkstationRecipes.Type.SMITHING` with template/base/addition inputs and `copySmithingData` (template slot 0, base slot 1, addition slot 2), in addition to BN's shapeless fallback recipe.
 - FFD shelves pass `burns=false` to `BlockDisplayShelf` so BN Nether wood shelves stay non-flammable, matching the fallback shelf.
-- `RetroFutureCompat` remains only as a small `Loader.isModLoaded` helper for `BetterNether.hasRetroFuture()` source compatibility; it imports no RetroFuture classes.
 
 ## 2. Runtime Entry Points and Build
 
 | Path | Purpose |
 |---|---|
-| `src/main/java/paulevs/betternether/BetterNether.java` | `@Mod` entry point, creative tabs, proxy lifecycle, RetroFuture dependencies. |
+| `src/main/java/paulevs/betternether/BetterNether.java` | `@Mod` entry point, creative tabs, proxy lifecycle, modern provider dependency (RetroFuture on `mc_1.12.2`, FFD on `mc_1.12.2-ffd`). |
 | `src/main/java/paulevs/betternether/proxy/CommonProxy.java` | Server/common registration lifecycle. |
 | `src/main/java/paulevs/betternether/proxy/ClientProxy.java` | Client registrations, renderers, particles, models. |
 | `gradle.properties` | Mod metadata, `stable_39` mappings, and coremod flags (`is_coremod=true`, `coremod_plugin_class_name=paulevs.betternether.asm.BNCorePlugin`). |

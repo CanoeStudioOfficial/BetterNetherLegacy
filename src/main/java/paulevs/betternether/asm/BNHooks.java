@@ -49,74 +49,11 @@ public final class BNHooks
 			EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST, EntityEquipmentSlot.LEGS, EntityEquipmentSlot.FEET
 	};
 
-	private static Constructor<?> targetConstructor;
-	private static Method isPickingUpItems;
 	private static Field workbenchWorld;
 	private static Field workbenchPos;
 
 	private BNHooks()
 	{
-	}
-
-	// ---- Copper Golem -> BetterNether wooden chests ----
-
-	public static boolean isBNChest(World world, TileEntityChest te)
-	{
-		if (world == null || te == null)
-		{
-			return false;
-		}
-		return world.getBlockState(te.getPos()).getBlock() instanceof BlockBHChest;
-	}
-
-	public static Object createBNTarget(World world, TileEntityChest te)
-	{
-		if (world == null || te == null)
-		{
-			return null;
-		}
-		IBlockState state = world.getBlockState(te.getPos());
-		try
-		{
-			Constructor<?> constructor = targetConstructor;
-			if (constructor == null)
-			{
-				Class<?> targetClass = Class.forName(
-						"com.canoestudio.retrofuturetrickytrials.coppergolem.CopperGolemTransport$Target");
-				constructor = targetClass.getDeclaredConstructor(
-						BlockPos.class, IInventory.class, TileEntityChest.class, IBlockState.class);
-				constructor.setAccessible(true);
-				targetConstructor = constructor;
-			}
-			return constructor.newInstance(te.getPos(), te, te, state);
-		}
-		catch (Throwable ignored)
-		{
-			return null;
-		}
-	}
-
-	public static boolean isBNChestDestination(IBlockState state, Object transport)
-	{
-		if (state == null || !(state.getBlock() instanceof BlockBHChest))
-		{
-			return false;
-		}
-		try
-		{
-			Method method = isPickingUpItems;
-			if (method == null)
-			{
-				method = transport.getClass().getDeclaredMethod("isPickingUpItems");
-				method.setAccessible(true);
-				isPickingUpItems = method;
-			}
-			return !(Boolean) method.invoke(transport);
-		}
-		catch (Throwable ignored)
-		{
-			return true;
-		}
 	}
 
 	// ---- BetterNether crafting tables keep their GUI open ----
@@ -407,27 +344,6 @@ public final class BNHooks
 		}
 		return null;
 	}
-
-	// ---- Piglin compatibility with BetterNether armor ----
-
-	public static boolean isPiglinSafeArmor(EntityLivingBase entity)
-	{
-		if (!BNConfig.piglinIgnoreNetherArmor || entity == null)
-		{
-			return false;
-		}
-		for (EntityEquipmentSlot slot : ARMOR_SLOTS)
-		{
-			ItemStack stack = entity.getItemStackFromSlot(slot);
-			if (!stack.isEmpty() && stack.getItem() instanceof BNItemArmor)
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-
-	// RetroFuture-only piglin hooks live in BNRetroFutureHooks so this class loads without RetroFuture.
 
 	// ---- Crystal fuel advancement (TileEntityFurnace.update hook) ----
 

@@ -3,8 +3,6 @@ package paulevs.betternether.compat;
 import java.util.Arrays;
 import java.util.List;
 
-import com.google.gson.JsonObject;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.init.Blocks;
@@ -13,21 +11,20 @@ import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
 import paulevs.betternether.items.BoatsFFDRegister;
 import paulevs.betternether.items.SpearRegisterFFD;
-import paulevs.betternether.loot.RetroFutureBlockLoot;
-import paulevs.betternether.loot.RetroFutureLoot;
+import paulevs.betternether.loot.ModernBlockLoot;
+import paulevs.betternether.loot.ModernLoot;
 import xy177.farmersfuturedelight.api.WorkstationRecipes;
 import xy177.farmersfuturedelight.common.block.BlockLightningRod;
 
 /**
- * Farmer's Future Delight 提供方适配器（FFD 分支）。
- * 仅在 RetroFuture 不存在且 FFD 存在时被调用。
+ * Farmer's Future Delight 提供方适配器（FFD 专用分支）。
+ * FFD 是该分支唯一的现代内容提供方。
  */
 public final class FarmerFutureProvider implements ModernProvider
 {
@@ -45,14 +42,6 @@ public final class FarmerFutureProvider implements ModernProvider
 	public boolean isLightningRod(Block block)
 	{
 		return BlockLightningRod.class.isInstance(block);
-	}
-
-	@Override
-	@SideOnly(Side.CLIENT)
-	public boolean spawnTear(World world, double x, double y, double z)
-	{
-		// FFD has no public crying-obsidian tear particle helper; BN's own particle path handles it.
-		return false;
 	}
 
 	@Override
@@ -198,20 +187,8 @@ public final class FarmerFutureProvider implements ModernProvider
 	@Override
 	public void registerLoot()
 	{
-		RetroFutureLoot.register();
-		RetroFutureBlockLoot.register();
-	}
-
-	@Override
-	public JsonObject getLootTableJson(String id)
-	{
-		return null;
-	}
-
-	@Override
-	public void addBiomeTag(String tag, String... ids)
-	{
-		// Farmer's Future Delight has no public biome tag registration API.
+		ModernLoot.register();
+		ModernBlockLoot.register();
 	}
 
 	@Override
@@ -235,15 +212,4 @@ public final class FarmerFutureProvider implements ModernProvider
 				inputs -> WorkstationRecipes.copySmithingData(inputs.get(1), output), 1, 0.0F);
 	}
 
-	@Override
-	@SideOnly(Side.CLIENT)
-	public void registerClientPreInit()
-	{
-	}
-
-	@Override
-	@SideOnly(Side.CLIENT)
-	public void registerClientInit()
-	{
-	}
 }

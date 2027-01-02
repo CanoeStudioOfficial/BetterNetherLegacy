@@ -38,7 +38,6 @@ public class ClientProxy extends CommonProxy
 		MinecraftForge.EVENT_BUS.register(FunctionalBlocksRegister.class);
 		MinecraftForge.EVENT_BUS.register(EquipmentRegister.class);
 		EntityRenderRegister.register();
-		ModernCompat.registerClientPreInit();
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHChest.class, new EmptyTileEntityRenderer());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHSign.class, new BHSignRenderer());
 	}
@@ -47,7 +46,6 @@ public class ClientProxy extends CommonProxy
 	public void init(FMLInitializationEvent event)
 	{
 		super.init(event);
-		ModernCompat.registerClientInit();
 		BlocksRegister.registerRender();
 		BuildingBlocksRegister.registerRender();
 		WoodsBlocksRegister.registerRender();

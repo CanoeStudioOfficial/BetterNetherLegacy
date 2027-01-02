@@ -3,8 +3,6 @@ package paulevs.betternether.compat;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.google.gson.JsonObject;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.properties.IProperty;
@@ -15,20 +13,13 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.World;
-import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
-import net.minecraftforge.registries.IForgeRegistry;
-import net.minecraftforge.registries.IForgeRegistryEntry;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-import paulevs.betternether.BetterNether;
 
 /**
- * 高版本内容兼容层（FFD 分支）：Farmer's Future Delight（farmers_future_delight）
- * 作为唯一现代内容提供方，不再包含 RetroFuture 依赖或代码路径。
- * 同时为 BN 的历史资源/配方 id 提供到 FFD 命名空间的别名解析。
+ * Farmer's Future Delight compatibility layer (FFD-only branch).
+ * FFD is the sole modern content provider; this class contains no RetroFuture
+ * dependency or compatibility code. Legacy namespaces are no longer handled here.
  */
 public final class ModernCompat
 {
@@ -83,12 +74,6 @@ public final class ModernCompat
 	{
 		ModernProvider provider = generalProvider();
 		return provider == null ? null : provider.registerHangingSigns(wood, name, wallName);
-	}
-
-	public static <T extends IForgeRegistryEntry<T>> RegistryEvent.Register<T> registerEvent(IForgeRegistry<T> registry)
-	{
-		// Kept for source compatibility with shared registration helpers; direct registration in preInit works.
-		return new RegistryEvent.Register<T>(new ResourceLocation(BetterNether.MODID, "compat"), registry);
 	}
 
 	public static CompatBlockItem registerChiseledBookshelf(String name)
@@ -156,12 +141,6 @@ public final class ModernCompat
 		}
 	}
 
-	public static JsonObject getLootTableJson(String id)
-	{
-		ModernProvider provider = generalProvider();
-		return provider == null ? null : provider.getLootTableJson(id);
-	}
-
 	public static boolean isLightningRod(Block block)
 	{
 		return block != null && isFarmerFutureDelight() && FarmerFutureProvider.INSTANCE.isLightningRod(block);
@@ -183,22 +162,6 @@ public final class ModernCompat
 		return false;
 	}
 
-	@SideOnly(Side.CLIENT)
-	public static boolean spawnTear(World world, double x, double y, double z)
-	{
-		ModernProvider provider = generalProvider();
-		return provider != null && provider.spawnTear(world, x, y, z);
-	}
-
-	public static void addBiomeTag(String tag, String... ids)
-	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.addBiomeTag(tag, ids);
-		}
-	}
-
 	public static void addSmithingTransform(Ingredient template, Ingredient base, Ingredient addition,
 			ItemStack result, String source)
 	{
@@ -206,24 +169,6 @@ public final class ModernCompat
 		if (provider != null)
 		{
 			provider.addSmithingTransform(template, base, addition, result, source);
-		}
-	}
-
-	public static void registerClientPreInit()
-	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.registerClientPreInit();
-		}
-	}
-
-	public static void registerClientInit()
-	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.registerClientInit();
 		}
 	}
 
@@ -267,16 +212,7 @@ public final class ModernCompat
 		{
 			return null;
 		}
-		Block block = provider.findBlock(path);
-		if (block != null)
-		{
-			return block;
-		}
-		if ("iron_chain".equals(path))
-		{
-			return provider.findBlock("chain");
-		}
-		return null;
+		return provider.findBlock(path);
 	}
 
 	public static Item findItem(String id)
@@ -319,16 +255,7 @@ public final class ModernCompat
 		{
 			return null;
 		}
-		Item item = provider.findItem(path);
-		if (item != null)
-		{
-			return item;
-		}
-		if ("iron_chain".equals(path))
-		{
-			return provider.findItem("chain");
-		}
-		return null;
+		return provider.findItem(path);
 	}
 
 	public static IBlockState getStateOr(String id, IBlockState fallback)
@@ -359,15 +286,7 @@ public final class ModernCompat
 
 	private static boolean isProviderNamespace(String namespace)
 	{
-		return "minecraft".equals(namespace)
-				|| "retrofuturecore".equals(namespace)
-				|| FFD_NAMESPACE.equals(namespace);
-	}
-
-	/** @return true when a registry name belongs to the legacy RetroFuture namespace. */
-	public static boolean isRetroFutureNamespace(String namespace)
-	{
-		return "retrofuturecore".equals(namespace);
+		return "minecraft".equals(namespace) || FFD_NAMESPACE.equals(namespace);
 	}
 
 	private static Block lookupBlock(String id)

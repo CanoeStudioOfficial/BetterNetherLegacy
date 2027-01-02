@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import paulevs.betternether.blocks.BlocksRegister;
 import paulevs.betternether.blocks.PlantsBlocksRegister;
 import paulevs.betternether.blocks.VinesPlantsBlocksRegister;
-import paulevs.betternether.compat.ModernCompat;
+import net.minecraftforge.common.BiomeDictionary;
 import paulevs.betternether.config.ConfigLoader;
 import paulevs.betternether.entities.EntityFirefly;
 import paulevs.betternether.entities.EntityFlyingPig;
@@ -79,7 +79,7 @@ public class BiomeRegister
 
 	/**
 	 * 26.3 Nether biome climate targets (temperature, humidity/erosion, third axis)
-	 * used by the RetroFuture Simplex based 3D biome selector.
+	 * used by the Simplex based 3D biome selector.
 	 */
 	private static void configureClimates()
 	{
@@ -330,97 +330,14 @@ public class BiomeRegister
 
 	private static void registerBiomeTags()
 	{
-		List<String> all = new ArrayList<String>();
-		Map<String, List<String>> tags = new HashMap<String, List<String>>();
+		// FFD's modern biome resolver reads Forge BiomeDictionary types.
 		for (Map.Entry<NetherBiome, Biome> entry : NetherAPIBiomes.getAllWrappers().entrySet())
 		{
 			Biome biome = entry.getValue();
-			if (biome == null || biome.getRegistryName() == null)
+			if (biome != null && biome.getRegistryName() != null)
 			{
-				continue;
+				BiomeDictionary.addTypes(biome, BiomeDictionary.Type.NETHER);
 			}
-			String id = biome.getRegistryName().toString();
-			all.add(id);
-			NetherBiome legacy = entry.getKey();
-			if (legacy == BIOME_GLOOMWOOD)
-			{
-				addTag(tags, "betternether:gloomwood", id);
-			}
-			if (legacy == BIOME_NETHER_JUNGLE)
-			{
-				addTag(tags, "betternether:nether_jungle", id);
-				addTag(tags, "betternether:nether_forests", id);
-			}
-			if (legacy == BIOME_NETHER_SWAMPLAND || legacy == BIOME_NETHER_SWAMPLAND_TERRACES
-					|| legacy == BIOME_OLD_SWAMPLAND || legacy == BIOME_MUSHROOM_FOREST
-					|| legacy == BIOME_NETHER_MUSHROOM_FOREST || legacy == BIOME_NETHER_MUSHROOM_FOREST_EDGE
-					|| legacy == BIOME_OLD_FUNGIWOODS || legacy == BIOME_WART_FOREST || legacy == BIOME_WART_FOREST_EDGE)
-			{
-				addTag(tags, "betternether:nether_forests", id);
-			}
-			if (legacy == BIOME_NETHER_SWAMPLAND || legacy == BIOME_NETHER_SWAMPLAND_TERRACES || legacy == BIOME_OLD_SWAMPLAND)
-			{
-				addTag(tags, "betternether:nether_swamplands", id);
-			}
-			if (legacy == BIOME_SOUL_PLAIN)
-			{
-				addTag(tags, "betternether:soul_biomes", id);
-			}
-			if (legacy == BIOME_BONE_REEF || legacy == BIOME_SULFURIC_BONE_REEF)
-			{
-				addTag(tags, "betternether:bone_reefs", id);
-			}
-			if (legacy == BIOME_UPSIDE_DOWN_FOREST || legacy == BIOME_UPSIDE_DOWN_FOREST_CLEARED)
-			{
-				addTag(tags, "betternether:upside_down_forests", id);
-			}
-			if (legacy == BIOME_GRASSLANDS || legacy == BIOME_NETHER_GRASSLANDS
-					|| legacy == BIOME_POOR_GRASSLANDS || legacy == BIOME_POOR_NETHER_GRASSLANDS)
-			{
-				addTag(tags, "betternether:grasslands", id);
-			}
-			if (legacy == BIOME_GRAVEL_DESERT)
-			{
-				addTag(tags, "betternether:deserts", id);
-			}
-			if (legacy == BIOME_MAGMA_LAND)
-			{
-				addTag(tags, "betternether:magma_land", id);
-			}
-			if (legacy == BIOME_FLOODED_DELTAS)
-			{
-				addTag(tags, "betternether:flooded_deltas", id);
-			}
-			if (legacy == BIOME_OLD_FUNGIWOODS || legacy == BIOME_OLD_SWAMPLAND || legacy == BIOME_OLD_WARPED_WOODS)
-			{
-				addTag(tags, "betternether:old_biomes", id);
-			}
-		}
-		if (!all.isEmpty())
-		{
-			ModernCompat.addBiomeTag(
-					"minecraft:is_nether", all.toArray(new String[all.size()]));
-			ModernCompat.addBiomeTag(
-					"betternether:nether_biomes", all.toArray(new String[all.size()]));
-		}
-		for (Map.Entry<String, List<String>> tag : tags.entrySet())
-		{
-			ModernCompat.addBiomeTag(
-					tag.getKey(), tag.getValue().toArray(new String[tag.getValue().size()]));
-		}
-	}
-
-	private static void addTag(Map<String, List<String>> tags, String tag, String id)
-	{
-		List<String> list = tags.get(tag);
-		if (list == null)
-		{
-			list = new ArrayList<String>();
-			tags.put(tag, list);
-		}
-		if (!list.contains(id))
-		{
-			list.add(id);
 		}
 	}
 

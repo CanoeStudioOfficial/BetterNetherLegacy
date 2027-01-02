@@ -7,7 +7,6 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
-import paulevs.betternether.compat.RetroFutureCompat;
 import paulevs.betternether.proxy.CommonProxy;
 import paulevs.betternether.tab.BNCreativeTab;
 
@@ -56,13 +55,4 @@ public class BetterNether
 		return mod;
 	}
 
-	public static boolean hasRetroFuture()
-	{
-		return RetroFutureCompat.hasCore();
-	}
-
-	public static boolean hasRetroFutureModule(String modid)
-	{
-		return RetroFutureCompat.isModLoaded(modid);
-	}
 }

@@ -1,7 +1,6 @@
 package paulevs.betternether.client.particle;
 
 import net.minecraft.client.Minecraft;
-import paulevs.betternether.compat.ModernCompat;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
@@ -67,14 +66,6 @@ public final class ObsidianParticleSprites
 		if (!BNConfig.weepingParticles && variantId != 0)
 		{
 			variantId = 0;
-		}
-		// 原版垂泪黑曜石在 RetroFuture 存在时复用其哭泣黑曜石泪滴粒子。
-		if (variantId == 2)
-		{
-			if (ModernCompat.spawnTear(world, x, y, z))
-			{
-				return;
-			}
 		}
 		ParticleObsidianDrip.Variant variant;
 		switch (variantId)

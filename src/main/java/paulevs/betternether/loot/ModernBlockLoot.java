@@ -47,14 +47,13 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
-import paulevs.betternether.compat.ModernCompat;
 
 /**
  * BetterNether 26.3 方块战利品表的通用求值器（FFD 分支）。
  * 直接读取 BN 自带的原始现代表并通过自有求值器结算，不依赖 RetroFuture 的 CoreApi。
  * 仍然在 HarvestDropsEvent 最高优先级替换 1.12.2 的 Java 掉落逻辑，并保留高版本爆炸掉落语义。
  */
-public final class RetroFutureBlockLoot
+public final class ModernBlockLoot
 {
 	private static final Logger LOGGER = LogManager.getLogger("BetterNether");
 	private static final String LOOT_DIR = "/data/betternether/loot_table/blocks/";
@@ -76,7 +75,7 @@ public final class RetroFutureBlockLoot
 
 	private static boolean registered;
 
-	private RetroFutureBlockLoot() {}
+	private ModernBlockLoot() {}
 
 	public static void register()
 	{
@@ -85,7 +84,7 @@ public final class RetroFutureBlockLoot
 			return;
 		}
 		registered = true;
-		MinecraftForge.EVENT_BUS.register(new RetroFutureBlockLoot());
+		MinecraftForge.EVENT_BUS.register(new ModernBlockLoot());
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -250,7 +249,7 @@ public final class RetroFutureBlockLoot
 		{
 			return true;
 		}
-		return RetroFutureBlockLoot.class.getResource(LOOT_DIR + name + ".json") != null;
+		return ModernBlockLoot.class.getResource(LOOT_DIR + name + ".json") != null;
 	}
 
 	@Nullable
@@ -261,42 +260,22 @@ public final class RetroFutureBlockLoot
 		{
 			return cached;
 		}
-		JsonObject table = null;
-		// RetroFuture path: use CoreApi.modernLootTable (data packs + CoreApi/CraftTweaker edits).
-		JsonObject apiTable = ModernCompat.getLootTableJson("betternether:blocks/" + tableName);
-		if (apiTable != null)
+		JsonElement raw = loadRawTableJson(tableName);
+		if (raw == null || !raw.isJsonObject())
 		{
-			try
-			{
-				JsonElement copy = new JsonParser().parse(apiTable.toString());
-				if (copy.isJsonObject())
-				{
-					table = copy.getAsJsonObject();
-				}
-			}
-			catch (Exception ignored)
-			{
-			}
+			return null;
 		}
-		if (table == null)
-		{
-			JsonElement raw = loadRawTableJson(tableName);
-			if (raw == null || !raw.isJsonObject())
-			{
-				return null;
-			}
-			table = raw.getAsJsonObject();
-		}
+		JsonObject table = raw.getAsJsonObject();
 		adapt(table, tableName);
 		TABLES.put(tableName, table);
 		return table;
 	}
 
-	/** Reads one of BN's modern block loot tables from the jar (used by CoreApi loot table source). */
+	/** Reads one of BN's modern block loot tables from the jar. */
 	@Nullable
 	public static JsonElement loadRawTableJson(String tableName)
 	{
-		InputStream in = RetroFutureBlockLoot.class.getResourceAsStream(LOOT_DIR + tableName + ".json");
+		InputStream in = ModernBlockLoot.class.getResourceAsStream(LOOT_DIR + tableName + ".json");
 		if (in == null)
 		{
 			return null;

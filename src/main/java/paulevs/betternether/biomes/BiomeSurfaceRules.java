@@ -18,7 +18,7 @@ import paulevs.betternether.noise.SimplexNoise;
 
 /**
  * 1.12.2 群系表层规则工具：移植高版本 SurfaceRules 的 floor / ceiling / belowFloor / noise 规则。
- * 可调用 RetroFuture 的 1.16+ 方块（soul_soil、crimson_nylium、blackstone、deepslate）作为表层材料。
+ * 可调用 Farmer's Future Delight 的 1.16+ 方块（soul_soil、crimson_nylium、blackstone、deepslate）作为表层材料。
  */
 public final class BiomeSurfaceRules
 {
