@@ -21,7 +21,6 @@ import paulevs.betternether.BetterNether;
 import paulevs.betternether.compat.CompatBlockItem;
 import paulevs.betternether.compat.CompatSignSet;
 import paulevs.betternether.compat.ModernCompat;
-import paulevs.betternether.items.ItemBHHangingSign;
 
 /**
  * Wooden storage and furniture ported from BetterNether 26.3 (batch 8).
@@ -105,17 +104,6 @@ public class FurnitureBlocksRegister
 	{
 		String name = wood + "_shelf";
 		CompatBlockItem entry = ModernCompat.registerShelf(name, wood, shelfColor(wood));
-		if (entry == null)
-		{
-			BlockBHShelf shelf = new BlockBHShelf(name, Material.WOOD, shelfColor(wood), SoundType.WOOD, 2.0F, 3.0F, 0);
-			Item item = new ItemBlock(shelf);
-			item.setRegistryName(name);
-			item.setTranslationKey(name);
-			item.setCreativeTab(BetterNether.BN_TAB);
-			ForgeRegistries.BLOCKS.register(shelf);
-			ForgeRegistries.ITEMS.register(item);
-			entry = new CompatBlockItem(shelf, item);
-		}
 		RENDER_ITEMS.put(entry.block, entry.item);
 		RENDERS.add(entry.block);
 	}
@@ -125,20 +113,6 @@ public class FurnitureBlocksRegister
 		String name = wood + "_hanging_sign";
 		String wallName = wood + "_hanging_wall_sign";
 		CompatSignSet signs = ModernCompat.registerHangingSigns(wood, name, wallName);
-		if (signs == null)
-		{
-			BlockBHCeilingHangingSign ceiling = new BlockBHCeilingHangingSign(name, SoundType.WOOD);
-			BlockBHHangingSign wall = new BlockBHHangingSign(wallName, SoundType.WOOD);
-			ItemBHHangingSign item = new ItemBHHangingSign(ceiling, wall);
-			item.setRegistryName(name);
-			item.setTranslationKey(name);
-			ceiling.setItem(item);
-			wall.setItem(item);
-			ForgeRegistries.BLOCKS.register(ceiling);
-			ForgeRegistries.BLOCKS.register(wall);
-			ForgeRegistries.ITEMS.register(item);
-			signs = new CompatSignSet(ceiling, wall, item);
-		}
 		RENDER_ITEMS.put(signs.primary, signs.item);
 		RENDERS.add(signs.primary);
 	}
@@ -146,16 +120,6 @@ public class FurnitureBlocksRegister
 	private static void registerChiseledBookshelf(String name)
 	{
 		CompatBlockItem entry = ModernCompat.registerChiseledBookshelf(name);
-		if (entry == null)
-		{
-			BlockSimple block = new BlockSimple(name, Material.WOOD, MapColor.WOOD, SoundType.WOOD, 1.5F, 5.0F);
-			ItemBlock item = new ItemBlock(block);
-			item.setRegistryName(block.getRegistryName());
-			item.setCreativeTab(BetterNether.BN_TAB);
-			ForgeRegistries.BLOCKS.register(block);
-			ForgeRegistries.ITEMS.register(item);
-			entry = new CompatBlockItem(block, item);
-		}
 		RENDERS.add(entry.block);
 	}
 

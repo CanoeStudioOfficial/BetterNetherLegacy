@@ -13,7 +13,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 /**
@@ -31,119 +30,60 @@ public final class ModernCompat
 
 	private ModernCompat() {}
 
-	public static boolean isFarmerFutureDelight()
-	{
-		try
-		{
-			return Loader.isModLoaded(FFD_MODID);
-		}
-		catch (Throwable ignored)
-		{
-			return false;
-		}
-	}
-
-	public static boolean hasModernProvider()
-	{
-		return isFarmerFutureDelight();
-	}
-
-	public static boolean hasFurnitureProvider()
-	{
-		return isFarmerFutureDelight();
-	}
-
 	public static ModernProvider getProvider()
 	{
-		return isFarmerFutureDelight() ? FarmerFutureProvider.INSTANCE : null;
-	}
-
-	private static ModernProvider generalProvider()
-	{
-		return getProvider();
+		return FarmerFutureProvider.INSTANCE;
 	}
 
 	public static CompatSignSet registerWoodSigns(String wood, String name, String wallName,
 			MapColor planksColor, MapColor barkColor)
 	{
-		ModernProvider provider = generalProvider();
-		return provider == null ? null : provider.registerWoodSigns(wood, name, wallName, planksColor, barkColor);
+		return FarmerFutureProvider.INSTANCE.registerWoodSigns(wood, name, wallName, planksColor, barkColor);
 	}
 
 	public static CompatSignSet registerHangingSigns(String wood, String name, String wallName)
 	{
-		ModernProvider provider = generalProvider();
-		return provider == null ? null : provider.registerHangingSigns(wood, name, wallName);
+		return FarmerFutureProvider.INSTANCE.registerHangingSigns(wood, name, wallName);
 	}
 
 	public static CompatBlockItem registerChiseledBookshelf(String name)
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null && provider.supportsChiseledBookshelf())
-		{
-			return provider.registerChiseledBookshelf(name);
-		}
-		return null;
+		return FarmerFutureProvider.INSTANCE.registerChiseledBookshelf(name);
 	}
 
 	public static CompatBlockItem registerShelf(String name, String wood, MapColor color)
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null && provider.supportsShelf())
-		{
-			return provider.registerShelf(name, wood, color);
-		}
-		return null;
+		return FarmerFutureProvider.INSTANCE.registerShelf(name, wood, color);
 	}
 
 	public static void registerSpears()
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null && provider.supportsSpears())
-		{
-			provider.registerSpears();
-		}
+		FarmerFutureProvider.INSTANCE.registerSpears();
 	}
 
 	public static void registerBoats()
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.registerBoats();
-		}
+		FarmerFutureProvider.INSTANCE.registerBoats();
 	}
 
 	public static void registerBoatRender()
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.registerBoatRender();
-		}
+		FarmerFutureProvider.INSTANCE.registerBoatRender();
 	}
 
 	public static void registerArmorTrims()
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.registerArmorTrims();
-		}
+		FarmerFutureProvider.INSTANCE.registerArmorTrims();
 	}
 
 	public static void registerLoot()
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.registerLoot();
-		}
+		FarmerFutureProvider.INSTANCE.registerLoot();
 	}
 
 	public static boolean isLightningRod(Block block)
 	{
-		return block != null && isFarmerFutureDelight() && FarmerFutureProvider.INSTANCE.isLightningRod(block);
+		return block != null && FarmerFutureProvider.INSTANCE.isLightningRod(block);
 	}
 
 	public static boolean isPoweredLightningRod(IBlockState state)
@@ -165,11 +105,7 @@ public final class ModernCompat
 	public static void addSmithingTransform(Ingredient template, Ingredient base, Ingredient addition,
 			ItemStack result, String source)
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.addSmithingTransform(template, base, addition, result, source);
-		}
+		FarmerFutureProvider.INSTANCE.addSmithingTransform(template, base, addition, result, source);
 	}
 
 	public static Block findBlock(String id)
@@ -207,12 +143,7 @@ public final class ModernCompat
 		{
 			return null;
 		}
-		ModernProvider provider = generalProvider();
-		if (provider == null)
-		{
-			return null;
-		}
-		return provider.findBlock(path);
+		return FarmerFutureProvider.INSTANCE.findBlock(path);
 	}
 
 	public static Item findItem(String id)
@@ -250,12 +181,7 @@ public final class ModernCompat
 		{
 			return null;
 		}
-		ModernProvider provider = generalProvider();
-		if (provider == null)
-		{
-			return null;
-		}
-		return provider.findItem(path);
+		return FarmerFutureProvider.INSTANCE.findItem(path);
 	}
 
 	public static IBlockState getStateOr(String id, IBlockState fallback)

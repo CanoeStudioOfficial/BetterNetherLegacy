@@ -23,7 +23,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
 import paulevs.betternether.compat.CompatSignSet;
 import paulevs.betternether.compat.ModernCompat;
-import paulevs.betternether.items.ItemBHWoodSign;
 
 /**
  * Wood sets ported from BetterNether 26.3 (batch 2: core wood construction blocks).
@@ -158,20 +157,6 @@ public class WoodsBlocksRegister
 		String wallSignName = name + "_wall_sign";
 		CompatSignSet signs = ModernCompat
 				.registerWoodSigns(name, signName, wallSignName, planksColor, barkColor);
-		if (signs == null)
-		{
-			BlockBHStandingSign standing = new BlockBHStandingSign(signName, SoundType.WOOD);
-			BlockBHWallSign wall = new BlockBHWallSign(wallSignName, SoundType.WOOD);
-			ItemBHWoodSign signItem = new ItemBHWoodSign(standing, wall);
-			signItem.setRegistryName(signName);
-			signItem.setTranslationKey(signName);
-			standing.setItem(signItem);
-			wall.setItem(signItem);
-			ForgeRegistries.BLOCKS.register(standing);
-			ForgeRegistries.BLOCKS.register(wall);
-			ForgeRegistries.ITEMS.register(signItem);
-			signs = new CompatSignSet(standing, wall, signItem);
-		}
 		bundle.sign = signs.primary;
 		bundle.wallSign = signs.secondary;
 		ITEM_RENDERS.add(signs.item);

@@ -41,6 +41,7 @@ This document is the English code-path reference for the 1.12.2 Forge port of Be
   - Biome registration uses Forge `BiomeDictionary.Type.NETHER` for all BN biomes, which FFD's modern biome resolver reads, instead of RF biome tags.
   - Crying-obsidian drip particles always use BN's own `ParticleObsidianDrip` path (no RF particle helper hook).
   - FFD smithing upgrades register through `WorkstationRecipes.Type.SMITHING`; FFD shelves pass `burns=false`; FFD signs/hanging signs/bookshelves/boats/spears/armor trims/loot remain registered through `FarmerFutureProvider`.
+  - Removed provider-unavailable fallback paths inherited from the main branch: deleted the custom shelf/hanging-sign/sign blocks, items, tile entities and `BHSignRenderer`; removed `ModernCompat.hasModernProvider()`, `hasFurnitureProvider()` and `isFarmerFutureDelight()`, plus the `supportsChiseledBookshelf`/`supportsShelf`/`supportsSpears` gates; signs, hanging signs, shelves, chiseled bookshelves and spears register directly through `FarmerFutureProvider`/`FarmerFutureSignCompat`/`FarmerFutureFurnitureCompat`.
 - FFD implementations:
   - `FarmerFutureProvider` implements the full `ModernProvider` interface (`findBlock`/`findItem`, signs, hanging signs, chiseled bookshelves, shelves, boats, spears, armor trims, loot, smithing transforms).
   - `FarmerFutureSignCompat`, `FarmerFutureFurnitureCompat`, `FarmerFutureArmorTrimsCompat`.

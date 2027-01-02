@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
@@ -91,7 +92,7 @@ public final class FarmerFutureProvider implements ModernProvider
 		try
 		{
 			Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(ModernCompat.FFD_NAMESPACE, path));
-			return item == null || item == net.minecraft.init.Items.AIR ? null : item;
+			return item == null || item == Items.AIR ? null : item;
 		}
 		catch (Throwable ignored)
 		{
@@ -117,24 +118,6 @@ public final class FarmerFutureProvider implements ModernProvider
 		ForgeRegistries.BLOCKS.register(signs.secondary);
 		ForgeRegistries.ITEMS.register(signs.item);
 		return signs;
-	}
-
-	@Override
-	public boolean supportsChiseledBookshelf()
-	{
-		return true;
-	}
-
-	@Override
-	public boolean supportsShelf()
-	{
-		return true;
-	}
-
-	@Override
-	public boolean supportsSpears()
-	{
-		return true;
 	}
 
 	@Override

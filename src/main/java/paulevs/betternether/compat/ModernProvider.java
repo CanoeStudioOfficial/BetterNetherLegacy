@@ -34,12 +34,6 @@ public interface ModernProvider
 
 	CompatBlockItem registerShelf(String name, String wood, MapColor color);
 
-	boolean supportsChiseledBookshelf();
-
-	boolean supportsShelf();
-
-	boolean supportsSpears();
-
 	void registerSpears();
 
 	void registerBoats();
