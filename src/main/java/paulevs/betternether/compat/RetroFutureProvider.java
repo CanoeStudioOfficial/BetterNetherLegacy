@@ -167,6 +167,7 @@ public final class RetroFutureProvider implements ModernProvider
 		ResourceLocation id = new ResourceLocation(BetterNether.MODID, name);
 		BlockChiseledBookshelf block = ModernContent.block(ForgeRegistries.BLOCKS, id,
 				RetroFutureFurnitureCompat.createChiseledBookshelfBlock(), "axe");
+		ModernContent.multipart(block);
 		ItemBlock item = ModernContent.blockItem(ForgeRegistries.ITEMS, block, new ItemBlock(block));
 		// Keep BN's legacy translation keys and creative tab after RF's public registration.
 		block.setTranslationKey(name);
@@ -182,6 +183,7 @@ public final class RetroFutureProvider implements ModernProvider
 		ResourceLocation id = new ResourceLocation(BetterNether.MODID, name);
 		BlockShelf block = ShelfItem.registerBlock(ModernCompat.registerEvent(ForgeRegistries.BLOCKS), id,
 				RetroFutureFurnitureCompat.createShelfBlock(wood, color));
+		ModernContent.multipart(block);
 		ShelfContent.ItemShelf item = ShelfItem.register(ModernCompat.registerEvent(ForgeRegistries.ITEMS), id, block);
 		block.setTranslationKey(name);
 		item.setTranslationKey(name);

@@ -42,13 +42,10 @@ public class EquipmentRegister
 		registerItem(new ItemMedicine("agave_medicine", 40, 2));
 		registerItem(new ItemMedicine("herbal_medicine", 10, 5));
 		registerItem(new BNItemFood("hook_mushroom_cooked", 4, 0.4F, true));
-		if (ModernCompat.hasModernProvider())
-		{
-			// Smithing templates are a high-version vanilla feature supplied by RetroFuture.
-			registerItem(new ItemBNSmithingTemplate("bowl_upgrade_smithing_template", "bowl_upgrade"));
-			registerItem(new ItemBNSmithingTemplate("cincinnasite_diamond_upgrade_smithing_template", "cincinnasite_diamond_upgrade"));
-			registerItem(new ItemBNSmithingTemplate("flaming_ruby_upgrade_smithing_template", "flaming_ruby_upgrade"));
-		}
+		// Smithing templates are a high-version vanilla feature supplied by RetroFuture.
+		registerItem(new ItemBNSmithingTemplate("bowl_upgrade_smithing_template", "bowl_upgrade"));
+		registerItem(new ItemBNSmithingTemplate("cincinnasite_diamond_upgrade_smithing_template", "cincinnasite_diamond_upgrade"));
+		registerItem(new ItemBNSmithingTemplate("flaming_ruby_upgrade_smithing_template", "flaming_ruby_upgrade"));
 
 		// cincinnasite tools
 		registerItem(new BNItemHoe("cincinnasite_hoe", BNToolMaterials.CINCINNASITE));

@@ -38,6 +38,7 @@ public class RecipeLoader
 {
 	private static final Logger LOGGER = LogManager.getLogger("BetterNether");
 	private static final Set<String> SIGNATURES = new HashSet<>();
+	private static boolean oreDictionaryRegistered;
 
 	public static void register()
 	{
@@ -81,8 +82,13 @@ public class RecipeLoader
 		LOGGER.info("Registered {} high-version recipes ({} skipped)", added, skipped);
 	}
 
-	private static void registerOreDictionary()
+	public static void registerOreDictionary()
 	{
+		if (oreDictionaryRegistered)
+		{
+			return;
+		}
+		oreDictionaryRegistered = true;
 		for (Item item : ForgeRegistries.ITEMS)
 		{
 			ResourceLocation id = item.getRegistryName();

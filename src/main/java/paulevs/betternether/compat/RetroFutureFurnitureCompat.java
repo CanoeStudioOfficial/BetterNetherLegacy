@@ -47,9 +47,10 @@ final class RetroFutureFurnitureCompat
 			// Keep owner as a non-installed sentinel: ShelfWood.exists() stays false, so RF's own
 			// ShelfContent does not auto-register a duplicate retrofuturecore:<wood>_shelf; BN
 			// registers its betternether:<wood>_shelf explicitly with this enum value.
+			// BetterNether's Nether woods are non-flammable, as the fallback shelf is.
 			ShelfWood sw = EnumHelper.addEnum(ShelfWood.class, enumName,
 					new Class<?>[] { String.class, String.class, String.class, String.class, MapColor.class, boolean.class },
-					wood, "betternether_off", wood + "_planks", "stripped_" + wood + "_log", color, Boolean.TRUE);
+					wood, "betternether_off", wood + "_planks", "stripped_" + wood + "_log", color, Boolean.FALSE);
 			if (sw != null)
 			{
 				return sw;

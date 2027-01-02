@@ -27,8 +27,9 @@ import paulevs.betternether.BetterNether;
 /**
  * RetroFuture 2.0 兼容层（统一 modid/命名空间 {@code retrofuturecore}）。
  * <p>
- * 提供高版本内容回填的统一解析入口：先使用原 id（若已注册），然后通过
- * {@code retrofuturecore} 命名空间解析；找不到时返回 null，由调用方降级。
+ * BetterNether 已强制依赖 RetroFuture，这里提供高版本内容回填的统一解析入口：
+ * 先使用原 id（若已注册），然后通过 {@code retrofuturecore} 命名空间解析；
+ * 找不到时返回 null，由调用方降级。
  */
 public final class ModernCompat
 {
@@ -37,41 +38,25 @@ public final class ModernCompat
 
 	private ModernCompat() {}
 
-	/**
-	 * RetroFuture 是否可用。
-	 */
-	public static boolean hasModernProvider()
-	{
-		return RetroFutureCompat.hasCore();
-	}
-
-	public static boolean hasFurnitureProvider()
-	{
-		// 自身家具总可注册；RF 流关闭或对应能力不支持时会使用 BN 自有实现兜底。
-		return hasModernProvider();
-	}
-
 	public static ModernProvider getProvider()
 	{
-		return RetroFutureCompat.hasCore() ? RetroFutureProvider.INSTANCE : null;
+		return RetroFutureProvider.INSTANCE;
 	}
 
 	private static ModernProvider generalProvider()
 	{
-		return getProvider();
+		return RetroFutureProvider.INSTANCE;
 	}
 
 	public static CompatSignSet registerWoodSigns(String wood, String name, String wallName,
 			MapColor planksColor, MapColor barkColor)
 	{
-		ModernProvider provider = generalProvider();
-		return provider == null ? null : provider.registerWoodSigns(wood, name, wallName, planksColor, barkColor);
+		return generalProvider().registerWoodSigns(wood, name, wallName, planksColor, barkColor);
 	}
 
 	public static CompatSignSet registerHangingSigns(String wood, String name, String wallName)
 	{
-		ModernProvider provider = generalProvider();
-		return provider == null ? null : provider.registerHangingSigns(wood, name, wallName);
+		return generalProvider().registerHangingSigns(wood, name, wallName);
 	}
 
 	public static <T extends IForgeRegistryEntry<T>> RegistryEvent.Register<T> registerEvent(IForgeRegistry<T> registry)
@@ -83,7 +68,7 @@ public final class ModernCompat
 
 	public static CompatBlockItem registerChiseledBookshelf(String name)
 	{
-		if (RetroFutureCompat.hasCore() && RetroFutureProvider.INSTANCE.supportsChiseledBookshelf())
+		if (RetroFutureProvider.INSTANCE.supportsChiseledBookshelf())
 		{
 			return RetroFutureProvider.INSTANCE.registerChiseledBookshelf(name);
 		}
@@ -92,7 +77,7 @@ public final class ModernCompat
 
 	public static CompatBlockItem registerShelf(String name, String wood, MapColor color)
 	{
-		if (RetroFutureCompat.hasCore() && RetroFutureProvider.INSTANCE.supportsShelf())
+		if (RetroFutureProvider.INSTANCE.supportsShelf())
 		{
 			return RetroFutureProvider.INSTANCE.registerShelf(name, wood, color);
 		}
@@ -101,7 +86,7 @@ public final class ModernCompat
 
 	public static void registerSpears()
 	{
-		if (RetroFutureCompat.hasCore() && RetroFutureProvider.INSTANCE.supportsSpears())
+		if (RetroFutureProvider.INSTANCE.supportsSpears())
 		{
 			RetroFutureProvider.INSTANCE.registerSpears();
 		}
@@ -109,53 +94,32 @@ public final class ModernCompat
 
 	public static void registerBoats()
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.registerBoats();
-		}
+		generalProvider().registerBoats();
 	}
 
 	public static void registerBoatRender()
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.registerBoatRender();
-		}
+		generalProvider().registerBoatRender();
 	}
 
 	public static void registerArmorTrims()
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.registerArmorTrims();
-		}
+		generalProvider().registerArmorTrims();
 	}
 
 	public static void registerLoot()
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.registerLoot();
-		}
+		generalProvider().registerLoot();
 	}
 
 	public static JsonObject getLootTableJson(String id)
 	{
-		ModernProvider provider = generalProvider();
-		return provider == null ? null : provider.getLootTableJson(id);
+		return generalProvider().getLootTableJson(id);
 	}
 
 	public static boolean isLightningRod(Block block)
 	{
-		if (block == null)
-		{
-			return false;
-		}
-		return RetroFutureCompat.hasCore() && RetroFutureProvider.INSTANCE.isLightningRod(block);
+		return block != null && RetroFutureProvider.INSTANCE.isLightningRod(block);
 	}
 
 	public static boolean isPoweredLightningRod(IBlockState state)
@@ -177,43 +141,28 @@ public final class ModernCompat
 	@SideOnly(Side.CLIENT)
 	public static boolean spawnTear(World world, double x, double y, double z)
 	{
-		ModernProvider provider = generalProvider();
-		return provider != null && provider.spawnTear(world, x, y, z);
+		return generalProvider().spawnTear(world, x, y, z);
 	}
 
 	public static void addBiomeTag(String tag, String... ids)
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null && RetroFutureCompat.hasCore())
-		{
-			provider.addBiomeTag(tag, ids);
-		}
+		generalProvider().addBiomeTag(tag, ids);
 	}
 
 	public static void addSmithingTransform(Ingredient template, Ingredient base, Ingredient addition,
 			ItemStack result, String source)
 	{
-		ModernProvider provider = generalProvider();
-		if (provider != null)
-		{
-			provider.addSmithingTransform(template, base, addition, result, source);
-		}
+		generalProvider().addSmithingTransform(template, base, addition, result, source);
 	}
 
 	public static void registerClientPreInit()
 	{
-		if (RetroFutureCompat.hasCore())
-		{
-			RetroFutureProvider.INSTANCE.registerClientPreInit();
-		}
+		RetroFutureProvider.INSTANCE.registerClientPreInit();
 	}
 
 	public static void registerClientInit()
 	{
-		if (RetroFutureCompat.hasCore())
-		{
-			RetroFutureProvider.INSTANCE.registerClientInit();
-		}
+		RetroFutureProvider.INSTANCE.registerClientInit();
 	}
 
 	public static Block findBlock(String id)
@@ -247,7 +196,7 @@ public final class ModernCompat
 		{
 			return exact;
 		}
-		if (!isProviderNamespace(namespace) || !RetroFutureCompat.hasCore())
+		if (!isProviderNamespace(namespace))
 		{
 			return null;
 		}
@@ -294,7 +243,7 @@ public final class ModernCompat
 		{
 			return exact;
 		}
-		if (!isProviderNamespace(namespace) || !RetroFutureCompat.hasCore())
+		if (!isProviderNamespace(namespace))
 		{
 			return null;
 		}

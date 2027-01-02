@@ -10,7 +10,22 @@ This document is the English code-path reference for the 1.12.2 Forge port of Be
 - `dependencies.gradle` does not add a separate ASM dependency; the Core ASM utilities are taken from RetroFutureCore (`com.canoestudio.retrofuturecore.asm.AsmUtil`).
 - `mcmod.info` keeps only basic mod information; hard dependencies are declared in the `@Mod(dependencies = ...)` annotation in `BetterNether.java`.
 - LootTweaker compatibility is intentionally not handled.
-- RetroFuture namespaces used by this port: `retrofuturecore`, `retrofuturenetherupdate`, `retrofuturethewildupdate`, `retrofuturevillageandpillage`, `retrofuturetrailsandtales`, `retrofuturelushcave`, `retrofuturetrickytrials`.
+- RetroFuture 2.0 unifies all modules under the single mod id and registry namespace `retrofuturecore`; the Java package names still keep the legacy module names (`com.canoestudio.retrofuturetrickytrials`, `com.canoestudio.retrofuturetrailsandtales`, etc.).
+- Branch layout:
+  - Main branch `mc_1.12.2`: RetroFuture is a hard prerequisite (`required-after:retrofuturecore`). Built-in Farmer's Future Delight (FFD) compatibility is removed because RetroFuture 2.0 includes `FarmersFutureDelightBridge`, which disables FFD for the session when both mods are installed.
+  - Branch `mc_1.12.2-ffd`: Farmer's Future Delight (FFD) compatibility branch. It restores the FFD dependency and built-in FFD provider paths (signs, hanging signs, shelves, chiseled bookshelves, boats, spears, armor trims, loot and structure fallbacks) while keeping RetroFuture integration optional/coexisting.
+
+### 1.1 Recent RetroFuture 2.0 Updates
+
+- Migrated content registration to RetroFuture 2.0 public APIs: `RetroFutureContent`, `CoreApi`, `ModernContent`, `SignItem`, `HangingSignItem`, `ShelfItem`, `SpearItem`, `BoatItem` and `Tags`.
+- Unified BN recipe/resource references from old `retrofuture*` module namespaces to `retrofuturecore`; hanging sign entity/GUI textures now live under `assets/betternether` because the custom block namespaces drive RetroFuture's texture lookup.
+- Removed the built-in FFD compatibility layer and the `farmers_future_delight` Gradle/runtime dependency from the main branch; `BetterNether` now declares `required-after:retrofuturecore`.
+- Review fixes on the main branch:
+  - Crafting, smelting, stonecutting and smithing recipes are registered in `RegistryEvent.Register<IRecipe>` so RetroFuture items exist when `port_recipes.json` and smithing upgrades are resolved; ore dictionary entries are still registered during preInit after boats are created.
+  - Added missing `item.*` translation keys for BN sign/hanging-sign items.
+  - Fixed boat crash plank fallback for `stalagnate`, `wart`, `crimson` and `warped`.
+  - Added `ModernContent.multipart` state mapping for RF shelves and chiseled bookshelves.
+  - Marked BN custom `ShelfWood` entries non-flammable to match the fallback shelf behavior.
 
 ## 2. Runtime Entry Points and Build
 
@@ -130,13 +145,25 @@ The generated manifest contains `FMLCorePlugin: paulevs.betternether.asm.BNCoreP
 | RetroFuture API / class | Where used | Purpose |
 |---|---|---|
 | `com.canoestudio.retrofuturecore.asm.AsmUtil` | `BNTransformer` | Class reading/writing, head injection, MCP/SRG name matching. |
-| `com.canoestudio.retrofuturetrickytrials.spear.ItemSpear` / `SpearTier` | `items/BNItemSpear.java` | Long spear jab/charge/knockback/sound behavior; BN `SpearTier` constants with fallback tiers. |
+| `com.canoestudio.retrofuturecore.api.RetroFutureContent` | `compat/RetroFutureProvider` | Unified block/item lookup under the `retrofuturecore` namespace. |
+| `com.canoestudio.retrofuturecore.api.CoreApi` | `RetroFutureProvider`, `RetroFutureArmorTrimsCompat`, `RetroFutureLegacyLoot`, `RetroFutureBlockLoot` | Modern/legacy loot table sources and edits, smithing transforms, armor trim settings. |
+| `com.canoestudio.retrofuturecore.api.ModernContent` | `RetroFutureProvider` | Registers BN chiseled bookshelves, their items, models and multipart state mapping. |
+| `com.canoestudio.retrofuturecore.api.SignItem` / `WoodSign` / `WoodKind` | `compat/RetroFutureSignCompat` | Custom BN wood standing/wall signs with RF text/tile behavior. |
+| `com.canoestudio.retrofuturecore.api.HangingSignItem` | `RetroFutureProvider` | Custom BN ceiling/wall hanging signs and item. |
+| `com.canoestudio.retrofuturecore.api.ShelfItem` / `BlockShelf` / `ShelfContent` | `RetroFutureProvider`, `RetroFutureFurnitureCompat` | Custom BN shelves with RF powered shelf behavior and `ShelfWood` entries. |
+| `com.canoestudio.retrofuturecore.api.SpearItem` | `items/SpearRegister` | BN spears with RF jab/charge/Lunge behavior and automatic models. |
+| `com.canoestudio.retrofuturecore.api.BoatItem` / `BoatWood` / `EntityWoodBoat` | `items/BoatsRegister` | BN boats/rafts and chest boats using RF boat entities/renderers. |
+| `com.canoestudio.retrofuturecore.tag.Tags` / `TagRegistry` | `RetroFutureProvider.addBiomeTag` | Registers BN biome ids into RF biome tags. |
+| `com.canoestudio.retrofuturelushcave.copper.BlockLightningRod` | `RetroFutureProvider.isLightningRod` | Powers obsidian/lightning conversion checks. |
+| `com.canoestudio.retrofuturecore.compat.ffd.FarmersFutureDelightBridge` | RF 2.0 internals | Disables FFD for the session when both RF and FFD are installed (main branch relies on this and has no built-in FFD layer). |
 | `com.canoestudio.retrofuturetrickytrials.coppergolem.CopperGolemTransport` / `$Target` | `BNTransformer` + `BNHooks` | BN wooden chest destination compatibility. |
 | `com.canoestudio.retrofuturecore.structure.TemplateProcessor` / `TemplateBlock` | `BNBlueRuinedPortalProcessor`, `BNHooks.wrapBlockAge` | Blue ruined portal block replacement. |
 | `com.canoestudio.retrofuturecore.structure.ModernProcessors.blockAge` | `BNTransformer` + `BNHooks` | Wrapped to apply blue portal conversion before `block_age`. |
+| `com.canoestudio.retrofuturecore.wood.client.WoodSignRenderer` | `client/RetroFutureClientCompat` | Renders `TileEntityBHRFSign` with BN sign textures and dye colors. |
+| `com.canoestudio.retrofuturenetherupdate.blocks.client.BlocksClient` | `client/RetroFutureClientCompat` | Reuses RF crying-obsidian tear particles. |
 | `com.canoestudio.retrofuturenetherupdate.piglin.PiglinTasks` | `BNTransformer` + `BNHooks` | Safe armor target predicate. |
 | `com.canoestudio.retrofuturenetherupdate.piglin.EntityPiglin` / `EntityPiglinBrute` | `BNTransformer` + `BNHooks` | Spawn armor compatibility. |
-| RetroFuture blocks/items/systems | Various registries/events | `retrofuturenetherupdate` (`sculk`, `crying_obsidian` lookups), `retrofuturethewildupdate` (`sculk` lookups), `retrofuturelushcave` (lava/powder snow cauldrons), `retrofuturetrickytrials` (copper golem), etc. |
+| RetroFuture blocks/items/systems | Various registries/events | `retrofuturecore` lookups (`sculk`, `crying_obsidian`, `chain`), lightning rod, copper golem, piglin armor, blue ruined portals, etc. |
 
 ## 5. Feature Implementation Code Paths
 
@@ -806,4 +833,8 @@ Key root files: `build.gradle`, `gradle.properties`, `dependencies.gradle`, `mcp
 - If RetroFuture updates class or method names used by `BNTransformer`, update the target constants/descriptors in `BNTransformer.java` and re-run offline ASM checks.
 - In production, vanilla methods are SRG-named; `BNTransformer` matches MCP names in development and SRG names in production where applicable. The local `mcp/` directory is the reference for those names.
 - `BNHooks` is excluded from transformation by `BNCorePlugin` and is only loaded when injected code executes.
-- Keep `BNCorePlugin` resource guard in place so the mod still starts if RetroFutureCore is missing (although the mod dependency normally prevents that).
+- Keep `BNCorePlugin` resource guard in place so class transformation stays safe if RetroFutureCore is missing; on the main branch the `@Mod` hard dependency (`required-after:retrofuturecore`) prevents the mod from loading without RetroFuture.
+- Branch maintenance:
+  - Land RetroFuture API/dependency changes on `mc_1.12.2` (main branch).
+  - Keep FFD compatibility and the `farmers_future_delight` dependency on `mc_1.12.2-ffd`; changes shared by both branches should be merged/cherry-picked rather than duplicated.
+  - When RetroFuture updates an API used here, update the adapters in `compat/`, `items/` and `loot/`, re-run `compileJava`, and refresh section 1.1 / section 4 in this file.

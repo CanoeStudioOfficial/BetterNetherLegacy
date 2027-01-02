@@ -50,23 +50,14 @@ public class ClientProxy extends CommonProxy
 		ModernCompat.registerClientInit();
 		BlocksRegister.registerRender();
 		BuildingBlocksRegister.registerRender();
-		if (ModernCompat.hasModernProvider())
-		{
-			WoodsBlocksRegister.registerRender();
-		}
+		WoodsBlocksRegister.registerRender();
 		DecorBlocksRegister.registerRender();
 		PlantsBlocksRegister.registerRender();
 		QuartzGlassBlocksRegister.registerRender();
 		RoofsBlocksRegister.registerRender();
 		FunctionalBlocksRegister.registerRender();
-		if (ModernCompat.hasFurnitureProvider())
-		{
-			FurnitureBlocksRegister.registerRender();
-		}
-		if (ModernCompat.hasModernProvider())
-		{
-			StalagnateWartBlocksRegister.registerRender();
-		}
+		FurnitureBlocksRegister.registerRender();
+		StalagnateWartBlocksRegister.registerRender();
 		ModernCompat.registerBoatRender();
 		VinesPlantsBlocksRegister.registerRender();
 		StructuresBlocksRegister.registerRender();

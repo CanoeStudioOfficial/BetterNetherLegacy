@@ -49,31 +49,22 @@ public class CommonProxy
 		BlocksRegister.registerOreDictionary();
 		ItemsRegister.register();
 		BuildingBlocksRegister.register();
-		boolean modernProvider = ModernCompat.hasModernProvider();
-		if (modernProvider)
-		{
-			WoodsBlocksRegister.register();
-		}
+		WoodsBlocksRegister.register();
 		DecorBlocksRegister.register();
 		PlantsBlocksRegister.register();
 		QuartzGlassBlocksRegister.register();
 		RoofsBlocksRegister.register();
 		FunctionalBlocksRegister.register();
-		if (ModernCompat.hasFurnitureProvider())
-		{
-			FurnitureBlocksRegister.register();
-		}
+		FurnitureBlocksRegister.register();
 		VinesPlantsBlocksRegister.register();
 		StructuresBlocksRegister.register();
-		if (modernProvider)
-		{
-			StalagnateWartBlocksRegister.register();
-		}
+		StalagnateWartBlocksRegister.register();
 		EquipmentRegister.register();
 		ModernCompat.registerBoats();
+		CraftingRecipesRegister.registerOreDictionary();
+		MinecraftForge.EVENT_BUS.register(CraftingRecipesRegister.class);
 		EnchantmentsRegister.register();
 		RecipeRegister.register();
-		CraftingRecipesRegister.register();
 		BrewingRecipes.register();
 		ModernCompat.registerArmorTrims();
 		SoundRegister.register();

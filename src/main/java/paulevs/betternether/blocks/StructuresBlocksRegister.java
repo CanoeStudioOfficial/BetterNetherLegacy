@@ -48,10 +48,7 @@ public class StructuresBlocksRegister
 
 		registerBlock(new BlockBHPillar("gloomwood_transition_log", Material.WOOD, MapColor.PURPLE, SoundType.WOOD, 2.0F, 2.0F, 0));
 		registerBlock(new BlockSimple("gloomwood_transition_planks", Material.WOOD, MapColor.PURPLE, SoundType.WOOD, 2.0F, 3.0F));
-		if (paulevs.betternether.compat.ModernCompat.hasModernProvider())
-		{
-			registerBlock(new BlockBHPillar("gloomwood_transition_stripped_log", Material.WOOD, MapColor.PURPLE, SoundType.WOOD, 2.0F, 2.0F, 0));
-		}
+		registerBlock(new BlockBHPillar("gloomwood_transition_stripped_log", Material.WOOD, MapColor.PURPLE, SoundType.WOOD, 2.0F, 2.0F, 0));
 		registerBlock(new BlockMoltenGloomwoodLog());
 		registerBlock(new BlockBHStalagnateTrunk("stalagnate_trunk"));
 		registerBlock(new BlockBHPillar("mushroom_fir_stem", Material.WOOD, MapColor.BROWN, SoundType.WOOD, 2.0F, 2.0F, 0));

@@ -5,8 +5,11 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import paulevs.betternether.compat.ModernCompat;
@@ -18,12 +21,20 @@ public class CraftingRecipesRegister
 {
 	private static int recipeId = 0;
 
+	public static void registerOreDictionary()
+	{
+		RecipeLoader.registerOreDictionary();
+	}
+
+	@SubscribeEvent
+	public static void onRegisterRecipes(RegistryEvent.Register<IRecipe> event)
+	{
+		register();
+	}
+
 	public static void register()
 	{
-		if (ModernCompat.hasModernProvider())
-		{
-			registerWoodRecipes();
-		}
+		registerWoodRecipes();
 		registerEquipmentRecipes("cincinnasite_ingot", "cincinnasite");
 		registerEquipmentRecipes("nether_ruby", "nether_ruby");
 		registerSmithingUpgrades();

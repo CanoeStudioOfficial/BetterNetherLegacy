@@ -8,6 +8,7 @@ import com.canoestudio.retrofuturecore.boat.BoatWood;
 import com.canoestudio.retrofuturecore.boat.EntityWoodBoat;
 import com.canoestudio.retrofuturecore.boat.ItemWoodBoat;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockDispenser;
 import net.minecraft.block.material.Material;
 import net.minecraft.dispenser.BehaviorDefaultDispenseItem;
@@ -90,7 +91,21 @@ public class BoatsRegister
 			boolean raft = "nether_reed".equals(wood);
 			BoatWood boatWood = BoatWood.register(new ResourceLocation("betternether", wood), () -> {
 				WoodsBlocksRegister.WoodBundle bundle = WoodsBlocksRegister.WOODS.get(wood);
-				return bundle != null ? new ItemStack(bundle.planks) : new ItemStack(Blocks.PLANKS, 1, 2);
+				if (bundle != null && bundle.planks != null)
+				{
+					return new ItemStack(bundle.planks);
+				}
+				Block planks = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("betternether", wood + "_planks"));
+				if (planks != null && planks != Blocks.AIR)
+				{
+					return new ItemStack(planks);
+				}
+				Block rfPlanks = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("retrofuturecore", wood + "_planks"));
+				if (rfPlanks != null && rfPlanks != Blocks.AIR)
+				{
+					return new ItemStack(rfPlanks);
+				}
+				return new ItemStack(Blocks.PLANKS, 1, 2);
 			}, raft);
 
 			String boatSuffix = raft ? "raft" : "boat";

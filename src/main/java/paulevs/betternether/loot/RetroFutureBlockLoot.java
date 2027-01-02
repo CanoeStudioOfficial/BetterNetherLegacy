@@ -51,7 +51,7 @@ import paulevs.betternether.compat.ModernCompat;
 
 /**
  * BetterNether 26.3 方块战利品表的通用求值器。
- * 不依赖 RetroFuture 的 ModernLoot，RetroFuture 环境下运行。
+ * 在 RetroFuture 环境下通过 CoreApi 读取数据包/CraftTweaker 修改后的现代表，并使用自有求值器结算。
  * 仍然在 HarvestDropsEvent 最高优先级替换 1.12.2 的 Java 掉落逻辑，并保留高版本爆炸掉落语义。
  */
 public final class RetroFutureBlockLoot
