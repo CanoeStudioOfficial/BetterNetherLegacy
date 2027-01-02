@@ -68,28 +68,17 @@ public final class ModernCompat
 
 	public static CompatBlockItem registerChiseledBookshelf(String name)
 	{
-		if (RetroFutureProvider.INSTANCE.supportsChiseledBookshelf())
-		{
-			return RetroFutureProvider.INSTANCE.registerChiseledBookshelf(name);
-		}
-		return null;
+		return RetroFutureProvider.INSTANCE.registerChiseledBookshelf(name);
 	}
 
 	public static CompatBlockItem registerShelf(String name, String wood, MapColor color)
 	{
-		if (RetroFutureProvider.INSTANCE.supportsShelf())
-		{
-			return RetroFutureProvider.INSTANCE.registerShelf(name, wood, color);
-		}
-		return null;
+		return RetroFutureProvider.INSTANCE.registerShelf(name, wood, color);
 	}
 
 	public static void registerSpears()
 	{
-		if (RetroFutureProvider.INSTANCE.supportsSpears())
-		{
-			RetroFutureProvider.INSTANCE.registerSpears();
-		}
+		RetroFutureProvider.INSTANCE.registerSpears();
 	}
 
 	public static void registerBoats()

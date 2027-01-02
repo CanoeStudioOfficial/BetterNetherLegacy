@@ -5,7 +5,6 @@ import com.canoestudio.retrofuturenetherupdate.blocks.client.BlocksClient;
 
 import net.minecraft.world.World;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
-import paulevs.betternether.compat.RetroFutureCompat;
 import paulevs.betternether.tileentities.TileEntityBHRFSign;
 
 /**
@@ -18,19 +17,11 @@ public final class RetroFutureClientCompat
 
 	public static void registerCore()
 	{
-		if (!RetroFutureCompat.hasCore())
-		{
-			return;
-		}
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBHRFSign.class, new WoodSignRenderer());
 	}
 
 	public static boolean spawnTear(World world, double x, double y, double z)
 	{
-		if (!RetroFutureCompat.hasCore())
-		{
-			return false;
-		}
 		BlocksClient.tear(world, x, y, z);
 		return true;
 	}

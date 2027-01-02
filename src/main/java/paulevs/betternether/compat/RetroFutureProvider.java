@@ -5,14 +5,11 @@ import com.canoestudio.retrofuturecore.api.HangingSignItem;
 import com.canoestudio.retrofuturecore.api.ModernContent;
 import com.canoestudio.retrofuturecore.api.RetroFutureContent;
 import com.canoestudio.retrofuturecore.api.ShelfItem;
-import com.canoestudio.retrofuturecore.api.SpearItem;
 import com.canoestudio.retrofuturecore.tag.TagRegistry;
 import com.canoestudio.retrofuturecore.tag.Tags;
 import com.canoestudio.retrofuturelushcave.copper.BlockLightningRod;
 import com.canoestudio.retrofuturetrailsandtales.bookshelf.BlockChiseledBookshelf;
-import com.canoestudio.retrofuturetrailsandtales.bookshelf.BookshelfContent;
 import com.canoestudio.retrofuturetrailsandtales.hangingsign.BlockHangingSign;
-import com.canoestudio.retrofuturetrailsandtales.hangingsign.HangingSignContent;
 import com.canoestudio.retrofuturetrailsandtales.hangingsign.ItemHangingSign;
 import com.canoestudio.retrofuturetrickytrials.shelf.BlockShelf;
 import com.canoestudio.retrofuturetrickytrials.shelf.ShelfContent;
@@ -98,10 +95,6 @@ public final class RetroFutureProvider implements ModernProvider
 	@Override
 	public CompatSignSet registerHangingSigns(String wood, String name, String wallName)
 	{
-		if (!HangingSignContent.enabled())
-		{
-			return null;
-		}
 		RegistryEvent.Register<Block> blockEvent = ModernCompat.registerEvent(ForgeRegistries.BLOCKS);
 		RegistryEvent.Register<Item> itemEvent = ModernCompat.registerEvent(ForgeRegistries.ITEMS);
 		ResourceLocation signId = new ResourceLocation(BetterNether.MODID, name);
@@ -120,45 +113,6 @@ public final class RetroFutureProvider implements ModernProvider
 		item.setTranslationKey(name);
 		item.setCreativeTab(BetterNether.BN_TAB);
 		return new CompatSignSet(ceiling, wall, item);
-	}
-
-	@Override
-	public boolean supportsChiseledBookshelf()
-	{
-		try
-		{
-			return BookshelfContent.enabled();
-		}
-		catch (Throwable ignored)
-		{
-			return true;
-		}
-	}
-
-	@Override
-	public boolean supportsShelf()
-	{
-		try
-		{
-			return ShelfContent.enabled();
-		}
-		catch (Throwable ignored)
-		{
-			return true;
-		}
-	}
-
-	@Override
-	public boolean supportsSpears()
-	{
-		try
-		{
-			return SpearItem.enabled();
-		}
-		catch (Throwable ignored)
-		{
-			return true;
-		}
 	}
 
 	@Override

@@ -22,7 +22,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import paulevs.betternether.BetterNether;
 import paulevs.betternether.compat.CompatSignSet;
 import paulevs.betternether.compat.ModernCompat;
-import paulevs.betternether.items.ItemBHWoodSign;
 
 /**
  * Completes the high-version stalagnate and wart wood sets (batch 17).
@@ -123,20 +122,6 @@ public class StalagnateWartBlocksRegister
 	{
 		CompatSignSet signs = ModernCompat
 				.registerWoodSigns(wood, name, wallName, color, color);
-		if (signs == null)
-		{
-			BlockBHStandingSign standing = new BlockBHStandingSign(name, SoundType.WOOD);
-			BlockBHWallSign wall = new BlockBHWallSign(wallName, SoundType.WOOD);
-			ItemBHWoodSign signItem = new ItemBHWoodSign(standing, wall);
-			signItem.setRegistryName(name);
-			signItem.setTranslationKey(name);
-			standing.setItem(signItem);
-			wall.setItem(signItem);
-			ForgeRegistries.BLOCKS.register(standing);
-			ForgeRegistries.BLOCKS.register(wall);
-			ForgeRegistries.ITEMS.register(signItem);
-			signs = new CompatSignSet(standing, wall, signItem);
-		}
 		ITEM_RENDERS.add(signs.item);
 	}
 

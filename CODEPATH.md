@@ -13,7 +13,7 @@ This document is the English code-path reference for the 1.12.2 Forge port of Be
 - RetroFuture 2.0 unifies all modules under the single mod id and registry namespace `retrofuturecore`; the Java package names still keep the legacy module names (`com.canoestudio.retrofuturetrickytrials`, `com.canoestudio.retrofuturetrailsandtales`, etc.).
 - Branch layout:
   - Main branch `mc_1.12.2`: RetroFuture is a hard prerequisite (`required-after:retrofuturecore`). Built-in Farmer's Future Delight (FFD) compatibility is removed because RetroFuture 2.0 includes `FarmersFutureDelightBridge`, which disables FFD for the session when both mods are installed.
-  - Branch `mc_1.12.2-ffd`: Farmer's Future Delight (FFD) compatibility branch. It restores the FFD dependency and built-in FFD provider paths (signs, hanging signs, shelves, chiseled bookshelves, boats, spears, armor trims, loot and structure fallbacks) while keeping RetroFuture integration optional/coexisting.
+  - Branch `mc_1.12.2-ffd`: Farmer's Future Delight (FFD) compatibility branch. It is a standalone FFD-dependent branch (`required-after:farmers_future_delight`) with no RetroFuture dependency, imports or resource namespace, and uses FFD provider paths for signs, hanging signs, shelves, chiseled bookshelves, boats, spears, armor trims and loot.
 
 ### 1.1 Recent RetroFuture 2.0 Updates
 
@@ -26,6 +26,7 @@ This document is the English code-path reference for the 1.12.2 Forge port of Be
   - Fixed boat crash plank fallback for `stalagnate`, `wart`, `crimson` and `warped`.
   - Added `ModernContent.multipart` state mapping for RF shelves and chiseled bookshelves.
   - Marked BN custom `ShelfWood` entries non-flammable to match the fallback shelf behavior.
+  - Removed all provider-unavailable fallback paths and compatibility probes on the main branch: deleted the custom shelf/bookshelf/sign blocks, items, tile entities and renderer, removed `RetroFutureCompat` and `BetterNether.hasRetroFuture*`, and dropped `supports*`/enabled gates from `ModernCompat`/`RetroFutureProvider`; shelves, chiseled bookshelves, signs, hanging signs and spears are now registered directly through RetroFuture APIs.
 
 ## 2. Runtime Entry Points and Build
 
