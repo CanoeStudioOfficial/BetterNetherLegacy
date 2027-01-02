@@ -15,25 +15,32 @@ This document is the English code-path reference for the 1.12.2 Forge port of Be
   - Main branch `mc_1.12.2`: RetroFuture is a hard prerequisite (`required-after:retrofuturecore`). Built-in Farmer's Future Delight (FFD) compatibility is removed because RetroFuture 2.0 includes `FarmersFutureDelightBridge`, which disables FFD for the session when both mods are installed.
   - Branch `mc_1.12.2-ffd`: Farmer's Future Delight (FFD) compatibility branch. It restores the FFD Gradle dependency and built-in FFD provider (`FarmerFutureProvider`) for signs, hanging signs, shelves, chiseled bookshelves, boats, spears, armor trims and loot, while keeping RetroFuture integration optional/coexisting (RetroFuture is chosen first when present; FFD is used when RetroFuture is absent).
 
-### 1.1.1 FFD Branch (`mc_1.12.2-ffd`) Changes
-
-- `gradle/scripts/dependencies.gradle` re-adds `curse.maven:farmers-future-delight-1637097:10698736` alongside the local RetroFuture jar (needed for compile-time RF APIs and coexistence).
-- `BetterNether` uses `dependencies = "after:retrofuturecore;after:farmers_future_delight"` so FFD remains usable when RetroFuture is absent and does not fail when RetroFuture 2.0's `FarmersFutureDelightBridge` disables FFD in a both-installed session.
-- `ModernCompat` selects `RetroFutureProvider` when `retrofuturecore` is loaded, otherwise `FarmerFutureProvider` when `farmers_future_delight` is loaded; FFD lookups also translate `chain` to FFD `iron_chain`.
-- Restored FFD implementations: `FarmerFutureProvider`, `FarmerFutureSignCompat`, `FarmerFutureFurnitureCompat`, `FarmerFutureArmorTrimsCompat`, `BoatsFFDRegister` + `EntityBHBBoatFFD` / `ItemBHBBoatFFD` / `RenderBHBBoatFFD`, `SpearRegisterFFD` + `BNItemSpearFFD` / `BNSpearItem`, `SpearHeldModel` model hooks in `EquipmentRegister`, and `loot/RetroFutureLoot` (legacy chest/barter injection).
-- FFD branch keeps the main branch's RF 2.0 provider code for coexistence; FFD loot table evaluation uses `RetroFutureBlockLoot` with raw BN modern tables when FFD is selected (`FarmerFutureProvider.getLootTableJson` returns null).
-
 ### 1.1 Recent RetroFuture 2.0 Updates
 
 - Migrated content registration to RetroFuture 2.0 public APIs: `RetroFutureContent`, `CoreApi`, `ModernContent`, `SignItem`, `HangingSignItem`, `ShelfItem`, `SpearItem`, `BoatItem` and `Tags`.
 - Unified BN recipe/resource references from old `retrofuture*` module namespaces to `retrofuturecore`; hanging sign entity/GUI textures now live under `assets/betternether` because the custom block namespaces drive RetroFuture's texture lookup.
-- Removed the built-in FFD compatibility layer and the `farmers_future_delight` Gradle/runtime dependency from the main branch; `BetterNether` now declares `required-after:retrofuturecore`.
-- Review fixes on the main branch:
-  - Crafting, smelting, stonecutting and smithing recipes are registered in `RegistryEvent.Register<IRecipe>` so RetroFuture items exist when `port_recipes.json` and smithing upgrades are resolved; ore dictionary entries are still registered during preInit after boats are created.
+- Removed the built-in FFD compatibility layer and the `farmers_future_delight` Gradle/runtime dependency from the main branch; `BetterNether` on the main branch declares `required-after:retrofuturecore`.
+- Review fixes shared by the branches:
+  - Crafting, smelting, stonecutting and smithing recipes are registered in `RegistryEvent.Register<IRecipe>` so modern-provider items exist when `port_recipes.json` and smithing upgrades are resolved; ore dictionary entries are still registered during preInit after boats are created.
   - Added missing `item.*` translation keys for BN sign/hanging-sign items.
   - Fixed boat crash plank fallback for `stalagnate`, `wart`, `crimson` and `warped`.
-  - Added `ModernContent.multipart` state mapping for RF shelves and chiseled bookshelves.
-  - Marked BN custom `ShelfWood` entries non-flammable to match the fallback shelf behavior.
+  - Added `ModernContent.multipart` state mapping for RF shelves and chiseled bookshelves (RF path).
+  - Marked BN custom shelf wood entries non-flammable to match the fallback shelf behavior.
+
+### 1.1.1 FFD Branch (`mc_1.12.2-ffd`) Changes
+
+- `gradle/scripts/dependencies.gradle` re-adds `implementation rfg.deobf("curse.maven:farmers-future-delight-1637097:10698736")` for runtime FFD content; the local `libs/retrofuture-2.0.0.jar` is `compileOnly` on this branch so the FFD dev runtime actually runs FFD-only while shared RF provider classes still compile.
+- `BetterNether` uses `dependencies = "after:retrofuturecore;after:farmers_future_delight"` so FFD remains usable when RetroFuture is absent and does not fail when RetroFuture 2.0's `FarmersFutureDelightBridge` disables FFD in a both-installed session.
+- `ModernCompat` selects `RetroFutureProvider` when `retrofuturecore` is loaded, otherwise `FarmerFutureProvider` when `farmers_future_delight` is loaded; FFD lookups also translate `chain` to FFD `iron_chain`.
+- Restored FFD implementations:
+  - `FarmerFutureProvider` implements the full `ModernProvider` interface (`findBlock`/`findItem`, signs, hanging signs, chiseled bookshelves, shelves, boats, spears, armor trims, loot, smithing transforms).
+  - `FarmerFutureSignCompat`, `FarmerFutureFurnitureCompat`, `FarmerFutureArmorTrimsCompat`.
+  - `BoatsFFDRegister` + `EntityBHBBoatFFD` / `ItemBHBBoatFFD` / `RenderBHBBoatFFD`.
+  - `SpearRegisterFFD` + `BNItemSpearFFD` / `BNSpearItem`, with `SpearHeldModel` model hooks restored in `EquipmentRegister`.
+  - `loot/RetroFutureLoot` legacy chest/barter injection; `RetroFutureBlockLoot` adapts BN modern tables from raw resources because `FarmerFutureProvider.getLootTableJson` returns null when RF's `CoreApi` is unavailable.
+- FFD smithing upgrades register through `WorkstationRecipes.Type.SMITHING` with template/base/addition inputs and `copySmithingData` (template slot 0, base slot 1, addition slot 2), in addition to BN's shapeless fallback recipe.
+- FFD shelves pass `burns=false` to `BlockDisplayShelf` so BN Nether wood shelves stay non-flammable, matching the main branch and fallback shelf.
+- FFD branch keeps the main branch's RF 2.0 provider code for coexistence; runtime loading is safe when only FFD is installed because RF provider classes are only touched after `RetroFutureCompat.hasCore()` succeeds.
 
 ## 2. Runtime Entry Points and Build
 

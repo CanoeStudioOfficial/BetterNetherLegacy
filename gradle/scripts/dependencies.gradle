@@ -42,8 +42,8 @@ dependencies {
     // Albedo 1.12.2-1.1.0 (required by EntityFirefly)
     implementation rfg.deobf('curse.maven:albedo-275300:2714505')
 
-    // RetroFuture 2.0.0 (optional coexistence / compile-time APIs)
-    implementation rfg.deobf(files('libs/retrofuture-2.0.0.jar'))
+    // RetroFuture 2.0.0 (compile-time APIs for the shared provider code; not on the FFD dev runtime)
+    compileOnly rfg.deobf(files('libs/retrofuture-2.0.0.jar'))
 
     // Farmer's Future Delight 1.8.5 (FFD dependency branch)
     implementation rfg.deobf("curse.maven:farmers-future-delight-1637097:10698736")

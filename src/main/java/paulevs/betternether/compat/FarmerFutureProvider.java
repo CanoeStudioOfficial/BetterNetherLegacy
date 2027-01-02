@@ -1,5 +1,8 @@
 package paulevs.betternether.compat;
 
+import java.util.Arrays;
+import java.util.List;
+
 import com.google.gson.JsonObject;
 
 import net.minecraft.block.Block;
@@ -19,6 +22,7 @@ import paulevs.betternether.items.BoatsFFDRegister;
 import paulevs.betternether.items.SpearRegisterFFD;
 import paulevs.betternether.loot.RetroFutureBlockLoot;
 import paulevs.betternether.loot.RetroFutureLoot;
+import xy177.farmersfuturedelight.api.WorkstationRecipes;
 import xy177.farmersfuturedelight.common.block.BlockLightningRod;
 
 /**
@@ -47,6 +51,7 @@ public final class FarmerFutureProvider implements ModernProvider
 	@SideOnly(Side.CLIENT)
 	public boolean spawnTear(World world, double x, double y, double z)
 	{
+		// FFD has no public crying-obsidian tear particle helper; BN's own particle path handles it.
 		return false;
 	}
 
@@ -212,7 +217,22 @@ public final class FarmerFutureProvider implements ModernProvider
 	@Override
 	public void addSmithingTransform(Ingredient template, Ingredient base, Ingredient addition, ItemStack result, String source)
 	{
-		// BN still registers the shapeless fallback recipe; FFD has no public smithing transform API.
+		if (template == null || base == null || addition == null || result == null || result.isEmpty()
+				|| result.getItem().getRegistryName() == null)
+		{
+			return;
+		}
+		String namespace = source == null || source.isEmpty() ? BetterNether.MODID : source;
+		ResourceLocation id = new ResourceLocation(namespace,
+				result.getItem().getRegistryName().getPath() + "_smithing");
+		if (WorkstationRecipes.get(WorkstationRecipes.Type.SMITHING, id) != null)
+		{
+			return;
+		}
+		List<Ingredient> ingredients = Arrays.asList(template, base, addition);
+		ItemStack output = result.copy();
+		WorkstationRecipes.register(WorkstationRecipes.Type.SMITHING, id, ingredients,
+				inputs -> WorkstationRecipes.copySmithingData(inputs.get(1), output), 1, 0.0F);
 	}
 
 	@Override

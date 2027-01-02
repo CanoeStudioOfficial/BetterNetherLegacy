@@ -26,7 +26,8 @@ public final class FarmerFutureFurnitureCompat
 
 	public static CompatBlockItem createShelf(String name, String wood, MapColor color)
 	{
-		BlockDisplayShelf shelf = new BlockDisplayShelf(name, color, true);
+		// BetterNether's Nether wood shelves are non-flammable, matching the fallback shelf.
+		BlockDisplayShelf shelf = new BlockDisplayShelf(name, color, false);
 		shelf.setRegistryName(BetterNether.MODID, name);
 		shelf.setTranslationKey(name);
 		shelf.setCreativeTab(BetterNether.BN_TAB);
