@@ -3,7 +3,7 @@
     "textures": {
         "particle": "betternether:blocks/basalt_bricks_wall_side",
         "texture": "betternether:blocks/basalt_bricks_wall_side",
-        "top": "retrofuturecore:blocks/modern/basalt_side"
+        "top": "farmers_future_delight:blocks/basalt_side"
     },
     "elements": [
         {

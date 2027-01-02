@@ -1,7 +1,7 @@
 {
     "textures": {
-        "particle": "retrofuturecore:blocks/composter_compost",
-        "inside": "retrofuturecore:blocks/composter_compost"
+        "particle": "farmers_future_delight:blocks/composter_compost",
+        "inside": "farmers_future_delight:blocks/composter_compost"
     },
     "elements": [
         {

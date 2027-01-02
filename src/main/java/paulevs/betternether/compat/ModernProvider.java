@@ -17,7 +17,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  */
 public interface ModernProvider
 {
-	/** Provider mod id (retrofuturecore). */
+	/** Provider mod id (farmers_future_delight on the FFD branch). */
 	String id();
 
 	/** @return true when the block is this provider's lightning rod */

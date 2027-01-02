@@ -66,7 +66,7 @@ public class CraftingRecipesRegister
 			}
 		}
 		Item bowlTemplate = item("bowl_upgrade_smithing_template");
-		Item netheriteIngot = ModernCompat.findItem("retrofuturecore:netherite_ingot");
+		Item netheriteIngot = ModernCompat.findItem("farmers_future_delight:netherite_ingot");
 		if (bowlTemplate != null && netheriteIngot != null)
 		{
 			registerSmithingUpgrade("cincinnasite_fire_bowl", "netherite_fire_bowl", netheriteIngot, bowlTemplate);

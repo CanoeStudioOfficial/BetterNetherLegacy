@@ -89,10 +89,10 @@ public final class NewNetherBiomes
 					blocks(PlantsBlocksRegister.GLOOMGRASS, PlantsBlocksRegister.PALE_GLOOMGRASS, PlantsBlocksRegister.HOOK_MUSHROOM),
 					blocks(VinesPlantsBlocksRegister.WALL_MUSHROOM_BROWN), blocks(VinesPlantsBlocksRegister.GLOOMWISP_VINE));
 			setWeight(38)
-				.setSecondary(BiomeSurfaceRules.modern("retrofuturecore:sculk",
+				.setSecondary(BiomeSurfaceRules.modern("farmers_future_delight:sculk",
 						FunctionalBlocksRegister.BLEACHED_GLOOMSCULK.getDefaultState()), -0.25)
 				.setTertiary(FunctionalBlocksRegister.MOLTEN_GLOOMSCULK.getDefaultState(), 0.98)
-				.setCeiling(BiomeSurfaceRules.modern("retrofuturecore:sculk",
+				.setCeiling(BiomeSurfaceRules.modern("farmers_future_delight:sculk",
 						FunctionalBlocksRegister.BLEACHED_GLOOMSCULK.getDefaultState()), Blocks.NETHERRACK.getDefaultState(), -0.35)
 				.setSubsurface(FunctionalBlocksRegister.VEINED_GLOOMSCULK.getDefaultState(), 2)
 				.addExtraFeatures("lava_pits_sparse", "molten_gloomsculk_near_lava", "molten_gloomsculk",
@@ -248,7 +248,7 @@ public final class NewNetherBiomes
 
 	public static final class OldWarpedWoods extends ConfigurableNetherBiome {
 		public OldWarpedWoods() {
-			super("Old Warped Woods", BiomeSurfaceRules.modern("retrofuturecore:warped_nylium",
+			super("Old Warped Woods", BiomeSurfaceRules.modern("farmers_future_delight:warped_nylium",
 					BlocksRegister.BLOCK_NETHER_MYCELIUM.getDefaultState()),
 					blocks(PlantsBlocksRegister.JUNGLE_MOSS, PlantsBlocksRegister.JUNGLE_GRASS),
 					null, blocks(VinesPlantsBlocksRegister.GLOOMWISP_VINE));

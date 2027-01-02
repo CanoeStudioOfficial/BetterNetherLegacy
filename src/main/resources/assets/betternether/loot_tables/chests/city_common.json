@@ -36,7 +36,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturecore:crying_obsidian",
+                    "name": "farmers_future_delight:crying_obsidian",
                     "weight": 3,
                     "functions": [
                         {
@@ -177,7 +177,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturecore:crying_obsidian",
+                    "name": "farmers_future_delight:crying_obsidian",
                     "weight": 3,
                     "functions": [
                         {
@@ -296,7 +296,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturecore:netherite_upgrade_smithing_template",
+                    "name": "farmers_future_delight:netherite_upgrade_smithing_template",
                     "weight": 2
                 }
             ],

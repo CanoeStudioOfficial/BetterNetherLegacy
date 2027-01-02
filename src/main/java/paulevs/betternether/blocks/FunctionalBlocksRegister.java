@@ -54,7 +54,7 @@ public class FunctionalBlocksRegister
 		FARMLAND = registerBlock(new BlockFarmland());
 		MOLTEN_GLOOMSCULK = registerBlock(new BlockMoltenGloomsculk());
 		VEINED_GLOOMSCULK = registerBlock(new BlockSimple("veined_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 3, Blocks.NETHERRACK));
-		BLEACHED_GLOOMSCULK = registerBlock(new BlockSimple("bleached_gloomsculk", Material.ROCK, MapColor.QUARTZ, SoundType.STONE, 0.4F, 0.4F, Blocks.NETHERRACK, "retrofuturecore:sculk"));
+		BLEACHED_GLOOMSCULK = registerBlock(new BlockSimple("bleached_gloomsculk", Material.ROCK, MapColor.QUARTZ, SoundType.STONE, 0.4F, 0.4F, Blocks.NETHERRACK, "farmers_future_delight:sculk"));
 		GLOOMSCULK_GEODE = registerBlock(new BlockGloomsculkGeode());
 		GLOOMSCULK_LAMP = registerBlock(new BlockSimple("gloomsculk_lamp", Material.GLASS, MapColor.CYAN, SoundType.GLASS, 0.5F, 0.5F, 15));
 		Block anvil = new BlockCincinnasiteAnvil();

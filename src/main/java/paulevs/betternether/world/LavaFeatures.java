@@ -35,12 +35,12 @@ public final class LavaFeatures
 	private static final IBlockState LAVA = Blocks.LAVA.getDefaultState();
 	private static final IBlockState MAGMA = Blocks.MAGMA.getDefaultState();
 	private static final IBlockState NETHERRACK = Blocks.NETHERRACK.getDefaultState();
-	private static final IBlockState BASALT = lookupModern("retrofuturecore:basalt", Blocks.NETHERRACK);
+	private static final IBlockState BASALT = lookupModern("farmers_future_delight:basalt", Blocks.NETHERRACK);
 	private static final IBlockState AIR = Blocks.AIR.getDefaultState();
 	private static final IBlockState MOLTEN = FunctionalBlocksRegister.MOLTEN_GLOOMSCULK.getDefaultState();
 	private static final IBlockState VEINED = FunctionalBlocksRegister.VEINED_GLOOMSCULK.getDefaultState();
 	private static final IBlockState BLEACHED = FunctionalBlocksRegister.BLEACHED_GLOOMSCULK.getDefaultState();
-	private static final IBlockState SCULK = lookupModern("retrofuturecore:sculk", Blocks.NETHERRACK);
+	private static final IBlockState SCULK = lookupModern("farmers_future_delight:sculk", Blocks.NETHERRACK);
 
 	private static IBlockState lookupModern(String name, Block fallback)
 	{

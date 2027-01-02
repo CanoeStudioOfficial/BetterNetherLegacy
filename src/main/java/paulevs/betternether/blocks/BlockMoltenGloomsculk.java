@@ -19,7 +19,7 @@ public class BlockMoltenGloomsculk extends BlockSimple
 
 	public BlockMoltenGloomsculk()
 	{
-		super("molten_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 2, Blocks.NETHERRACK, "retrofuturecore:sculk");
+		super("molten_gloomsculk", Material.ROCK, MapColor.BLACK, SoundType.STONE, 0.4F, 0.4F, 2, Blocks.NETHERRACK, "farmers_future_delight:sculk");
 	}
 
 	@Override

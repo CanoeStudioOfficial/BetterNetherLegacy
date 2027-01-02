@@ -159,13 +159,13 @@
       "conditions": {
         "items": [
           {
-            "item": "retrofuturecore:crimson_stem"
+            "item": "farmers_future_delight:crimson_stem"
           },
           {
-            "item": "retrofuturecore:crimson_hyphae"
+            "item": "farmers_future_delight:crimson_hyphae"
           },
           {
-            "item": "retrofuturecore:crimson_planks"
+            "item": "farmers_future_delight:crimson_planks"
           }
         ]
       }
@@ -175,13 +175,13 @@
       "conditions": {
         "items": [
           {
-            "item": "retrofuturecore:warped_stem"
+            "item": "farmers_future_delight:warped_stem"
           },
           {
-            "item": "retrofuturecore:warped_hyphae"
+            "item": "farmers_future_delight:warped_hyphae"
           },
           {
-            "item": "retrofuturecore:warped_planks"
+            "item": "farmers_future_delight:warped_planks"
           }
         ]
       }

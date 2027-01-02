@@ -4,7 +4,7 @@
     "textures": {
         "particle": "betternether:blocks/basalt_bricks",
         "texture": "betternether:blocks/basalt_bricks_post_side",
-        "top": "retrofuturecore:blocks/modern/basalt_side"
+        "top": "farmers_future_delight:blocks/basalt_side"
     },
     "elements": [
         {

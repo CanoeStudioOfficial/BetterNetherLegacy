@@ -33,22 +33,22 @@ public final class BiomeSurfaceRules
 
 	public static IBlockState soulSoil()
 	{
-		return modern("retrofuturecore:soul_soil", Blocks.SOUL_SAND.getDefaultState());
+		return modern("farmers_future_delight:soul_soil", Blocks.SOUL_SAND.getDefaultState());
 	}
 
 	public static IBlockState crimsonNylium()
 	{
-		return modern("retrofuturecore:crimson_nylium", Blocks.NETHERRACK.getDefaultState());
+		return modern("farmers_future_delight:crimson_nylium", Blocks.NETHERRACK.getDefaultState());
 	}
 
 	public static IBlockState blackstone()
 	{
-		return modern("retrofuturecore:blackstone", Blocks.NETHERRACK.getDefaultState());
+		return modern("farmers_future_delight:blackstone", Blocks.NETHERRACK.getDefaultState());
 	}
 
 	public static IBlockState deepslate()
 	{
-		return modern("retrofuturecore:deepslate", Blocks.NETHERRACK.getDefaultState());
+		return modern("farmers_future_delight:deepslate", Blocks.NETHERRACK.getDefaultState());
 	}
 
 	public static boolean canReplace(Block block)

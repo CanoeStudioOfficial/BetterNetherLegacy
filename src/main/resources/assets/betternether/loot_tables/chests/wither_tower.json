@@ -76,7 +76,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturecore:netherite_upgrade_smithing_template",
+                    "name": "farmers_future_delight:netherite_upgrade_smithing_template",
                     "weight": 2
                 }
             ],
@@ -123,7 +123,7 @@
                 },
                 {
                     "type": "item",
-                    "name": "retrofuturecore:netherite_scrap",
+                    "name": "farmers_future_delight:netherite_scrap",
                     "weight": 8,
                     "functions": [
                         {

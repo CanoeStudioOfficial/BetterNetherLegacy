@@ -150,23 +150,23 @@ public final class FeatureGenerator
 	private static final Map<String, Def> FEATURES = new HashMap<String, Def>();
 	private static final SimplexNoise NOISE = new SimplexNoise(new Random(1337L));
 
-	private static final Block SCULK = modern("retrofuturecore:sculk");
-	private static final Block SCULK_VEIN = modern("retrofuturecore:sculk_vein");
-	private static final Block SCULK_CATALYST = modern("retrofuturecore:sculk_catalyst");
-	private static final Block SCULK_SHRIEKER = modern("retrofuturecore:sculk_shrieker");
-	private static final Block SOUL_SOIL = modern("retrofuturecore:soul_soil");
-	private static final Block CRIMSON_NYLIUM = modern("retrofuturecore:crimson_nylium");
-	private static final Block WARPED_NYLIUM = modern("retrofuturecore:warped_nylium");
-	private static final Block BASALT = modern("retrofuturecore:basalt");
-	private static final Block BLACKSTONE = modern("retrofuturecore:blackstone");
-	private static final Block DEEPSLATE = modern("retrofuturecore:deepslate");
-	private static final Block ANCIENT_DEBRIS = modern("retrofuturecore:ancient_debris");
-	private static final Block CRIMSON_ROOTS = modern("retrofuturecore:crimson_roots");
-	private static final Block CRIMSON_FUNGUS = modern("retrofuturecore:crimson_fungus");
-	private static final Block WARPED_FUNGUS = modern("retrofuturecore:warped_fungus");
-	private static final Block WARPED_ROOTS = modern("retrofuturecore:warped_roots");
-	private static final Block TWISTING_VINES = modern("retrofuturecore:twisting_vines");
-	private static final Block TWISTING_VINES_PLANT = modern("retrofuturecore:twisting_vines_plant");
+	private static final Block SCULK = modern("farmers_future_delight:sculk");
+	private static final Block SCULK_VEIN = modern("farmers_future_delight:sculk_vein");
+	private static final Block SCULK_CATALYST = modern("farmers_future_delight:sculk_catalyst");
+	private static final Block SCULK_SHRIEKER = modern("farmers_future_delight:sculk_shrieker");
+	private static final Block SOUL_SOIL = modern("farmers_future_delight:soul_soil");
+	private static final Block CRIMSON_NYLIUM = modern("farmers_future_delight:crimson_nylium");
+	private static final Block WARPED_NYLIUM = modern("farmers_future_delight:warped_nylium");
+	private static final Block BASALT = modern("farmers_future_delight:basalt");
+	private static final Block BLACKSTONE = modern("farmers_future_delight:blackstone");
+	private static final Block DEEPSLATE = modern("farmers_future_delight:deepslate");
+	private static final Block ANCIENT_DEBRIS = modern("farmers_future_delight:ancient_debris");
+	private static final Block CRIMSON_ROOTS = modern("farmers_future_delight:crimson_roots");
+	private static final Block CRIMSON_FUNGUS = modern("farmers_future_delight:crimson_fungus");
+	private static final Block WARPED_FUNGUS = modern("farmers_future_delight:warped_fungus");
+	private static final Block WARPED_ROOTS = modern("farmers_future_delight:warped_roots");
+	private static final Block TWISTING_VINES = modern("farmers_future_delight:twisting_vines");
+	private static final Block TWISTING_VINES_PLANT = modern("farmers_future_delight:twisting_vines_plant");
 	private static final IBlockState GLAZED_BLACK = Blocks.BLACK_GLAZED_TERRACOTTA.getDefaultState().withProperty(BlockGlazedTerracotta.FACING, EnumFacing.NORTH);
 
 	private static Block modern(String id)

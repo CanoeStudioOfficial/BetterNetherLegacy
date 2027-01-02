@@ -36,7 +36,7 @@
       "trigger": "betternether:convert_by_lightning",
       "conditions": {
         "item": {
-          "item": "retrofuturecore:crying_obsidian"
+          "item": "farmers_future_delight:crying_obsidian"
         }
       }
     },

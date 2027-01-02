@@ -122,11 +122,11 @@ public class GloomwoodTreeFeature {
                 || block == BlocksRegister.BLOCK_NETHERRACK_MOSS) {
             return true;
         }
-        if (block == modern("retrofuturecore:soul_soil")
-                || block == modern("retrofuturecore:crimson_nylium")
-                || block == modern("retrofuturecore:warped_nylium")
-                || block == modern("retrofuturecore:blackstone")
-                || block == modern("retrofuturecore:basalt")) {
+        if (block == modern("farmers_future_delight:soul_soil")
+                || block == modern("farmers_future_delight:crimson_nylium")
+                || block == modern("farmers_future_delight:warped_nylium")
+                || block == modern("farmers_future_delight:blackstone")
+                || block == modern("farmers_future_delight:basalt")) {
             return true;
         }
         try {
@@ -146,7 +146,7 @@ public class GloomwoodTreeFeature {
                 || block == FunctionalBlocksRegister.VEINED_GLOOMSCULK
                 || block == FunctionalBlocksRegister.MOLTEN_GLOOMSCULK
                 || block == FunctionalBlocksRegister.GLOOMSCULK_GEODE
-                || block == modern("retrofuturecore:sculk");
+                || block == modern("farmers_future_delight:sculk");
     }
 
     /**
@@ -386,7 +386,7 @@ public class GloomwoodTreeFeature {
      * down to the roof of it and no further, and nothing structural is ever overwritten.
      */
     private void ancientDebrisRoots(World world, TreeSpace space, BlockPos base, Random random) {
-        // 1.12.2: ancient debris comes from RetroFuture (retrofuturecore:ancient_debris). If the
+        // 1.12.2: ancient debris comes from RetroFuture (farmers_future_delight:ancient_debris). If the
         // block is missing, there is nothing to bury and the bleached tree simply stands without its
         // debris pocket.
         final IBlockState debris = ancientDebris();
@@ -411,7 +411,7 @@ public class GloomwoodTreeFeature {
     }
 
     private static IBlockState ancientDebris() {
-        return BiomeSurfaceRules.modern("retrofuturecore:ancient_debris", Blocks.AIR.getDefaultState());
+        return BiomeSurfaceRules.modern("farmers_future_delight:ancient_debris", Blocks.AIR.getDefaultState());
     }
 
     /**

@@ -10,8 +10,6 @@ import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 @IFMLLoadingPlugin.SortingIndex(1501)
 public final class BNCorePlugin implements IFMLLoadingPlugin
 {
-	private static final String ASM_UTIL_RESOURCE = "com/canoestudio/retrofuturecore/asm/AsmUtil.class";
-
 	@Override
 	public String[] getASMTransformerClass()
 	{
