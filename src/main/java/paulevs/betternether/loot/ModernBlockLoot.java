@@ -41,8 +41,11 @@ import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.ExplosionEvent;
+import net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent;
+import net.minecraftforge.fml.common.event.FMLServerStoppingEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -85,6 +88,29 @@ public final class ModernBlockLoot
 		}
 		registered = true;
 		MinecraftForge.EVENT_BUS.register(new ModernBlockLoot());
+	}
+
+	public static void clearCache()
+	{
+		TABLES.clear();
+	}
+
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public void onLootTableLoad(LootTableLoadEvent event)
+	{
+		clearCache();
+	}
+
+	@SubscribeEvent
+	public void onServerAboutToStart(FMLServerAboutToStartEvent event)
+	{
+		clearCache();
+	}
+
+	@SubscribeEvent
+	public void onServerStopping(FMLServerStoppingEvent event)
+	{
+		clearCache();
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
