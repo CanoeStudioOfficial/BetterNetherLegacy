@@ -266,7 +266,8 @@ public class ConvertByLightningTrigger implements ICriterionTrigger<ConvertByLig
 
 		private static boolean isRetroFutureNamespace(String namespace)
 		{
-			return ModernCompat.isRetroFutureNamespace(namespace);
+			return ModernCompat.isRetroFutureNamespace(namespace)
+					|| "farmers_future_delight".equals(namespace);
 		}
 
 		@Override

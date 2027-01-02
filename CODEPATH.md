@@ -13,7 +13,15 @@ This document is the English code-path reference for the 1.12.2 Forge port of Be
 - RetroFuture 2.0 unifies all modules under the single mod id and registry namespace `retrofuturecore`; the Java package names still keep the legacy module names (`com.canoestudio.retrofuturetrickytrials`, `com.canoestudio.retrofuturetrailsandtales`, etc.).
 - Branch layout:
   - Main branch `mc_1.12.2`: RetroFuture is a hard prerequisite (`required-after:retrofuturecore`). Built-in Farmer's Future Delight (FFD) compatibility is removed because RetroFuture 2.0 includes `FarmersFutureDelightBridge`, which disables FFD for the session when both mods are installed.
-  - Branch `mc_1.12.2-ffd`: Farmer's Future Delight (FFD) compatibility branch. It restores the FFD dependency and built-in FFD provider paths (signs, hanging signs, shelves, chiseled bookshelves, boats, spears, armor trims, loot and structure fallbacks) while keeping RetroFuture integration optional/coexisting.
+  - Branch `mc_1.12.2-ffd`: Farmer's Future Delight (FFD) compatibility branch. It restores the FFD Gradle dependency and built-in FFD provider (`FarmerFutureProvider`) for signs, hanging signs, shelves, chiseled bookshelves, boats, spears, armor trims and loot, while keeping RetroFuture integration optional/coexisting (RetroFuture is chosen first when present; FFD is used when RetroFuture is absent).
+
+### 1.1.1 FFD Branch (`mc_1.12.2-ffd`) Changes
+
+- `gradle/scripts/dependencies.gradle` re-adds `curse.maven:farmers-future-delight-1637097:10698736` alongside the local RetroFuture jar (needed for compile-time RF APIs and coexistence).
+- `BetterNether` uses `dependencies = "after:retrofuturecore;after:farmers_future_delight"` so FFD remains usable when RetroFuture is absent and does not fail when RetroFuture 2.0's `FarmersFutureDelightBridge` disables FFD in a both-installed session.
+- `ModernCompat` selects `RetroFutureProvider` when `retrofuturecore` is loaded, otherwise `FarmerFutureProvider` when `farmers_future_delight` is loaded; FFD lookups also translate `chain` to FFD `iron_chain`.
+- Restored FFD implementations: `FarmerFutureProvider`, `FarmerFutureSignCompat`, `FarmerFutureFurnitureCompat`, `FarmerFutureArmorTrimsCompat`, `BoatsFFDRegister` + `EntityBHBBoatFFD` / `ItemBHBBoatFFD` / `RenderBHBBoatFFD`, `SpearRegisterFFD` + `BNItemSpearFFD` / `BNSpearItem`, `SpearHeldModel` model hooks in `EquipmentRegister`, and `loot/RetroFutureLoot` (legacy chest/barter injection).
+- FFD branch keeps the main branch's RF 2.0 provider code for coexistence; FFD loot table evaluation uses `RetroFutureBlockLoot` with raw BN modern tables when FFD is selected (`FarmerFutureProvider.getLootTableJson` returns null).
 
 ### 1.1 Recent RetroFuture 2.0 Updates
 
